@@ -100,6 +100,13 @@ struct SingleTerm {
     vector1i nlmtp_ids;
 };
 
+struct DSingleTerm {
+    double coeff;
+    int head_id;
+    vector1i nlmtp_ids;
+};
+
+/*
 struct MappedSingleTerm {
     double coeff;
     int id;
@@ -111,14 +118,18 @@ struct MappedSingleDerivTerm {
     int head_id;
     int feature_id;
 };
+*/
 
 
 typedef std::vector<SingleTerm> SingleFeature;
+typedef std::vector<DSingleTerm> DSingleFeature;
 typedef std::vector<SingleFeature> MultipleFeatures;
-typedef std::vector<MappedSingleTerm> MappedSingleFeature;
-typedef std::vector<MappedSingleFeature> MappedMultipleFeatures;
-typedef std::vector<MappedSingleDerivTerm> MappedSingleFeatureDeriv;
-typedef std::vector<MappedSingleFeatureDeriv> MappedMultipleFeaturesDeriv;
+typedef std::vector<DSingleFeature> DMultipleFeatures;
+
+//typedef std::vector<MappedSingleTerm> MappedSingleFeature;
+//typedef std::vector<MappedSingleFeature> MappedMultipleFeatures;
+//typedef std::vector<MappedSingleDerivTerm> MappedSingleFeatureDeriv;
+//typedef std::vector<MappedSingleFeatureDeriv> MappedMultipleFeaturesDeriv;
 
 
 struct PolynomialTerm {
@@ -146,6 +157,9 @@ struct MapsType {
 
     vector1i features_pair;
     MultipleFeatures features;
+    DMultipleFeatures d_features;
+    DMultipleFeatures d_features_noconj;
+
     std::vector<PolynomialTerm> polynomial;
 
     bool is_conj(const int local_id){

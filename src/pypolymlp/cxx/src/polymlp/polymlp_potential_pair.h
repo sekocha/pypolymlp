@@ -45,15 +45,16 @@ class PotentialPair {
     PotentialPair(const feature_params& fp, const vector1d& pot);
     ~PotentialPair();
 
-    Maps& get_maps();
     void compute_sum(
         const vector1d& antp,
         const int type1,
         vector1d& prod_sum_e,
         vector1d& prod_sum_f
     );
-    void release_memory();
     int convert_unit(const double energy_conv);
+    Maps& get_maps();
+
+    //void release_memory();
 
 };
 

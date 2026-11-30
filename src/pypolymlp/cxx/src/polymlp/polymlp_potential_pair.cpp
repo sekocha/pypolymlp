@@ -19,9 +19,9 @@ PotentialPair::PotentialPair(const feature_params& fp, const vector1d& pot){
 
 PotentialPair::~PotentialPair(){}
 
-void PotentialPair::release_memory(){
-    f_obj.release_memory();
-}
+//void PotentialPair::release_memory(){
+//    f_obj.release_memory();
+//}
 
 int PotentialPair::resize_arrays(){
 
@@ -94,8 +94,8 @@ void PotentialPair::compute_sum(
     //f_obj.compute_features(antp, type1, features);
 
     int ntp_size = force_terms1[type1].size();
-    prod_sum_e = vector1d(ntp_size, 0.0);
-    prod_sum_f = vector1d(ntp_size, 0.0);
+    prod_sum_e.resize(ntp_size);
+    prod_sum_f.resize(ntp_size);
 
     const auto& fterms1 = force_terms1[type1];
     const auto& fterms2 = force_terms2[type1];
@@ -104,18 +104,22 @@ void PotentialPair::compute_sum(
         double sum_f1 = 0.0;
         double sum_f2 = 0.0;
         double sum_f3 = 0.0;
-        for (const auto& term : fterms1[i]) {
+
+        const auto& t1 = fterms1[i];
+        const auto& t2 = fterms2[i];
+        const auto& t3 = fterms3[i];
+        for (const auto& term : t1) {
             sum_f1 += term.coeff;
         }
-        for (const auto& term : fterms2[i]) {
+        for (const auto& term : t2) {
             sum_f2 += term.coeff * features[term.local_id1];
         }
-        for (const auto& term : fterms3[i]) {
+        for (const auto& term : t3) {
             sum_f3 += term.coeff
                   * features[term.local_id1]
                   * features[term.local_id2];
         }
-        prod_sum_e[i] = 0.5 * (sum_f1 + sum_f2 / 2 + sum_f3 / 3);
+        prod_sum_e[i] = 0.5 * (sum_f1 + sum_f2 / 2.0 + sum_f3 / 3.0);
         prod_sum_f[i] = 0.5 * (sum_f1 + sum_f2 + sum_f3);
     }
 }
