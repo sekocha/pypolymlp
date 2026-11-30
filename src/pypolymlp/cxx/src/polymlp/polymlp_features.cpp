@@ -35,14 +35,11 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     set_linear_features(fp, modelp, maps);
     n_variables = set_polynomial(mapping, modelp);
 
-    if (use_potential){
-        set_potential_attrs(maps)
-    }
-    //eliminate_conj = !set_features_deriv;
+    if (use_potential) set_potential_attrs(maps)
+
     //set_mappings_efficient(fp);
     //set_deriv_mappings();
     //if (set_features_deriv == true) set_mapped_features_deriv();
-
 }
 
 
@@ -54,9 +51,9 @@ int Features::set_linear_features(
     Maps& maps
 ){
     /*
-        All sets of indices contain conjugate keys.
-        This means that local full indices (noconj. and conj. indices)
-        are used in features and feature derivatives.
+    All sets of indices contain conjugate keys.
+    This means that local full indices (noconj. and conj. indices)
+    are used in features and feature derivatives.
     */
     const vector3i& lm_array = fp.lm_array;
     const vector2d& lm_coeffs = fp.lm_coeffs;
@@ -71,18 +68,16 @@ int Features::set_linear_features(
             SingleFeature sfeature;
             DSingleFeature d_sfeature;
             for (size_t i = 0; i < lm_list.size(); ++i){
-                double coeff = coeff_list[i];
-                auto global_ids = maps.nlmtp_vec_to_global(
-                    linear.n, lm_list[i], tp_comb
-                );
+                const double coeff = coeff_list[i];
+                const auto lm = lm_list[i];
+                auto global_ids = maps.nlmtp_vec_to_global(linear.n, lm, tp_comb);
                 std::sort(global_ids.begin(), global_ids.end());
                 const auto local_ids = maps.nlmtp_global_vec_to_iloc(global_ids, t);
-
                 SingleTerm single = {coeff, local_ids};
                 sfeature.emplace_back(single);
 
                 for (size_t j = 0; j < local_ids.size(); ++j){
-                    int head_id = local_ids[j];
+                    const int head_id = local_ids[j];
                     remaining = erase_a_key(local_ids, j);
                     DSingleTerm d_single = {coeff, head_id, remaining};
                     d_sfeature.emplace_back(d_single);
@@ -96,11 +91,12 @@ int Features::set_linear_features(
 }
 
 
-void Features::set_attrs_potential(Maps& maps){
+int Features::set_attrs_potential(Maps& maps){
+
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
-        DSingleFeature d_feature_local_noconj;
         for (auto& sfeature: maps_type.d_features){
+            DSingleFeature d_feature_local_noconj;
             for (auto& term: sfeatures){
                 int head_id = term.head_id;
                 if (maps_type.is_conj(head_id)) continue;
@@ -111,6 +107,7 @@ void Features::set_attrs_potential(Maps& maps){
         }
         maps_type.d_features_noconj.emplace_back(d_feature_local_noconj);
     }
+    return 0;
 }
 
 
