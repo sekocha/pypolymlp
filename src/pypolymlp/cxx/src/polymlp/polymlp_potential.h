@@ -13,36 +13,18 @@
 #include "polymlp_features.h"
 
 #include "polymlp_products.h"
-
-//struct Term1 {
-//    double coeff;
-//};
-//
-//struct Term2 {
-//    double coeff;
-//    int local_id1;
-//};
-//
-//struct Term3 {
-//    double coeff;
-//    int local_id1;
-//    int local_id2;
-//};
-
+#include "polymlp_potential_utils.h"
 
 class Potential {
 
     int n_type;
     Features f_obj;
-    bool elim_conj;
 
     std::vector<std::vector<std::vector<Term1>>> force_terms1;
     std::vector<std::vector<std::vector<Term2>>> force_terms2;
     std::vector<std::vector<std::vector<Term3>>> force_terms3;
 
-    int resize_arrays();
-    int set_force_terms_polynomial(const vector1d& pot);
-    int set_force_terms_invariant();
+    int set_force_terms(const vector1d& pot);
 
 //    vector3i prod_features;
 //

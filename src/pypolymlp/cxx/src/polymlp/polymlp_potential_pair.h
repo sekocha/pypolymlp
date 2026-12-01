@@ -11,21 +11,8 @@
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
 #include "polymlp_features_pair.h"
+#include "polymlp_potential_utils.h"
 
-//struct Term1 {
-//    double coeff;
-//};
-//
-//struct Term2 {
-//    double coeff;
-//    int local_id1;
-//};
-//
-//struct Term3 {
-//    double coeff;
-//    int local_id1;
-//    int local_id2;
-//};
 
 class PotentialPair {
 
@@ -36,7 +23,6 @@ class PotentialPair {
     std::vector<std::vector<std::vector<Term2>>> force_terms2;
     std::vector<std::vector<std::vector<Term3>>> force_terms3;
 
-    int resize_arrays();
     int set_force_terms(const vector1d& pot);
 
     public:
@@ -53,8 +39,6 @@ class PotentialPair {
     );
     int convert_unit(const double energy_conv);
     Maps& get_maps();
-
-    //void release_memory();
 
 };
 

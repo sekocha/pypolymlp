@@ -27,8 +27,7 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
     f_obj = Features(fp, true);
     n_type = fp.n_type;
 
-    resize_arrays();
-    set_force_terms_polynomial(pot);
+    set_force_terms(pot);
 
     //set_terms_using_mapping(pot);
     //release_memory();
@@ -39,63 +38,10 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
 
 Potential::~Potential(){}
 
-int Potential::resize_arrays(){
+int Potential::set_force_terms(const vector1d& pot){
 
     auto& maps = f_obj.get_maps();
-
-    force_terms1.resize(n_type);
-    force_terms2.resize(n_type);
-    force_terms3.resize(n_type);
-    for (int t1 = 0; t1 < n_type; ++t1){
-        auto& maps_type = maps.maps_type[t1];
-        const int n_features = maps_type.features.size();
-        force_terms1[t1].resize(n_features);
-        force_terms2[t1].resize(n_features);
-        force_terms3[t1].resize(n_features);
-    }
-    return 0;
-}
-
-int Potential::set_force_terms_polynomial(const vector1d& pot){
-
-    resize_arrays();
-    auto& maps = f_obj.get_maps();
-    for (int t1 = 0; t1 < n_type; ++t1){
-        auto& maps_type = maps.maps_type[t1];
-        const auto& polynomial = maps_type.polynomial;
-        for (const auto& term: polynomial){
-            const double coeff = pot[term.global_id];
-            const int order = term.local_ids.size();
-            int feature_id;
-            if (order == 1){
-                feature_id = term.local_ids[0];
-                Term1 term_add = {coeff};
-                force_terms1[t1][feature_id].emplace_back(term_add);
-            }
-            else if (order == 2){
-                feature_id = term.local_ids[0];
-                Term2 term_add = {coeff, term.local_ids[1]};
-                force_terms2[t1][feature_id].emplace_back(term_add);
-
-                feature_id = term.local_ids[1];
-                term_add = {coeff, term.local_ids[0]};
-                force_terms2[t1][feature_id].emplace_back(term_add);
-            }
-            else if (order == 3){
-                feature_id = term.local_ids[0];
-                Term3 term_add = {coeff, term.local_ids[1], term.local_ids[2]};
-                force_terms3[t1][feature_id].emplace_back(term_add);
-
-                feature_id = term.local_ids[1];
-                term_add = {coeff, term.local_ids[0], term.local_ids[2]};
-                force_terms3[t1][feature_id].emplace_back(term_add);
-
-                feature_id = term.local_ids[2];
-                term_add = {coeff, term.local_ids[0], term.local_ids[1]};
-                force_terms3[t1][feature_id].emplace_back(term_add);
-            }
-        }
-    }
+    set_force_terms_(force_terms1, force_terms2, force_terms3, maps, n_type, pot);
     return 0;
 }
 
@@ -122,26 +68,11 @@ void Potential::compute_sum(
     const auto& fterms2 = force_terms2[type1];
     const auto& fterms3 = force_terms3[type1];
     for (size_t i = 0; i < n_features; ++i) {
-        double sum_f1 = 0.0;
-        double sum_f2 = 0.0;
-        double sum_f3 = 0.0;
-
         const auto& t1 = fterms1[i];
         const auto& t2 = fterms2[i];
         const auto& t3 = fterms3[i];
-        for (const auto& term : t1) {
-            sum_f1 += term.coeff;
-        }
-        for (const auto& term : t2) {
-            sum_f2 += term.coeff * features[term.local_id1];
-        }
-        for (const auto& term : t3) {
-            sum_f3 += term.coeff
-                  * features[term.local_id1]
-                  * features[term.local_id2];
-        }
-        double sum_e = (sum_f1 + sum_f2 / 2.0 + sum_f3 / 3.0);
-        double sum_f = (sum_f1 + sum_f2 + sum_f3);
+        double sum_e, sum_f;
+        compute_polynomial_sum(t1, t2, t3, features, sum_e, sum_f);
 
         const auto& d_features_i = d_features[i];
         const double order_inv = d_features_i[0].nlmtp_ids.size() + 1;
@@ -389,28 +320,7 @@ void Potential::compute_sum(
 */
 
 int Potential::convert_unit(const double energy_conv){
-
-    for (auto& terms_t: force_terms1){
-        for (auto& terms_f: terms_t){
-            for (auto& term: terms_f){
-                term.coeff *= energy_conv;
-            }
-        }
-    }
-    for (auto& terms_t: force_terms2){
-        for (auto& terms_f: terms_t){
-            for (auto& term: terms_f){
-                term.coeff *= energy_conv;
-            }
-        }
-    }
-    for (auto& terms_t: force_terms3){
-        for (auto& terms_f: terms_t){
-            for (auto& term: terms_f){
-                term.coeff *= energy_conv;
-            }
-        }
-    }
+    convert_unit_(force_terms1, force_terms2, force_terms3, energy_conv);
     return 0;
 }
 

@@ -188,6 +188,11 @@ struct MapsType {
         return features[local_feature_id][0].nlmtp_ids.size();
     }
 
+    int get_n_features(){
+        if (features.size() > 0) return features.size();
+        return features_pair.size();
+    }
+
     void clear(){
         features = {};
     }
