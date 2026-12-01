@@ -53,7 +53,7 @@ set(SRC_FILES
     src/polymlp/polymlp_features.cpp
     src/polymlp/polymlp_features_pair.cpp
     src/polymlp/polymlp_features_polynomial.cpp
-    src/polymlp/polymlp_features_mapping_utils.cpp
+    # src/polymlp/polymlp_features_mapping_utils.cpp
     src/polymlp/polymlp_features_utils.cpp
     src/polymlp/polymlp_functions_interface.cpp
     src/polymlp/polymlp_mapping.cpp

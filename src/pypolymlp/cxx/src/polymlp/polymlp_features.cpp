@@ -35,7 +35,7 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     set_linear_features(fp, modelp, maps);
     n_variables = set_polynomial(mapping, modelp);
 
-    if (use_potential) set_potential_attrs(maps)
+    if (use_potential) set_potential_attrs(maps);
 
     //set_mappings_efficient(fp);
     //set_deriv_mappings();
@@ -78,7 +78,7 @@ int Features::set_linear_features(
 
                 for (size_t j = 0; j < local_ids.size(); ++j){
                     const int head_id = local_ids[j];
-                    remaining = erase_a_key(local_ids, j);
+                    const auto& remaining = erase_a_key(local_ids, j);
                     DSingleTerm d_single = {coeff, head_id, remaining};
                     d_sfeature.emplace_back(d_single);
                 }
@@ -91,21 +91,21 @@ int Features::set_linear_features(
 }
 
 
-int Features::set_attrs_potential(Maps& maps){
+int Features::set_potential_attrs(Maps& maps){
 
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         for (auto& sfeature: maps_type.d_features){
             DSingleFeature d_feature_local_noconj;
-            for (auto& term: sfeatures){
+            for (auto& term: sfeature){
                 int head_id = term.head_id;
                 if (maps_type.is_conj(head_id)) continue;
-                head_id_noconj = maps_type.get_noconj_id(head_id);
+                int head_id_noconj = maps_type.get_noconj_id(head_id);
                 DSingleTerm d_single = {term.coeff, head_id_noconj, term.nlmtp_ids};
                 d_feature_local_noconj.emplace_back(d_single);
             }
+            maps_type.d_features_noconj.emplace_back(d_feature_local_noconj);
         }
-        maps_type.d_features_noconj.emplace_back(d_feature_local_noconj);
     }
     return 0;
 }
@@ -131,51 +131,90 @@ void Features::compute_features(
 }
 
 void Features::compute_features_deriv(
-    const vector1dc& anlmtp,
-    const vector2dc& anlmtp_dfx,
-    const vector2dc& anlmtp_dfy,
-    const vector2dc& anlmtp_dfz,
-    const vector2dc& anlmtp_ds,
+    const vector1dc& anlmtp,     // shape: (n_nlmtp)
+    const vector2dc& anlmtp_dfx, // shape: (n_nlmtp, n_atom)
+    const vector2dc& anlmtp_dfy, // shape: (n_nlmtp, n_atom)
+    const vector2dc& anlmtp_dfz, // shape: (n_nlmtp, n_atom)
+    const vector2dc& anlmtp_ds,  // shape: (n_nlmtp, 6)
     const int type1,
     vector2d& dn_dfx,
     vector2d& dn_dfy,
     vector2d& dn_dfz,
     vector2d& dn_ds
 ){
-    compute_features_deriv(anlmtp_dfx, type1, dn_dfx);
-    compute_features_deriv(anlmtp_dfy, type1, dn_dfy);
-    compute_features_deriv(anlmtp_dfz, type1, dn_dfz);
-    compute_features_deriv(anlmtp_ds, type1, dn_ds);
-}
-
-void Features::compute_features_deriv(
-    const vector2dc& anlmtp_d,
-    const int type1,
-    vector2d& dn_d
-){
-
     auto& maps = mapping.get_maps();
     const auto& d_features1 = maps.maps_type[type1].d_features;
 
     const size_t n_features = d_features1.size();
-    const size_t n_col = anlmtp_d[0].size();
-    dn_d.resize(n_features);
+    const size_t n_col = anlmtp_dfx[0].size();
+
+    dn_dfx.resize(n_features);
+    dn_dfy.resize(n_features);
+    dn_dfz.resize(n_features);
+    dn_ds.resize(n_features);
 
     for (size_t i = 0; i < n_features; ++i){
         const auto& dfeat = d_features1[i];
-        vector1d dvals(n_col, 0.0);
+        vector1d dvals_x(n_col, 0.0);
+        vector1d dvals_y(n_col, 0.0);
+        vector1d dvals_z(n_col, 0.0);
+        vector1d dvals_s(n_col, 0.0);
         // TODO: Opposite order is faster?
         for (const auto& sterm: dfeat){
-            //prod = sterm.coeff * prod_anlmtp_d[sterm.prod_id];
-            dc prod = compute_product(sterm.nlmtp_ids, anlmtp_d);
+            dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
             dc val = sterm.coeff * prod;
-            const auto& ad = anlmtp_d[sterm.head_id];
-            for (size_t j = 0; j < n_col; ++j)
-                dvals[j] += prod_real(val, ad[j]);
+
+            const auto& adx = anlmtp_dfx[sterm.head_id];
+            const auto& ady = anlmtp_dfy[sterm.head_id];
+            const auto& adz = anlmtp_dfz[sterm.head_id];
+            const auto& ads = anlmtp_ds[sterm.head_id];
+            for (size_t j = 0; j < n_col; ++j){
+                dvals_x[j] += prod_real(val, adx[j]);
+                dvals_y[j] += prod_real(val, ady[j]);
+                dvals_z[j] += prod_real(val, adz[j]);
+                dvals_s[j] += prod_real(val, ads[j]);
+            }
         }
-        dn_d.emplace_back(std::move(dvals));
+        dn_dfx.emplace_back(std::move(dvals_x));
+        dn_dfy.emplace_back(std::move(dvals_y));
+        dn_dfz.emplace_back(std::move(dvals_z));
+        dn_ds.emplace_back(std::move(dvals_s));
     }
+
+//    compute_features_deriv(anlmtp_dfx, type1, dn_dfx);
+//    compute_features_deriv(anlmtp_dfy, type1, dn_dfy);
+//    compute_features_deriv(anlmtp_dfz, type1, dn_dfz);
+//    compute_features_deriv(anlmtp_ds, type1, dn_ds);
 }
+
+//void Features::compute_features_deriv(
+//    const vector2dc& anlmtp_d,
+//    const int type1,
+//    vector2d& dn_d
+//){
+//
+//    auto& maps = mapping.get_maps();
+//    const auto& d_features1 = maps.maps_type[type1].d_features;
+//
+//    const size_t n_features = d_features1.size();
+//    const size_t n_col = anlmtp_d[0].size();
+//    dn_d.resize(n_features);
+//
+//    for (size_t i = 0; i < n_features; ++i){
+//        const auto& dfeat = d_features1[i];
+//        vector1d dvals(n_col, 0.0);
+//        // TODO: Opposite order is faster?
+//        for (const auto& sterm: dfeat){
+//            //prod = sterm.coeff * prod_anlmtp_d[sterm.prod_id];
+//            dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
+//            dc val = sterm.coeff * prod;
+//            const auto& ad = anlmtp_d[sterm.head_id];
+//            for (size_t j = 0; j < n_col; ++j)
+//                dvals[j] += prod_real(val, ad[j]);
+//        }
+//        dn_d.emplace_back(std::move(dvals));
+//    }
+//}
 
 //int Features::set_mappings_efficient(const feature_params& fp){
 //

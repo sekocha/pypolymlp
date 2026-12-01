@@ -140,8 +140,8 @@ void Potential::compute_sum(
                   * features[term.local_id1]
                   * features[term.local_id2];
         }
-        double sum_e = 0.5 * (sum_f1 + sum_f2 / 2.0 + sum_f3 / 3.0);
-        double sum_f = 0.5 * (sum_f1 + sum_f2 + sum_f3);
+        double sum_e = (sum_f1 + sum_f2 / 2.0 + sum_f3 / 3.0);
+        double sum_f = (sum_f1 + sum_f2 + sum_f3);
 
         const auto& d_features_i = d_features[i];
         const double order_inv = d_features_i[0].nlmtp_ids.size() + 1;
@@ -151,8 +151,8 @@ void Potential::compute_sum(
             sum_inv[term.head_id] += prod;
         }
         for (auto& sum: sum_inv){
-            prod_sum_f[sum_inv.first] += sum_f * sum_inv.second;
-            prod_sum_e[sum_inv.first] += (sum_e / order_inv) * (sum_inv.second);
+            prod_sum_f[sum.first] += sum_f * sum.second;
+            prod_sum_e[sum.first] += (sum_e / order_inv) * (sum.second);
         }
     }
 }

@@ -214,7 +214,7 @@ int PolymlpAPI::compute_sum_of_prod_anlmtp(
     if (use_pair)
         throw std::runtime_error("Pair features are not available.");
 
-    pmodel.compute_sum_of_prod_anlmtp(anlmtp, type1, prod_sum_e, prod_sum_f);
+    pmodel.compute_sum(anlmtp, type1, prod_sum_e, prod_sum_f);
     return 0;
 }
 

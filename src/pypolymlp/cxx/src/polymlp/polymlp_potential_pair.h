@@ -12,20 +12,20 @@
 #include "polymlp_structs.h"
 #include "polymlp_features_pair.h"
 
-struct Term1 {
-    double coeff;
-};
-
-struct Term2 {
-    double coeff;
-    int local_id1;
-};
-
-struct Term3 {
-    double coeff;
-    int local_id1;
-    int local_id2;
-};
+//struct Term1 {
+//    double coeff;
+//};
+//
+//struct Term2 {
+//    double coeff;
+//    int local_id1;
+//};
+//
+//struct Term3 {
+//    double coeff;
+//    int local_id1;
+//    int local_id2;
+//};
 
 class PotentialPair {
 

@@ -43,7 +43,7 @@ class Features {
         const ModelParams& modelp,
         Maps& maps
     );
-    int set_attrs_potential(Maps& maps);
+    int set_potential_attrs(Maps& maps);
 
     public:
 

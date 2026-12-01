@@ -131,6 +131,20 @@ typedef std::vector<DSingleFeature> DMultipleFeatures;
 //typedef std::vector<MappedSingleDerivTerm> MappedSingleFeatureDeriv;
 //typedef std::vector<MappedSingleFeatureDeriv> MappedMultipleFeaturesDeriv;
 
+struct Term1 {
+    double coeff;
+};
+
+struct Term2 {
+    double coeff;
+    int local_id1;
+};
+
+struct Term3 {
+    double coeff;
+    int local_id1;
+    int local_id2;
+};
 
 struct PolynomialTerm {
     int global_id;
