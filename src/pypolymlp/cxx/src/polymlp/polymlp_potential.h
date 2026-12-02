@@ -27,7 +27,6 @@ class Potential {
     int set_force_terms(const vector1d& pot);
 
 //    vector3i prod_features;
-//
 //    std::vector<std::vector<PotentialModel> > potential_model;
 //    std::vector<PotentialModel> potential_model_flat;
 //    vector2i offset;
@@ -36,7 +35,6 @@ class Potential {
 //    int set_terms_using_mapping(const vector1d& pot);
 //    void sort_potential_model();
 //    void release_memory();
-
 //    void flatten_potential_model();
 
     public:
@@ -45,12 +43,16 @@ class Potential {
     Potential(const feature_params& fp, const vector1d& pot);
     ~Potential();
 
-//    void compute_features(
-//        const vector1dc& anlmtp,
-//        const int type1,
-//        vector1d& feature_values
-//    );
-//
+    void compute_sum(
+        const vector1dc& anlmtp,
+        const int type1,
+        vector1dc& prod_sum_e,
+        vector1dc& prod_sum_f
+    );
+
+    int convert_unit(const double energy_conv);
+    Maps& get_maps();
+
 //    void compute_prod_anlmtp_deriv(
 //        const vector1dc& anlmtp,
 //        const int type1,
@@ -62,16 +64,6 @@ class Potential {
 //        const int type1,
 //        vector1d& prod_features
 //    );
-
-    void compute_sum(
-        const vector1dc& anlmtp,
-        const int type1,
-        vector1dc& prod_sum_e,
-        vector1dc& prod_sum_f
-    );
-
-    int convert_unit(const double energy_conv);
-    Maps& get_maps();
 
 };
 

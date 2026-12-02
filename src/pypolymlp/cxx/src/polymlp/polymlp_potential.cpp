@@ -17,6 +17,7 @@
 *****************************************************************************/
 
 #include "polymlp_potential.h"
+#include <chrono>
 
 
 
@@ -53,7 +54,9 @@ void Potential::compute_sum(
     vector1dc& prod_sum_f
 ){
     vector1d features;
+    auto start1 = std::chrono::high_resolution_clock::now();
     f_obj.compute_features(anlmtp, type1, features);
+    auto end1 = std::chrono::high_resolution_clock::now();
 
     auto& maps = f_obj.get_maps();
     const auto& maps_type = maps.maps_type[type1];
@@ -62,6 +65,7 @@ void Potential::compute_sum(
     prod_sum_e.resize(nlmtp_size);
     prod_sum_f.resize(nlmtp_size);
 
+    auto start2 = std::chrono::high_resolution_clock::now();
     const auto& d_features = maps_type.d_features_noconj;
     const int n_features = d_features.size();
     const auto& fterms1 = force_terms1[type1];
@@ -86,6 +90,11 @@ void Potential::compute_sum(
             prod_sum_e[sum.first] += (sum_e / order_inv) * (sum.second);
         }
     }
+    auto end2 = std::chrono::high_resolution_clock::now();
+    auto duration1 = std::chrono::duration_cast<std::chrono::microseconds>(end1 - start1);
+    auto duration2 = std::chrono::duration_cast<std::chrono::microseconds>(end2 - start1);
+    std::cout << duration1.count() << " " << duration2.count() << std::endl;
+
 }
 
 

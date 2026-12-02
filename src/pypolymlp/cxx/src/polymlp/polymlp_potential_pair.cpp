@@ -32,11 +32,9 @@ void PotentialPair::compute_sum(
     vector1d& prod_sum_e,
     vector1d& prod_sum_f
 ){
+    // vector1d features;
+    // f_obj.compute_features(antp, type1, features);
     const auto& features = antp;
-    //vector1d features;
-    //f_obj.compute_features(antp, type1, features);
-
-    // ntp_size = n_features
     int ntp_size = force_terms1[type1].size();
     prod_sum_e.resize(ntp_size);
     prod_sum_f.resize(ntp_size);

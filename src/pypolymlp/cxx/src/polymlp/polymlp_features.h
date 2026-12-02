@@ -17,21 +17,39 @@
 #include "polymlp_features_polynomial.h"
 #include "polymlp_products.h"
 
+#include "polymlp_products3.h"
+#include "polymlp_products4.h"
+#include "polymlp_features_utils.h"
+
 //#include "polymlp_features_mapping_utils.h"
-//#include "polymlp_features_utils.h"
 
 
 class Features {
 
-    int n_type, n_variables;
+    int n_type, n_variables, model_type;
     bool use_potential;
 
     Mapping mapping;
     ModelParams modelp;
 
+    vector3i nlmtp_ids_prod2;
+    vector3i nlmtp_ids_prod3;
+    vector3i nlmtp_ids_prod4;
+    std::vector<MappedMultipleFeatures> map1;
+    std::vector<MappedMultipleFeatures> map2;
+    std::vector<MappedMultipleFeatures> map3;
+    std::vector<MappedMultipleFeatures> map4;
+    vector1i map_features1;
+    vector1i map_features2;
+    vector1i map_features3;
+    vector1i map_features4;
+
+    std::vector<ComputeProd3> compute_prod3;
+    std::vector<ComputeProd4> compute_prod4;
+
     //vector3i prod, prod_deriv;
     //std::vector<MapFromVec> prod_map_deriv_from_keys;
-    //std::vector<MappedMultipleFeatures> mapped_features;
+
     //std::vector<MappedMultipleFeaturesDeriv> mapped_features_deriv;
     //int set_mappings_standard();
     //int set_mappings_efficient(const feature_params& fp);
@@ -44,6 +62,7 @@ class Features {
         Maps& maps
     );
     int set_potential_attrs(Maps& maps);
+    int set_uniq_products(Maps& maps);
 
     public:
 
@@ -52,6 +71,8 @@ class Features {
     ~Features();
 
     void compute_features(const vector1dc& anlmtp, const int t1, vector1d& vals);
+    void compute_features_model(const vector1dc& anlmtp, const int t1, vector1d& vals);
+    void compute_features_potential(const vector1dc& anlmtp, const int t1, vector1d& vals);
     void compute_features_deriv(
         const vector2dc& anlmtp_d,
         const int type1,

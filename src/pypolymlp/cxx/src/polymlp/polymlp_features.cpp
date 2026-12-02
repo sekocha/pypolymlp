@@ -31,11 +31,14 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     mapping = Mapping(fp);
     auto& maps = mapping.get_maps();
     modelp = ModelParams(fp, maps);
+    model_type = fp.model_type;
 
     set_linear_features(fp, modelp, maps);
     n_variables = set_polynomial(mapping, modelp);
 
     if (use_potential) set_potential_attrs(maps);
+
+    set_uniq_products(maps);
 
     //set_mappings_efficient(fp);
     //set_deriv_mappings();
@@ -68,14 +71,19 @@ int Features::set_linear_features(
             SingleFeature sfeature;
             DSingleFeature d_sfeature;
             for (size_t i = 0; i < lm_list.size(); ++i){
-                const double coeff = coeff_list[i];
+                double coeff = coeff_list[i];
                 const auto lm = lm_list[i];
+                /*
+                int m0 = maps.lm_attrs[lm[0]].m;
+                if (m0 > 0) continue;
+                if (m0 < 0) coeff *= 2.0;
+                */
                 auto global_ids = maps.nlmtp_vec_to_global(linear.n, lm, tp_comb);
                 std::sort(global_ids.begin(), global_ids.end());
                 const auto local_ids = maps.nlmtp_global_vec_to_iloc(global_ids, t);
+
                 SingleTerm single = {coeff, local_ids};
                 sfeature.emplace_back(single);
-
                 for (size_t j = 0; j < local_ids.size(); ++j){
                     const int head_id = local_ids[j];
                     const auto& remaining = erase_a_key(local_ids, j);
@@ -90,6 +98,69 @@ int Features::set_linear_features(
     return 0;
 }
 
+int Features::set_uniq_products(Maps& maps){
+
+    nlmtp_ids_prod2.resize(n_type);
+    nlmtp_ids_prod3.resize(n_type);
+    nlmtp_ids_prod4.resize(n_type);
+
+    map1.resize(n_type);
+    map2.resize(n_type);
+    map3.resize(n_type);
+    map4.resize(n_type);
+
+    compute_prod4.resize(n_type);
+    for (int t1 = 0; t1 < n_type; ++t1){
+        auto& maps_type = maps.maps_type[t1];
+        auto& features = maps_type.features;
+        MapFromVec prod_map_from_keys2, prod_map_from_keys3, prod_map_from_keys4;
+        convert_features_to_mappings(
+            features,
+            prod_map_from_keys2,
+            prod_map_from_keys3,
+            prod_map_from_keys4,
+            nlmtp_ids_prod2[t1],
+            nlmtp_ids_prod3[t1],
+            nlmtp_ids_prod4[t1]);
+
+        compute_prod4[t1] = ComputeProd4(nlmtp_ids_prod4[t1]);
+
+        auto& map1_t = map1[t1];
+        auto& map2_t = map2[t1];
+        auto& map3_t = map3[t1];
+        auto& map4_t = map4[t1];
+        for (int f_id = 0; f_id < features.size(); ++f_id){
+            auto& sfeature = features[f_id];
+            int order = sfeature[0].nlmtp_ids.size();
+            if (order == 1){
+                auto& sterm = sfeature[0];
+                MappedSingleTerm mst = {sterm.coeff, sterm.nlmtp_ids[0]};
+                MappedSingleFeature msf = {mst};
+                map1_t.emplace_back(msf);
+                map_features1.emplace_back(f_id);
+            }
+            else if (order == 2){
+                MappedSingleFeature msf
+                    = convert_feature_to_mapped_feature(sfeature, prod_map_from_keys2);
+                map2_t.emplace_back(msf);
+                map_features2.emplace_back(f_id);
+            }
+            else if (order == 3){
+                MappedSingleFeature msf
+                    = convert_feature_to_mapped_feature(sfeature, prod_map_from_keys3);
+                map3_t.emplace_back(msf);
+                map_features3.emplace_back(f_id);
+            }
+            else if (order == 4){
+                MappedSingleFeature msf
+                    = convert_feature_to_mapped_feature(sfeature, prod_map_from_keys4);
+                map4_t.emplace_back(msf);
+                map_features4.emplace_back(f_id);
+            }
+        }
+    }
+    return 0;
+}
 
 int Features::set_potential_attrs(Maps& maps){
 
@@ -110,7 +181,87 @@ int Features::set_potential_attrs(Maps& maps){
     return 0;
 }
 
+void Features::compute_features(
+    const vector1dc& anlmtp,
+    const int type1,
+    vector1d& feature_values
+){
+    if (use_potential) compute_features_potential(anlmtp, type1, feature_values);
+    else compute_features_model(anlmtp, type1, feature_values);
+}
 
+void Features::compute_features_model(
+    const vector1dc& anlmtp,
+    const int type1,
+    vector1d& feature_values
+){
+
+}
+
+void Features::compute_features_potential(
+    const vector1dc& anlmtp,
+    const int type1,
+    vector1d& feature_values
+){
+
+    auto& maps = mapping.get_maps();
+    const auto& features1 = maps.maps_type[type1].features;
+    feature_values = vector1d(features1.size(), 0.0);
+
+    vector1d prod2, prod3, prod4;
+
+    const auto& map1_t = map1[type1];
+    int i = 0;
+    for (const auto& sfeature: map1_t){
+        auto& term = sfeature[0];
+        double val = term.coeff * anlmtp[term.id].real();
+        feature_values[map_features1[i]] = val;
+        ++i;
+    }
+
+    //if (model_type == 2 or model_type == 4){
+        compute_products_real(nlmtp_ids_prod2[type1], anlmtp, prod2);
+        const auto& map2_t = map2[type1];
+        i = 0;
+        for (const auto& sfeature: map2_t){
+            double val = 0.0;
+            for (const auto& term: sfeature){
+                val += term.coeff * prod2[term.id];
+            }
+            feature_values[map_features2[i]] = val;
+            ++i;
+        }
+    //}
+
+    //if (model_type == 2){
+        compute_products_real(nlmtp_ids_prod3[type1], anlmtp, prod3);
+        const auto& map3_t = map3[type1];
+        i = 0;
+        for (const auto& sfeature: map3_t){
+            double val = 0.0;
+            for (const auto& term: sfeature){
+                val += term.coeff * prod3[term.id];
+            }
+            feature_values[map_features3[i]] = val;
+            ++i;
+        }
+    //}
+        compute_prod4[type1].compute_real(anlmtp, prod4);
+        //compute_products_real(nlmtp_ids_prod4[type1], anlmtp, prod4);
+        const auto& map4_t = map4[type1];
+        i = 0;
+        for (const auto& sfeature: map4_t){
+            double val = 0.0;
+            for (const auto& term: sfeature){
+                val += term.coeff * prod4[term.id];
+            }
+            feature_values[map_features4[i]] = val;
+            ++i;
+        }
+
+}
+
+/* // Currently working well version.
 void Features::compute_features(
     const vector1dc& anlmtp,
     const int type1,
@@ -118,10 +269,11 @@ void Features::compute_features(
 ){
     auto& maps = mapping.get_maps();
     const auto& features1 = maps.maps_type[type1].features;
-
     feature_values = vector1d(features1.size(), 0.0);
     for (size_t i = 0; i < features1.size(); ++i){
         double val = 0.0;
+        if (features1[i][0].nlmtp_ids.size() > 3)
+            continue;
         for (const auto& sterm: features1[i]){
             double prod = compute_product_real(sterm.nlmtp_ids, anlmtp);
             val += sterm.coeff * prod;
@@ -129,6 +281,7 @@ void Features::compute_features(
         feature_values[i] = val;
     }
 }
+*/
 
 void Features::compute_features_deriv(
     const vector1dc& anlmtp,     // shape: (n_nlmtp)
