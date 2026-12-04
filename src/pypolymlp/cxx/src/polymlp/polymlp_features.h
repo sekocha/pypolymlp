@@ -30,28 +30,14 @@ class Features {
 
     int n_type, n_variables, max_order;
     bool use_potential;
-    std::vector<bool> use_polynomial;
 
     Mapping mapping;
     ModelParams modelp;
-
     std::vector<TypeAttr> attrs;
 
-    //vector3i prod, prod_deriv;
-    //std::vector<MapFromVec> prod_map_deriv_from_keys;
-
-    //std::vector<MappedMultipleFeaturesDeriv> mapped_features_deriv;
-    //int set_mappings_standard();
-    //int set_mappings_efficient(const feature_params& fp);
-    //int set_deriv_mappings();
-    //int set_mapped_features_deriv();
-
-    int set_linear_features(
-        const feature_params& fp,
-        const ModelParams& modelp,
-        Maps& maps
-    );
-    int set_potential_attrs(Maps& maps);
+    int set_linear_features(const feature_params& fp);
+    void set_use_polynomial();
+    int set_potential_attrs();
     int set_uniq_products(Maps& maps);
 
     public:

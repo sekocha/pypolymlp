@@ -7,19 +7,12 @@
 
 /*****************************************************************************
 
-        SingleTerm: [coeff,[(n1,l1,m1,tc1), (n2,l2,m2,tc2), ...]]
-            (n1,l1,m1,tc1) is represented with nlmtc_key.
+        SingleTerm: [coeff,[(n1,l1,m1,tp1), (n2,l2,m2,tp2), ...]]
+            (n1,l1,m1,tp1) is represented with nlmtp_key.
 
         SingleFeature: [SingleTerm1, SingleTerm2, ...]
 
         MultipleFeatures: [SingleFeature1, SingleFeature2, ...]
-
-        PotentialModel: [PotentialTerm1, PotentialTerm2, ...]
-
-        PotentialTerm: anlmtc[head_key] * prod_anlmtc[prod_key]
-                                        * feature[feature_key1]
-                                        * feature[feature_key2]
-                                        * ...
 
 *****************************************************************************/
 
@@ -89,11 +82,11 @@ struct LinearTerm {
     vector1i type1;
 };
 
-
 typedef std::vector<ntpAttr> ntpAttrArray;
 typedef std::vector<nlmtpAttr> nlmtpAttrArray;
 typedef std::vector<lmAttr> lmAttrArray;
 typedef std::unordered_map<vector1i,int,HashVI> MapFromVec;
+
 
 struct SingleTerm {
     double coeff;
@@ -106,29 +99,51 @@ struct DSingleTerm {
     vector1i nlmtp_ids;
 };
 
+
+struct SingleFeature {
+    std::vector<SingleTerm> terms;
+    int order;
+    int global_id;
+    int local_id = 0;
+    bool use_polynomial = false;
+};
+
+struct DSingleFeature {
+    std::vector<DSingleTerm> terms;
+    int order;
+    int global_id;
+    int local_id = 0;
+    bool use_polynomial = false;
+};
+
+typedef std::vector<SingleFeature> MultipleFeatures;
+typedef std::vector<DSingleFeature> DMultipleFeatures;
+
+/*
 struct MappedSingleTerm {
     double coeff;
     int id;
 };
-
 struct MappedDSingleTerm {
     double coeff;
     int prod_id;
     int head_id;
     int feature_id;
 };
-
-
-typedef std::vector<SingleTerm> SingleFeature;
-typedef std::vector<DSingleTerm> DSingleFeature;
-typedef std::vector<SingleFeature> MultipleFeatures;
-typedef std::vector<DSingleFeature> DMultipleFeatures;
-
 typedef std::vector<MappedSingleTerm> MappedSingleFeature;
 typedef std::vector<MappedSingleFeature> MappedMultipleFeatures;
 
 typedef std::vector<MappedDSingleTerm> MappedDSingleFeature;
 typedef std::vector<MappedDSingleFeature> MappedDMultipleFeatures;
+*/
+
+
+struct PolynomialTerm {
+    int global_id;
+    vector1i local_ids;
+};
+typedef std::vector<PolynomialTerm> PolynomialModel;
+
 
 struct Term1 {
     double coeff;
@@ -145,12 +160,7 @@ struct Term3 {
     int local_id2;
 };
 
-struct PolynomialTerm {
-    int global_id;
-    vector1i local_ids;
-};
-typedef std::vector<PolynomialTerm> PolynomialModel;
-
+/*
 struct PotentialTerm {
     double coeff_e;
     double coeff_f;
@@ -159,6 +169,7 @@ struct PotentialTerm {
 };
 
 typedef std::vector<PotentialTerm> PotentialModel;
+*/
 
 
 struct MapsType {
@@ -176,6 +187,7 @@ struct MapsType {
 
     DMultipleFeatures d_features;
     DMultipleFeatures d_features_noconj;
+
     vector1b use_polynomial;
 
     PolynomialModel polynomial;

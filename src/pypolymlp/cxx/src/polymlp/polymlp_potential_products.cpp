@@ -9,8 +9,11 @@
 
 
 ComputePotentialProd::ComputePotentialProd(){}
-ComputePotentialProd::ComputePotentialProd(const SingleFeature& feature){
-    set_maps(feature);
+ComputePotentialProd::ComputePotentialProd(
+    const SingleFeature& feature,
+    const vector1d& pot)
+{
+    set_maps(feature, pot);
 }
 
 ComputePotentialProd::~ComputePotentialProd(){}
@@ -172,7 +175,10 @@ void ComputePotentialProd::_switch(
 }
 
 
-void ComputePotentialProd::set_maps(const SingleFeature& feature){
+void ComputePotentialProd::set_maps(
+    const SingleFeature& feature,
+    const vector1d& pot)
+{
 
     std::set<vector1i> unique_ids;
     for (const auto& feat : feature) {

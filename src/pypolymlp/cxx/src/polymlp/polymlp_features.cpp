@@ -19,8 +19,6 @@
 
 #include "polymlp_features.h"
 
-//const int threshold_prod = 1000;
-
 
 Features::Features(){}
 
@@ -43,40 +41,49 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
         max_order = 8;
     }
 
-    set_linear_features(fp, modelp, maps);
-    n_variables = set_polynomial(mapping, modelp);
-    set_uniq_products(maps);
+    set_linear_features(fp);
+    if (use_potential) {
+        set_use_polynomial();
+        n_variables = set_polynomial(mapping, modelp);
+    }
 
-    //set_mappings_efficient(fp);
-    //set_deriv_mappings();
-    //if (set_features_deriv == true) set_mapped_features_deriv();
+    set_uniq_products();
+    if (use_potential)
+        set_potential_attrs();
+
 }
-
 
 Features::~Features(){}
 
 
-int Features::set_linear_features(
-    const feature_params& fp,
-    const ModelParams& modelp,
-    Maps& maps
-){
+int Features::set_linear_features(const feature_params& fp){
     /*
         All sets of indices contain conjugate keys.
         This means that local full indices (noconj. and conj. indices)
         are used in features and feature derivatives.
     */
+    auto& maps = mapping.get_maps();
     const vector3i& lm_array = fp.lm_array;
     const vector2d& lm_coeffs = fp.lm_coeffs;
     const auto& tp_combs = modelp.get_tp_combs();
 
+    int global_feature_id(0);
     for (const auto& linear: modelp.get_linear_terms()){
         const auto& tp_comb = tp_combs[linear.order][linear.tp_comb_id];
         const auto& lm_list = lm_array[linear.lm_comb_id];
         const auto& coeff_list = lm_coeffs[linear.lm_comb_id];
+        const int order = tp_comb.size();
+        std::cout << order << std::endl;
         for (const int t: linear.type1){
             SingleFeature sfeature, sfeature_c;
             DSingleFeature d_sfeature;
+            sfeature.order = order;
+            sfeature.global_id = global_feature_id;
+            sfeature_c.order = order;
+            sfeature_c.global_id = global_feature_id;
+            d_sfeature.order = order;
+            d_sfeature.global_id = global_feature_id;
+
             for (size_t i = 0; i < lm_list.size(); ++i){
                 double coeff = coeff_list[i];
                 const auto lm = lm_list[i];
@@ -85,18 +92,18 @@ int Features::set_linear_features(
                 std::sort(global_ids.begin(), global_ids.end());
                 const auto local_ids = maps.nlmtp_global_vec_to_iloc(global_ids, t);
                 SingleTerm single = {coeff, local_ids};
-                sfeature.emplace_back(single);
+                sfeature.terms.emplace_back(single);
 
                 auto global_ids_c = get_canonical_rep(maps, global_ids);
                 auto local_ids_c = maps.nlmtp_global_vec_to_iloc(global_ids_c, t);
                 single = {coeff, local_ids_c};
-                sfeature_c.emplace_back(single);
+                sfeature_c.terms.emplace_back(single);
 
                 for (size_t j = 0; j < local_ids.size(); ++j){
                     const int head_id = local_ids[j];
                     const auto& remaining = erase_a_key(local_ids, j);
                     DSingleTerm d_single = {coeff, head_id, remaining};
-                    d_sfeature.emplace_back(d_single);
+                    d_sfeature.terms.emplace_back(d_single);
                 }
             }
 
@@ -105,12 +112,31 @@ int Features::set_linear_features(
             maps_type.features_for_calc.emplace_back(sfeature_c);
             maps_type.d_features.emplace_back(d_sfeature);
         }
+        ++global_feature_id;
     }
     return 0;
 }
 
-int Features::set_uniq_products(Maps& maps){
+void Features::set_use_polynomial(){
 
+    auto& maps = mapping.get_maps();
+    for (int t1 = 0; t1 < n_type; ++t1){
+        auto& maps_type = maps.maps_type[t1];
+        for (const auto& pterm: maps_type.polynomial){
+            if (pterm.local_ids.size() > 1){
+                for (int id: pterm.local_ids){
+                    maps_type.features[id].use_polynomial = true;
+                    maps_type.features_for_calc[id].use_polynomial = true;
+                    maps_type.d_features[id].use_polynomial = true;
+                }
+            }
+        }
+    }
+}
+
+int Features::set_uniq_products(){
+
+    auto& maps = mapping.get_maps();
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         auto& attrs1 = attrs[t1];
@@ -129,9 +155,9 @@ int Features::set_uniq_products(Maps& maps){
     return 0;
 }
 
-/*
-int Features::set_potential_attrs(Maps& maps){
+int Features::set_potential_attrs(){
 
+    auto& maps = mapping.get_maps();
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         for (auto& sfeature: maps_type.d_features){
@@ -148,7 +174,6 @@ int Features::set_potential_attrs(Maps& maps){
     }
     return 0;
 }
-*/
 
 // Currently working well version.
 void Features::compute_features(

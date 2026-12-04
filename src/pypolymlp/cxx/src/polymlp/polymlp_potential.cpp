@@ -29,7 +29,7 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
     n_type = fp.n_type;
 
     set_force_terms(pot);
-    set_potential_attrs();
+    set_potential_attrs(pot);
 }
 
 Potential::~Potential(){}
@@ -41,16 +41,17 @@ int Potential::set_force_terms(const vector1d& pot){
     return 0;
 }
 
-int Potential::set_potential_attrs(){
+int Potential::set_potential_attrs(const vector1d& pot){
 
     auto& maps = f_obj.get_maps();
-    d_features.resize(n_type);
+    //d_features.resize(n_type);
     compute_prod.resize(n_type);
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         const int n_head_ids = maps_type.nlmtp_attrs_noconj.size();
         std::vector<SingleFeature> d_features(n_head_ids);
         for (auto& sfeature: maps_type.d_features){
+            // const double pot_coeff = pot[term.global_id];
             for (auto& term: sfeature){
                 const int head_id = term.head_id;
                 if (maps_type.is_conj(head_id)) continue;
@@ -61,7 +62,7 @@ int Potential::set_potential_attrs(){
             }
         }
         for (int head_id = 0; head_id < n_head_ids; ++head_id){
-            ComputePotentialProd comp(d_features[head_id]);
+            ComputePotentialProd comp(d_features[head_id], pot);
             compute_prod[t1].emplace_back(comp);
         }
     }
@@ -121,19 +122,16 @@ void Potential::compute_sum(
     auto start3 = std::chrono::high_resolution_clock::now();
     auto& compute_prod_t = compute_prod[type1];
     for (int nlmtp = 0; nlmtp < nlmtp_size; ++nlmtp) {
-        //if (use_polynomial[i])
-        //    continue;
-
         dc prod = compute_prod_t[nlmtp].compute(anlmtp);
         prod_sum_f[nlmtp] += prod;
-        prod_sum_e[nlmtp] += prod;
+        //prod_sum_e[nlmtp] += prod;
     }
     auto end3 = std::chrono::high_resolution_clock::now();
 
     auto duration1 = std::chrono::duration_cast<std::chrono::microseconds>(end1 - start1);
     auto duration2 = std::chrono::duration_cast<std::chrono::microseconds>(end2 - start2);
     auto duration3 = std::chrono::duration_cast<std::chrono::microseconds>(end3 - start3);
-    //std::cout << duration1.count() << " " << duration2.count() << " " << duration3.count()<< std::endl;
+    std::cout << duration1.count() << " " << duration2.count() << " " << duration3.count()<< std::endl;
 
 }
 
