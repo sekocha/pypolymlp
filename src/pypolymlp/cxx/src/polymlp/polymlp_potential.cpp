@@ -121,7 +121,7 @@ void Potential::compute_sum(
     for (int nlmtp = 0; nlmtp < nlmtp_size; ++nlmtp) {
         dc prod = compute_prod_t[nlmtp].compute(anlmtp);
         prod_sum_f[nlmtp] += prod;
-        //prod_sum_e[nlmtp] += prod;
+        prod_sum_e[nlmtp] += prod;
     }
     auto end3 = std::chrono::high_resolution_clock::now();
 

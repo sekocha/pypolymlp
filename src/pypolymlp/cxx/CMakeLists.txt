@@ -61,8 +61,8 @@ set(SRC_FILES
     src/polymlp/polymlp_model_params.cpp
     src/polymlp/polymlp_model_params_gtinv.cpp
     src/polymlp/polymlp_model_params_polynomial.cpp
-    src/polymlp/polymlp_potential_pair.cpp
     src/polymlp/polymlp_potential.cpp
+    src/polymlp/polymlp_potential_pair.cpp
     src/polymlp/polymlp_potential_products.cpp
     src/polymlp/polymlp_products4.cpp
     src/polymlp/polymlp_read_gtinv.cpp

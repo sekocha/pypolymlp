@@ -34,7 +34,7 @@ class ComputePotentialProd {
     ~ComputePotentialProd();
 
     dc compute(const vector1dc& anlmtp);
-    double compute_real(const vector1dc& anlmtp);
+    //double compute_real(const vector1dc& anlmtp);
 
 };
 

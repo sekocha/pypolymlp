@@ -6,6 +6,7 @@
 ****************************************************************************/
 
 #include "polymlp_potential_products.h"
+#include <chrono>
 
 
 ComputePotentialProd::ComputePotentialProd(){}
@@ -37,19 +38,19 @@ void ComputePotentialProd::_switch(
             unique_ids.insert(tmp);
             break;
         case 3:
-            tmp = {ids[0], ids[1]};
+            tmp = {ids[0], ids[2]};
             std::sort(tmp.begin(), tmp.end());
             unique_ids.insert(tmp);
 
-            tmp = {ids[2]};
+            tmp = {ids[1]};
             unique_ids.insert(tmp);
             break;
         case 4:
-            tmp = {ids[0], ids[1]};
+            tmp = {ids[0], ids[2]};
             std::sort(tmp.begin(), tmp.end());
             unique_ids.insert(tmp);
 
-            tmp = {ids[2], ids[3]};
+            tmp = {ids[1], ids[3]};
             std::sort(tmp.begin(), tmp.end());
             unique_ids.insert(tmp);
             break;
@@ -116,19 +117,19 @@ void ComputePotentialProd::_switch(
             j = map[tmp];
             break;
         case 3:
-            tmp = {ids[0], ids[1]};
+            tmp = {ids[0], ids[2]};
             std::sort(tmp.begin(), tmp.end());
             i = map[tmp];
 
-            tmp = {ids[2]};
+            tmp = {ids[1]};
             j = map[tmp];
             break;
         case 4:
-            tmp = {ids[0], ids[1]};
+            tmp = {ids[0], ids[2]};
             std::sort(tmp.begin(), tmp.end());
             i = map[tmp];
 
-            tmp = {ids[2], ids[3]};
+            tmp = {ids[1], ids[3]};
             std::sort(tmp.begin(), tmp.end());
             j = map[tmp];
             break;
@@ -201,32 +202,27 @@ void ComputePotentialProd::set_maps(const SingleFeature& feature){
     coeff_mat = SpMat(comb.size(), comb.size());
     coeff_mat.setFromTriplets(triplets.begin(), triplets.end());
     coeff_mat.makeCompressed();
+    coeff_mat.prune([](int row, int col, double value) {
+        return std::abs(value) > 1e-15;
+    });
 }
 
 dc ComputePotentialProd::compute(const vector1dc& anlmtp){
 
+    auto t1 = std::chrono::high_resolution_clock::now();
     Eigen::VectorXcd tmp(comb.size());
     int i = 0;
     for (auto& map1: comb){
         tmp[i] = compute_product<dc>(map1, anlmtp);
         ++i;
     }
-    dc res1 = tmp.transpose() * coeff_mat * tmp;
-    return res1;
-}
+    auto t2 = std::chrono::high_resolution_clock::now();
+    Eigen::VectorXcd tmp2 = coeff_mat * tmp;
+    dc res = tmp.transpose() * tmp2;
+    auto t3 = std::chrono::high_resolution_clock::now();
+    auto duration1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+    auto duration2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
+    std::cout << duration1.count() << " " << duration2.count() << std::endl;
 
-double ComputePotentialProd::compute_real(const vector1dc& anlmtp){
-
-    Eigen::VectorXd tmp_r(comb.size());
-    Eigen::VectorXd tmp_i(comb.size());
-    int i = 0;
-    for (auto& map1: comb){
-        dc val = compute_product<dc>(map1, anlmtp);
-        tmp_r[i] = val.real();
-        tmp_i[i] = val.imag();
-        ++i;
-    }
-    double res1 = tmp_r.transpose() * coeff_mat * tmp_r;
-    double res2 = tmp_i.transpose() * coeff_mat * tmp_i;
-    return res1 - res2;
+    return res;
 }
