@@ -11,6 +11,7 @@
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
 
+vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids);
 
 int convert_features_to_mappings(
     const MultipleFeatures& features,

@@ -81,12 +81,6 @@ struct nlmtpAttrCompact {
     int jlocal_noconj_id;
 };
 
-
-typedef std::unordered_map<vector1i,int,HashVI> MapFromVec;
-typedef std::vector<ntpAttr> ntpAttrArray;
-typedef std::vector<nlmtpAttr> nlmtpAttrArray;
-typedef std::vector<lmAttr> lmAttrArray;
-
 struct LinearTerm {
     int n;
     int lm_comb_id;
@@ -94,6 +88,12 @@ struct LinearTerm {
     int order;
     vector1i type1;
 };
+
+
+typedef std::vector<ntpAttr> ntpAttrArray;
+typedef std::vector<nlmtpAttr> nlmtpAttrArray;
+typedef std::vector<lmAttr> lmAttrArray;
+typedef std::unordered_map<vector1i,int,HashVI> MapFromVec;
 
 struct SingleTerm {
     double coeff;
@@ -149,6 +149,7 @@ struct PolynomialTerm {
     int global_id;
     vector1i local_ids;
 };
+typedef std::vector<PolynomialTerm> PolynomialModel;
 
 struct PotentialTerm {
     double coeff_e;
@@ -169,11 +170,14 @@ struct MapsType {
     std::vector<std::vector<nlmtpAttrCompact>> nlmtp_attrs_noconj_tp;
 
     vector1i features_pair;
+
     MultipleFeatures features;
+    MultipleFeatures features_for_calc;
+
     DMultipleFeatures d_features;
     DMultipleFeatures d_features_noconj;
 
-    std::vector<PolynomialTerm> polynomial;
+    PolynomialModel polynomial;
 
     bool is_conj(const int local_id){
         return nlmtp_attrs[local_id].lm.conj;
@@ -252,7 +256,6 @@ struct Maps {
         global_to_global_conj = {};
     }
 };
-
 
 inline void convert_set_to_mappings(
     const std::set<vector1i>& uniq_keys,

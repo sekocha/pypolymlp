@@ -53,9 +53,9 @@ void Potential::compute_sum(
     vector1dc& prod_sum_e,
     vector1dc& prod_sum_f
 ){
-    vector1d features;
+    vector1d feature_vals;
     auto start1 = std::chrono::high_resolution_clock::now();
-    f_obj.compute_features(anlmtp, type1, features);
+    f_obj.compute_features(anlmtp, type1, feature_vals);
     auto end1 = std::chrono::high_resolution_clock::now();
 
     auto& maps = f_obj.get_maps();
@@ -65,19 +65,28 @@ void Potential::compute_sum(
     prod_sum_e.resize(nlmtp_size);
     prod_sum_f.resize(nlmtp_size);
 
-    auto start2 = std::chrono::high_resolution_clock::now();
     const auto& d_features = maps_type.d_features_noconj;
     const int n_features = d_features.size();
     const auto& fterms1 = force_terms1[type1];
     const auto& fterms2 = force_terms2[type1];
     const auto& fterms3 = force_terms3[type1];
+
+    auto start2 = std::chrono::high_resolution_clock::now();
+    vector1d sum_e_all, sum_f_all;
     for (size_t i = 0; i < n_features; ++i) {
         const auto& t1 = fterms1[i];
         const auto& t2 = fterms2[i];
         const auto& t3 = fterms3[i];
         double sum_e, sum_f;
-        compute_polynomial_sum(t1, t2, t3, features, sum_e, sum_f);
+        compute_polynomial_sum(t1, t2, t3, feature_vals, sum_e, sum_f);
+        sum_e_all.emplace_back(sum_e);
+        sum_f_all.emplace_back(sum_f);
+    }
+    auto end2 = std::chrono::high_resolution_clock::now();
 
+    auto start3 = std::chrono::high_resolution_clock::now();
+    //for (int head_id = 0; head_id < max_head_id; ++head_id) {
+    for (size_t i = 0; i < n_features; ++i) {
         const auto& d_features_i = d_features[i];
         const double order_inv = d_features_i[0].nlmtp_ids.size() + 1;
         std::unordered_map<int, dc> sum_inv(0.0);
@@ -86,14 +95,15 @@ void Potential::compute_sum(
             sum_inv[term.head_id] += prod;
         }
         for (auto& sum: sum_inv){
-            prod_sum_f[sum.first] += sum_f * sum.second;
-            prod_sum_e[sum.first] += (sum_e / order_inv) * (sum.second);
+            prod_sum_f[sum.first] += sum_f_all[i] * sum.second;
+            prod_sum_e[sum.first] += (sum_e_all[i] / order_inv) * (sum.second);
         }
     }
-    auto end2 = std::chrono::high_resolution_clock::now();
+    auto end3 = std::chrono::high_resolution_clock::now();
     auto duration1 = std::chrono::duration_cast<std::chrono::microseconds>(end1 - start1);
-    auto duration2 = std::chrono::duration_cast<std::chrono::microseconds>(end2 - start1);
-    std::cout << duration1.count() << " " << duration2.count() << std::endl;
+    auto duration2 = std::chrono::duration_cast<std::chrono::microseconds>(end2 - start2);
+    auto duration3 = std::chrono::duration_cast<std::chrono::microseconds>(end3 - start3);
+    std::cout << duration1.count() << " " << duration2.count() << " " << duration3.count()<< std::endl;
 
 }
 

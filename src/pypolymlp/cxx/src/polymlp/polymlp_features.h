@@ -8,8 +8,6 @@
 #ifndef __POLYMLP_FEATURES
 #define __POLYMLP_FEATURES
 
-//#include <map>
-
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
 #include "polymlp_mapping.h"
@@ -23,29 +21,36 @@
 
 //#include "polymlp_features_mapping_utils.h"
 
+struct TypeAttr {
+
+    //MappedMultipleFeatures map1;
+    //MappedMultipleFeatures map2;
+    //MappedMultipleFeatures map3;
+    //MappedMultipleFeatures map4;
+    //vector1i feature_ids1;
+    //vector1i feature_ids2;
+    //vector1i feature_ids3;
+    //vector1i feature_ids4;
+
+    //vector2i nlmtp_ids_prod2;
+    //vector2i nlmtp_ids_prod3;
+    //vector3i nlmtp_ids_prod4;
+    //std::vector<MappedMultipleFeatures> map4;
+
+    std::vector<ComputeProd4> compute_prod4;
+    vector1i feature_ids4;
+};
+
 
 class Features {
 
-    int n_type, n_variables, model_type;
+    int n_type, n_variables, max_order;
     bool use_potential;
 
     Mapping mapping;
     ModelParams modelp;
 
-    vector3i nlmtp_ids_prod2;
-    vector3i nlmtp_ids_prod3;
-    vector3i nlmtp_ids_prod4;
-    std::vector<MappedMultipleFeatures> map1;
-    std::vector<MappedMultipleFeatures> map2;
-    std::vector<MappedMultipleFeatures> map3;
-    std::vector<MappedMultipleFeatures> map4;
-    vector1i map_features1;
-    vector1i map_features2;
-    vector1i map_features3;
-    vector1i map_features4;
-
-    std::vector<ComputeProd3> compute_prod3;
-    std::vector<ComputeProd4> compute_prod4;
+    std::vector<TypeAttr> attrs;
 
     //vector3i prod, prod_deriv;
     //std::vector<MapFromVec> prod_map_deriv_from_keys;
