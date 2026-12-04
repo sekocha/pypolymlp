@@ -38,7 +38,7 @@ class Features {
     int set_linear_features(const feature_params& fp);
     void set_use_polynomial();
     int set_potential_attrs();
-    int set_uniq_products(Maps& maps);
+    int set_uniq_products();
 
     public:
 
@@ -47,8 +47,7 @@ class Features {
     ~Features();
 
     void compute_features(const vector1dc& anlmtp, const int t1, vector1d& vals);
-    void compute_features_model(const vector1dc& anlmtp, const int t1, vector1d& vals);
-    void compute_features_potential(const vector1dc& anlmtp, const int t1, vector1d& vals);
+
     void compute_features_deriv(
         const vector2dc& anlmtp_d,
         const int type1,

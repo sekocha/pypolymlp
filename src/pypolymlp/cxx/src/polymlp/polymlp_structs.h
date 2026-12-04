@@ -201,7 +201,7 @@ struct MapsType {
     }
 
     int get_feature_size(const int local_feature_id){
-        return features[local_feature_id][0].nlmtp_ids.size();
+        return features[local_feature_id].order;
     }
 
     int get_n_features(){

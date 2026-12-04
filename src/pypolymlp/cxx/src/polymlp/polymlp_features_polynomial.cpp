@@ -8,9 +8,11 @@
 #include "polymlp_features_polynomial.h"
 
 
-int set_polynomial(Mapping& mapping, ModelParams& modelp){
-
-    auto& maps = mapping.get_maps();
+int set_polynomial(
+    Maps& maps,
+    ModelParams& modelp,
+    const bool include_linear_term = true)
+{
     const int n_linear_features = modelp.get_n_linear_features();
     const auto& comb2 = modelp.get_comb2();
     const auto& comb3 = modelp.get_comb3();
@@ -24,10 +26,12 @@ int set_polynomial(Mapping& mapping, ModelParams& modelp){
         int local_id(0);
         std::unordered_map<int,int> map1;
         for (const auto& i: modelp.get_comb1_indices(type1)){
-            PolynomialTerm pterm = {i, vector1i{local_id}};
-            polynomial.emplace_back(pterm);
             map1[i] = local_id;
             ++local_id;
+            if (include_linear_term) {
+                PolynomialTerm pterm = {i, vector1i{local_id}};
+                polynomial.emplace_back(pterm);
+            }
         }
         begin = n_linear_features;
         for (const auto& i: modelp.get_comb2_indices(type1)){
@@ -43,17 +47,6 @@ int set_polynomial(Mapping& mapping, ModelParams& modelp){
             };
             polynomial.emplace_back(pterm);
         }
-        /*
-        auto& use_polynomial = maps.maps_type[type1].use_polynomial;
-        use_polynomial = std::vector<bool> (local_id, false);
-        for (const auto& pterm: polynomial){
-            if (pterm.local_ids.size() > 1){
-                for (int id: pterm.local_ids){
-                    use_polynomial[id] = true;
-                }
-            }
-        }
-        */
     }
     return n_variables;
 }

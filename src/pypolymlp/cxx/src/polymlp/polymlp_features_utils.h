@@ -12,7 +12,7 @@
 #include "polymlp_structs.h"
 
 vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids);
-
+/*
 int convert_features_to_mappings(
     const MultipleFeatures& features,
     MapFromVec& prod_map_from_keys2,
@@ -50,5 +50,6 @@ MappedSingleFeature convert_feature_to_mapped_feature(
 //    const vector1i& tp_comb,
 //    vector1i& local_ids
 //);
+*/
 
 #endif

@@ -9,11 +9,8 @@
 
 
 ComputePotentialProd::ComputePotentialProd(){}
-ComputePotentialProd::ComputePotentialProd(
-    const SingleFeature& feature,
-    const vector1d& pot)
-{
-    set_maps(feature, pot);
+ComputePotentialProd::ComputePotentialProd(const SingleFeature& feature){
+    set_maps(feature);
 }
 
 ComputePotentialProd::~ComputePotentialProd(){}
@@ -175,13 +172,10 @@ void ComputePotentialProd::_switch(
 }
 
 
-void ComputePotentialProd::set_maps(
-    const SingleFeature& feature,
-    const vector1d& pot)
-{
+void ComputePotentialProd::set_maps(const SingleFeature& feature){
 
     std::set<vector1i> unique_ids;
-    for (const auto& feat : feature) {
+    for (const auto& feat : feature.terms) {
         auto ids = feat.nlmtp_ids;
         std::sort(ids.begin(), ids.end());
         _switch(ids, unique_ids);
@@ -196,7 +190,7 @@ void ComputePotentialProd::set_maps(
     }
 
     std::vector<Triplet> triplets;
-    for (const auto& feat : feature) {
+    for (const auto& feat : feature.terms) {
         auto ids = feat.nlmtp_ids;
         std::sort(ids.begin(), ids.end());
         int i, j;

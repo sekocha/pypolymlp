@@ -44,25 +44,25 @@ int Potential::set_force_terms(const vector1d& pot){
 int Potential::set_potential_attrs(const vector1d& pot){
 
     auto& maps = f_obj.get_maps();
-    //d_features.resize(n_type);
     compute_prod.resize(n_type);
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         const int n_head_ids = maps_type.nlmtp_attrs_noconj.size();
-        std::vector<SingleFeature> d_features(n_head_ids);
+
+        std::vector<SingleFeature> accum_target(n_head_ids);
         for (auto& sfeature: maps_type.d_features){
-            // const double pot_coeff = pot[term.global_id];
-            for (auto& term: sfeature){
+            const double pot_coeff = pot[sfeature.global_id];
+            for (auto& term: sfeature.terms){
                 const int head_id = term.head_id;
                 if (maps_type.is_conj(head_id)) continue;
                 const int head_id_noconj = maps_type.get_noconj_id(head_id);
 
-                SingleTerm single = {term.coeff, term.nlmtp_ids};
-                d_features[head_id_noconj].emplace_back(single);
+                SingleTerm single = {pot_coeff * term.coeff, term.nlmtp_ids};
+                accum_target[head_id_noconj].terms.emplace_back(single);
             }
         }
-        for (int head_id = 0; head_id < n_head_ids; ++head_id){
-            ComputePotentialProd comp(d_features[head_id], pot);
+        for (const auto& acc: accum_target){
+            ComputePotentialProd comp(acc);
             compute_prod[t1].emplace_back(comp);
         }
     }
@@ -87,7 +87,6 @@ void Potential::compute_sum(
     prod_sum_e.resize(nlmtp_size);
     prod_sum_f.resize(nlmtp_size);
 
-    const auto& use_polynomial = maps_type.use_polynomial;
     const auto& d_features = maps_type.d_features_noconj;
     const int n_features = d_features.size();
     const auto& fterms1 = force_terms1[type1];
@@ -96,19 +95,17 @@ void Potential::compute_sum(
 
     auto start2 = std::chrono::high_resolution_clock::now();
     for (size_t i = 0; i < n_features; ++i) {
-        if (!use_polynomial[i])
+        const auto& d_features_i = d_features[i];
+        if (!d_features_i.use_polynomial)
             continue;
 
-        const auto& t1 = fterms1[i];
-        const auto& t2 = fterms2[i];
-        const auto& t3 = fterms3[i];
         double sum_e, sum_f;
-        compute_polynomial_sum(t1, t2, t3, feature_vals, sum_e, sum_f);
+        compute_polynomial_sum(
+            fterms1[i], fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
 
-        const auto& d_features_i = d_features[i];
-        const double order_inv = d_features_i[0].nlmtp_ids.size() + 1;
+        const double order_inv = d_features_i.order;
         std::unordered_map<int, dc> sum_inv(0.0);
-        for (auto& term: d_features_i){
+        for (auto& term: d_features_i.terms){
             dc prod = term.coeff * compute_product<dc>(term.nlmtp_ids, anlmtp);
             sum_inv[term.head_id] += prod;
         }

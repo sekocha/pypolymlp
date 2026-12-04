@@ -23,14 +23,14 @@ class ComputePotentialProd {
     vector2i comb;
     SpMat coeff_mat;
 
-    void set_maps(const SingleFeature& feature, const vector1d& pot);
+    void set_maps(const SingleFeature& feature);
     void _switch(const vector1i& ids, std::set<vector1i>& unique_ids);
     void _switch(const vector1i& ids, MapFromVec& map, int& i, int& j);
 
     public:
 
     ComputePotentialProd();
-    ComputePotentialProd(const SingleFeature& feature, const vector1d& pot);
+    ComputePotentialProd(const SingleFeature& feature);
     ~ComputePotentialProd();
 
     dc compute(const vector1dc& anlmtp);

@@ -43,8 +43,8 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 
     set_linear_features(fp);
     if (use_potential) {
+        n_variables = set_polynomial(maps, modelp, false);
         set_use_polynomial();
-        n_variables = set_polynomial(mapping, modelp);
     }
 
     set_uniq_products();
@@ -73,7 +73,6 @@ int Features::set_linear_features(const feature_params& fp){
         const auto& lm_list = lm_array[linear.lm_comb_id];
         const auto& coeff_list = lm_coeffs[linear.lm_comb_id];
         const int order = tp_comb.size();
-        std::cout << order << std::endl;
         for (const int t: linear.type1){
             SingleFeature sfeature, sfeature_c;
             DSingleFeature d_sfeature;
@@ -143,9 +142,8 @@ int Features::set_uniq_products(){
         auto& features = maps_type.features_for_calc;
         for (size_t f_id = 0; f_id < features.size(); ++f_id){
             const auto& sfeature = features[f_id];
-            const int order = sfeature[0].nlmtp_ids.size();
-            if (order < 4) continue;
-            if (order == 4){
+            if (sfeature.order < 4) continue;
+            if (sfeature.order == 4){
                 ComputeProd4 comp(sfeature);
                 attrs1.compute_prod4.emplace_back(comp);
                 attrs1.feature_ids4.emplace_back(f_id);
@@ -161,15 +159,12 @@ int Features::set_potential_attrs(){
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         for (auto& sfeature: maps_type.d_features){
-            DSingleFeature d_feature_local_noconj;
-            for (auto& term: sfeature){
-                int head_id = term.head_id;
-                if (maps_type.is_conj(head_id)) continue;
-                int head_id_noconj = maps_type.get_noconj_id(head_id);
-                DSingleTerm d_single = {term.coeff, head_id_noconj, term.nlmtp_ids};
-                d_feature_local_noconj.emplace_back(d_single);
+            DSingleFeature d_feature_noconj(sfeature);
+            for (auto& term: d_feature_noconj.terms){
+                if (!maps_type.is_conj(term.head_id))
+                    term.head_id = maps_type.get_noconj_id(term.head_id);
             }
-            maps_type.d_features_noconj.emplace_back(d_feature_local_noconj);
+            maps_type.d_features_noconj.emplace_back(d_feature_noconj);
         }
     }
     return 0;
@@ -186,15 +181,18 @@ void Features::compute_features(
     const auto& features1 = maps.maps_type[type1].features_for_calc;
     feature_values = vector1d(features1.size(), 0.0);
     for (size_t i = 0; i < features1.size(); ++i){
-        double val = 0.0;
-        int order = features1[i][0].nlmtp_ids.size();
+        const auto& feat = features1[i];
+        int order = feat.order;
         if (order > max_order)
             continue;
         if (order > 3)
             continue;
-        for (const auto& sterm: features1[i]){
+
+        double val = 0.0;
+        for (const auto& sterm: feat.terms){
             double prod = compute_product_real(sterm.nlmtp_ids, anlmtp);
-            val += sterm.coeff * prod;
+            if (fabs(prod) > 1e-20)
+                val += sterm.coeff * prod;
         }
         feature_values[i] = val;
     }
@@ -241,7 +239,7 @@ void Features::compute_features_deriv(
         vector1d dvals_z(n_col, 0.0);
         vector1d dvals_s(n_col, 0.0);
         // TODO: Opposite order is faster?
-        for (const auto& sterm: dfeat){
+        for (const auto& sterm: dfeat.terms){
             dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
             dc val = sterm.coeff * prod;
 
@@ -297,71 +295,6 @@ void Features::compute_features_deriv(
 //    }
 //}
 
-//int Features::set_mappings_efficient(const feature_params& fp){
-//
-//    prod.resize(n_type);
-//    mapped_features.resize(n_type);
-//    auto& maps = mapping.get_maps();
-//
-//    std::vector<MultipleFeatures> features_for_map(n_type);
-//    get_linear_features_gtinv_with_reps(fp, modelp, maps, features_for_map);
-//
-//    for (size_t t1 = 0; t1 < n_type; ++t1){
-//        std::set<vector1i> nonequiv;
-//        MapFromVec prod_map_from_keys;
-//        get_nonequiv_ids(features_for_map[t1], nonequiv);
-//        convert_set_to_mappings(nonequiv, prod_map_from_keys, prod[t1]);
-//
-//        if (prod[t1].size() > threshold_prod){
-//            convert_to_mapped_features_algo1(
-//                features_for_map[t1],
-//                prod_map_from_keys,
-//                prod[t1],
-//                mapped_features[t1]
-//            );
-//        }
-//        else {
-//            convert_to_mapped_features_algo2(
-//                features_for_map[t1],
-//                prod_map_from_keys,
-//                mapped_features[t1]
-//            );
-//        }
-//    }
-//    return 0;
-//}
-//
-//int Features::set_deriv_mappings(){
-//
-//    prod_deriv.resize(n_type);
-//    prod_map_deriv_from_keys.resize(n_type);
-//    auto& maps = mapping.get_maps();
-//    for (size_t t1 = 0; t1 < n_type; ++t1){
-//        auto& maps_type = maps.maps_type[t1];
-//        std::set<vector1i> nonequiv;
-//        get_nonequiv_deriv_ids(maps_type.features, maps_type, eliminate_conj, nonequiv);
-//        convert_set_to_mappings(nonequiv, prod_map_deriv_from_keys[t1], prod_deriv[t1]);
-//    }
-//    return 0;
-//}
-//
-//
-//int Features::set_mapped_features_deriv(){
-//
-//    mapped_features_deriv.resize(n_type);
-//    auto& maps = mapping.get_maps();
-//    for (size_t t1 = 0; t1 < n_type; ++t1){
-//        auto& maps_type = maps.maps_type[t1];
-//        convert_to_mapped_features_deriv_algo2(
-//            maps_type.features,
-//            prod_map_deriv_from_keys[t1],
-//            mapped_features_deriv[t1]
-//        );
-//    }
-//    return 0;
-//}
-//
-//
 //void Features::compute_features(
 //    const vector1dc& anlmtp,
 //    const int type1,
@@ -439,34 +372,6 @@ void Features::compute_features_deriv(
 //    }
 //}
 //
-//void Features::compute_prod_anlmtp_deriv(
-//    const vector1dc& anlmtp,
-//    const int type1,
-//    vector1dc& prod_anlmtp_deriv
-//){
-//    compute_products<dc>(prod_deriv[type1], anlmtp, prod_anlmtp_deriv);
-//}
-
-
-//void Features::compute_prod_features(
-//    const vector1d& features,
-//    const int type1,
-//    vector1d& values
-//){
-//    poly.compute_prod_features(features, type1, values);
-//}
-
-
-
-//MapFromVec& Features::get_prod_map_deriv(const int type1){
-//    return prod_map_deriv_from_keys[type1];
-//}
-
-
-//MapFromVec& Features::get_prod_features_map(const int type1){
-//    return poly.get_prod_features_map(type1);
-//}
-//
 
 void Features::release_memory(){
     auto& maps = mapping.get_maps();
@@ -478,83 +383,3 @@ Maps& Features::get_maps() { return mapping.get_maps(); }
 const int Features::get_n_variables() const {
     return n_variables;
 }
-
-
-//void Features::compute_features(
-//    const vector1dc& anlmtp,
-//    const int type1,
-//    vector1d& feature_values
-//){
-//    if (use_potential) compute_features_potential(anlmtp, type1, feature_values);
-//    else compute_features_model(anlmtp, type1, feature_values);
-//}
-//
-//void Features::compute_features_model(
-//    const vector1dc& anlmtp,
-//    const int type1,
-//    vector1d& feature_values
-//){
-//
-//}
-//
-//void Features::compute_features_potential(
-//    const vector1dc& anlmtp,
-//    const int type1,
-//    vector1d& feature_values
-//){
-//
-//    auto& maps = mapping.get_maps();
-//    const auto& features1 = maps.maps_type[type1].features;
-//    feature_values = vector1d(features1.size(), 0.0);
-//
-//    vector1d prod2, prod3, prod4;
-//
-//    const auto& map1_t = map1[type1];
-//    int i = 0;
-//    for (const auto& sfeature: map1_t){
-//        auto& term = sfeature[0];
-//        double val = term.coeff * anlmtp[term.id].real();
-//        feature_values[map_features1[i]] = val;
-//        ++i;
-//    }
-//
-//    //if (model_type == 2 or model_type == 4){
-//        compute_products_real(nlmtp_ids_prod2[type1], anlmtp, prod2);
-//        const auto& map2_t = map2[type1];
-//        i = 0;
-//        for (const auto& sfeature: map2_t){
-//            double val = 0.0;
-//            for (const auto& term: sfeature){
-//                val += term.coeff * prod2[term.id];
-//            }
-//            feature_values[map_features2[i]] = val;
-//            ++i;
-//        }
-//    //}
-//
-//    //if (model_type == 2){
-//        compute_products_real(nlmtp_ids_prod3[type1], anlmtp, prod3);
-//        const auto& map3_t = map3[type1];
-//        i = 0;
-//        for (const auto& sfeature: map3_t){
-//            double val = 0.0;
-//            for (const auto& term: sfeature){
-//                val += term.coeff * prod3[term.id];
-//            }
-//            feature_values[map_features3[i]] = val;
-//            ++i;
-//        }
-//    //}
-//        compute_prod4[type1].compute_real(anlmtp, prod4);
-//        const auto& map4_t = map4[type1];
-//        i = 0;
-//        for (const auto& sfeature: map4_t){
-//            double val = 0.0;
-//            for (const auto& term: sfeature){
-//                val += term.coeff * prod4[term.id];
-//            }
-//            feature_values[map_features4[i]] = val;
-//            ++i;
-//        }
-//
-//}

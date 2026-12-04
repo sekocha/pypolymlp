@@ -18,7 +18,7 @@ ComputeProd4::~ComputeProd4(){}
 void ComputeProd4::set_maps(const SingleFeature& feature){
 
     std::set<vector1i> unique_ids;
-    for (const auto& feat : feature) {
+    for (const auto& feat : feature.terms) {
         const auto& ids = feat.nlmtp_ids;
         vector1i tmp = {ids[0], ids[1]};
         std::sort(tmp.begin(), tmp.end());
@@ -36,7 +36,7 @@ void ComputeProd4::set_maps(const SingleFeature& feature){
     }
 
     std::vector<Triplet> triplets;
-    for (const auto& feat : feature) {
+    for (const auto& feat : feature.terms) {
         const auto& ids = feat.nlmtp_ids;
         vector1i tmp = {ids[0], ids[1]};
         std::sort(tmp.begin(), tmp.end());
