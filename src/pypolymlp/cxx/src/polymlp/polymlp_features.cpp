@@ -32,6 +32,7 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     auto& maps = mapping.get_maps();
     modelp = ModelParams(fp, maps);
 
+    attrs.resize(n_type);
     if (use_potential){
         if (fp.model_type == 1) max_order = 0;
         else if (fp.model_type == 3) max_order = 1;
@@ -42,13 +43,8 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
         max_order = 8;
     }
 
-    attrs.resize(n_type);
-
     set_linear_features(fp, modelp, maps);
     n_variables = set_polynomial(mapping, modelp);
-
-    if (use_potential) set_potential_attrs(maps);
-
     set_uniq_products(maps);
 
     //set_mappings_efficient(fp);
@@ -133,6 +129,7 @@ int Features::set_uniq_products(Maps& maps){
     return 0;
 }
 
+/*
 int Features::set_potential_attrs(Maps& maps){
 
     for (int t1 = 0; t1 < n_type; ++t1){
@@ -151,6 +148,7 @@ int Features::set_potential_attrs(Maps& maps){
     }
     return 0;
 }
+*/
 
 // Currently working well version.
 void Features::compute_features(
@@ -175,17 +173,16 @@ void Features::compute_features(
         }
         feature_values[i] = val;
     }
-    //if (max_order >= 4){
-    //}
-
-    auto& attrs1 = attrs[type1];
-    auto& compute_prod4 = attrs1.compute_prod4;
-    auto& feature_ids4 = attrs1.feature_ids4;
-    for (int i = 0; i < compute_prod4.size(); ++i){
-        auto& prod_obj = compute_prod4[i];
-        double val = prod_obj.compute_real(anlmtp);
-        const int f_id = feature_ids4[i];
-        feature_values[f_id] = val;
+    if (max_order >= 4){
+        auto& attrs1 = attrs[type1];
+        auto& compute_prod4 = attrs1.compute_prod4;
+        auto& feature_ids4 = attrs1.feature_ids4;
+        for (int i = 0; i < compute_prod4.size(); ++i){
+            auto& prod_obj = compute_prod4[i];
+            double val = prod_obj.compute_real(anlmtp);
+            const int f_id = feature_ids4[i];
+            feature_values[f_id] = val;
+        }
     }
 }
 

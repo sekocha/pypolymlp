@@ -7,16 +7,16 @@
 
 #include "polymlp_products.h"
 
-void compute_products_real(
-    const vector2i& map, const vector1dc& element, vector1d& prod_vals
-){
-    prod_vals = vector1d(map.size());
-    int idx(0);
-    for (const auto& prod: map){
-        prod_vals[idx] = compute_product_real(prod, element);
-        ++idx;
-    }
-}
+//void compute_products_real(
+//    const vector2i& map, const vector1dc& element, vector1d& prod_vals
+//){
+//    prod_vals = vector1d(map.size());
+//    int idx(0);
+//    for (const auto& prod: map){
+//        prod_vals[idx] = compute_product_real(prod, element);
+//        ++idx;
+//    }
+//}
 
 //double compute_product_real(const vector1i& prod, const vector1dc& element){
 //    const size_t n = prod.size();
@@ -35,7 +35,3 @@ void compute_products_real(
 //    for (size_t i = 2; i < n; ++i) val_p *= element[prod[i]];
 //    return prod_real(val_p, element[prod[0]]);
 //}
-
-// dc prod_real_and_complex(const double val1, const dc& val2){
-//     return dc(val1 * val2.real(), val1 * val2.imag());
-// }

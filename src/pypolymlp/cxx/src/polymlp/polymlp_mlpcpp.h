@@ -42,6 +42,7 @@ using vector2str = std::vector<vector1str>;
 using vector3str = std::vector<vector2str>;
 using vector4str = std::vector<vector3str>;
 using vector1b = std::vector<bool>;
+using vector2b = std::vector<vector1b>;
 
 
 template<typename T>

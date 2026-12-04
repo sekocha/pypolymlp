@@ -9,7 +9,7 @@
 
         PotentialModel: [PotentialTerm1, PotentialTerm2, ...]
 
-        PotentialTerm: anlmtc[head_key] * prod_anlmtc[prod_key]
+        PotentialTerm: anlmtp[head_key] * prod_anlmtp[prod_key]
                                         * feature[feature_key1]
                                         * feature[feature_key2]
                                         * ...
@@ -29,12 +29,7 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
     n_type = fp.n_type;
 
     set_force_terms(pot);
-
-    //set_terms_using_mapping(pot);
-    //release_memory();
-    //sort_potential_model();
-    //flatten_potential_model();
-
+    set_potential_attrs();
 }
 
 Potential::~Potential(){}
@@ -46,6 +41,32 @@ int Potential::set_force_terms(const vector1d& pot){
     return 0;
 }
 
+int Potential::set_potential_attrs(){
+
+    auto& maps = f_obj.get_maps();
+    d_features.resize(n_type);
+    compute_prod.resize(n_type);
+    for (int t1 = 0; t1 < n_type; ++t1){
+        auto& maps_type = maps.maps_type[t1];
+        const int n_head_ids = maps_type.nlmtp_attrs_noconj.size();
+        std::vector<SingleFeature> d_features(n_head_ids);
+        for (auto& sfeature: maps_type.d_features){
+            for (auto& term: sfeature){
+                const int head_id = term.head_id;
+                if (maps_type.is_conj(head_id)) continue;
+                const int head_id_noconj = maps_type.get_noconj_id(head_id);
+
+                SingleTerm single = {term.coeff, term.nlmtp_ids};
+                d_features[head_id_noconj].emplace_back(single);
+            }
+        }
+        for (int head_id = 0; head_id < n_head_ids; ++head_id){
+            ComputePotentialProd comp(d_features[head_id]);
+            compute_prod[t1].emplace_back(comp);
+        }
+    }
+    return 0;
+}
 
 void Potential::compute_sum(
     const vector1dc& anlmtp,
@@ -65,6 +86,7 @@ void Potential::compute_sum(
     prod_sum_e.resize(nlmtp_size);
     prod_sum_f.resize(nlmtp_size);
 
+    const auto& use_polynomial = maps_type.use_polynomial;
     const auto& d_features = maps_type.d_features_noconj;
     const int n_features = d_features.size();
     const auto& fterms1 = force_terms1[type1];
@@ -72,21 +94,16 @@ void Potential::compute_sum(
     const auto& fterms3 = force_terms3[type1];
 
     auto start2 = std::chrono::high_resolution_clock::now();
-    vector1d sum_e_all, sum_f_all;
     for (size_t i = 0; i < n_features; ++i) {
+        if (!use_polynomial[i])
+            continue;
+
         const auto& t1 = fterms1[i];
         const auto& t2 = fterms2[i];
         const auto& t3 = fterms3[i];
         double sum_e, sum_f;
         compute_polynomial_sum(t1, t2, t3, feature_vals, sum_e, sum_f);
-        sum_e_all.emplace_back(sum_e);
-        sum_f_all.emplace_back(sum_f);
-    }
-    auto end2 = std::chrono::high_resolution_clock::now();
 
-    auto start3 = std::chrono::high_resolution_clock::now();
-    //for (int head_id = 0; head_id < max_head_id; ++head_id) {
-    for (size_t i = 0; i < n_features; ++i) {
         const auto& d_features_i = d_features[i];
         const double order_inv = d_features_i[0].nlmtp_ids.size() + 1;
         std::unordered_map<int, dc> sum_inv(0.0);
@@ -95,15 +112,28 @@ void Potential::compute_sum(
             sum_inv[term.head_id] += prod;
         }
         for (auto& sum: sum_inv){
-            prod_sum_f[sum.first] += sum_f_all[i] * sum.second;
-            prod_sum_e[sum.first] += (sum_e_all[i] / order_inv) * (sum.second);
+            prod_sum_f[sum.first] += sum_f * sum.second;
+            prod_sum_e[sum.first] += (sum_e / order_inv) * (sum.second);
         }
     }
+    auto end2 = std::chrono::high_resolution_clock::now();
+
+    auto start3 = std::chrono::high_resolution_clock::now();
+    auto& compute_prod_t = compute_prod[type1];
+    for (int nlmtp = 0; nlmtp < nlmtp_size; ++nlmtp) {
+        //if (use_polynomial[i])
+        //    continue;
+
+        dc prod = compute_prod_t[nlmtp].compute(anlmtp);
+        prod_sum_f[nlmtp] += prod;
+        prod_sum_e[nlmtp] += prod;
+    }
     auto end3 = std::chrono::high_resolution_clock::now();
+
     auto duration1 = std::chrono::duration_cast<std::chrono::microseconds>(end1 - start1);
     auto duration2 = std::chrono::duration_cast<std::chrono::microseconds>(end2 - start2);
     auto duration3 = std::chrono::duration_cast<std::chrono::microseconds>(end3 - start3);
-    std::cout << duration1.count() << " " << duration2.count() << " " << duration3.count()<< std::endl;
+    //std::cout << duration1.count() << " " << duration2.count() << " " << duration3.count()<< std::endl;
 
 }
 

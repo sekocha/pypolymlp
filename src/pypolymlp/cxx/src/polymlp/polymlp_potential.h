@@ -12,7 +12,7 @@
 #include "polymlp_structs.h"
 #include "polymlp_features.h"
 
-#include "polymlp_products.h"
+#include "polymlp_potential_products.h"
 #include "polymlp_potential_utils.h"
 
 class Potential {
@@ -23,8 +23,12 @@ class Potential {
     std::vector<std::vector<std::vector<Term1>>> force_terms1;
     std::vector<std::vector<std::vector<Term2>>> force_terms2;
     std::vector<std::vector<std::vector<Term3>>> force_terms3;
+    std::vector<std::vector<MultipleFeatures> > d_features;
 
     int set_force_terms(const vector1d& pot);
+    int set_potential_attrs();
+
+    std::vector<std::vector<ComputePotentialProd>> compute_prod;
 
 //    vector3i prod_features;
 //    std::vector<std::vector<PotentialModel> > potential_model;

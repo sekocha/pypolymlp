@@ -1,6 +1,6 @@
 /****************************************************************************
 
-        Copyright (C) 2025 Atsuto Seko
+        Copyright (C) 2026 Atsuto Seko
                 seko@cms.mtl.kyoto-u.ac.jp
 
 *****************************************************************************/
@@ -17,9 +17,11 @@ int set_polynomial(Mapping& mapping, ModelParams& modelp){
     int n_variables = n_linear_features + comb2.size() + comb3.size();
     int n_type = maps.get_n_type();
 
+
     int c1, c2, c3, begin;
     for (int type1 = 0; type1 < n_type; ++type1){
         auto& polynomial = maps.maps_type[type1].polynomial;
+
         int local_id(0);
         std::unordered_map<int,int> map1;
         for (const auto& i: modelp.get_comb1_indices(type1)){
@@ -41,6 +43,16 @@ int set_polynomial(Mapping& mapping, ModelParams& modelp){
                 begin + i, vector1i{map1[c1], map1[c2], map1[c3]}
             };
             polynomial.emplace_back(pterm);
+        }
+
+        auto& use_polynomial = maps.maps_type[type1].use_polynomial;
+        use_polynomial = std::vector<bool> (local_id, false);
+        for (const auto& pterm: polynomial){
+            if (pterm.local_ids.size() > 1){
+                for (int id: pterm.local_ids){
+                    use_polynomial[id] = true;
+                }
+            }
         }
     }
     return n_variables;

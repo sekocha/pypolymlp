@@ -53,7 +53,6 @@ set(SRC_FILES
     src/polymlp/polymlp_features.cpp
     src/polymlp/polymlp_features_pair.cpp
     src/polymlp/polymlp_features_polynomial.cpp
-    # src/polymlp/polymlp_features_mapping_utils.cpp
     src/polymlp/polymlp_features_utils.cpp
     src/polymlp/polymlp_functions_interface.cpp
     src/polymlp/polymlp_mapping.cpp
@@ -64,8 +63,7 @@ set(SRC_FILES
     src/polymlp/polymlp_model_params_polynomial.cpp
     src/polymlp/polymlp_potential_pair.cpp
     src/polymlp/polymlp_potential.cpp
-    src/polymlp/polymlp_products.cpp
-    src/polymlp/polymlp_products3.cpp
+    src/polymlp/polymlp_potential_products.cpp
     src/polymlp/polymlp_products4.cpp
     src/polymlp/polymlp_read_gtinv.cpp
     src/polymlp/polymlp_gtinv_data.cpp

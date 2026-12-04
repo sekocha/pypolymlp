@@ -15,27 +15,11 @@
 #include "polymlp_features_polynomial.h"
 #include "polymlp_products.h"
 
-#include "polymlp_products3.h"
 #include "polymlp_products4.h"
 #include "polymlp_features_utils.h"
 
-//#include "polymlp_features_mapping_utils.h"
 
 struct TypeAttr {
-
-    //MappedMultipleFeatures map1;
-    //MappedMultipleFeatures map2;
-    //MappedMultipleFeatures map3;
-    //MappedMultipleFeatures map4;
-    //vector1i feature_ids1;
-    //vector1i feature_ids2;
-    //vector1i feature_ids3;
-    //vector1i feature_ids4;
-
-    //vector2i nlmtp_ids_prod2;
-    //vector2i nlmtp_ids_prod3;
-    //vector3i nlmtp_ids_prod4;
-    //std::vector<MappedMultipleFeatures> map4;
 
     std::vector<ComputeProd4> compute_prod4;
     vector1i feature_ids4;
@@ -46,6 +30,7 @@ class Features {
 
     int n_type, n_variables, max_order;
     bool use_potential;
+    std::vector<bool> use_polynomial;
 
     Mapping mapping;
     ModelParams modelp;

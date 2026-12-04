@@ -176,6 +176,7 @@ struct MapsType {
 
     DMultipleFeatures d_features;
     DMultipleFeatures d_features_noconj;
+    vector1b use_polynomial;
 
     PolynomialModel polynomial;
 
