@@ -49,7 +49,7 @@ int Potential::set_potential_attrs(const vector1d& pot){
         auto& maps_type = maps.maps_type[t1];
         const int n_head_ids = maps_type.nlmtp_attrs_noconj.size();
 
-        std::vector<SingleFeature> accum_target(n_head_ids);
+        MultipleFeatures accum_target(n_head_ids);
         for (auto& sfeature: maps_type.d_features){
             const double pot_coeff = pot[sfeature.global_id];
             for (auto& term: sfeature.terms){
@@ -61,10 +61,11 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 accum_target[head_id_noconj].terms.emplace_back(single);
             }
         }
-        for (const auto& acc: accum_target){
-            ComputePotentialProd comp(acc);
-            compute_prod[t1].emplace_back(comp);
-        }
+        compute_prod[t1] = PotentialProd(accum_target);
+        //for (const auto& acc: accum_target){
+        //    ComputePotentialProd comp(acc);
+        //    compute_prod[t1].emplace_back(comp);
+        //}
     }
     return 0;
 }
@@ -89,7 +90,7 @@ void Potential::compute_sum(
 
     const auto& d_features = maps_type.d_features_noconj;
     const int n_features = d_features.size();
-    const auto& fterms1 = force_terms1[type1];
+    std::vector<Term1> fterms1;
     const auto& fterms2 = force_terms2[type1];
     const auto& fterms3 = force_terms3[type1];
 
@@ -101,7 +102,7 @@ void Potential::compute_sum(
 
         double sum_e, sum_f;
         compute_polynomial_sum(
-            fterms1[i], fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
+            fterms1, fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
 
         const double order_inv = d_features_i.order;
         std::unordered_map<int, dc> sum_inv(0.0);
@@ -117,12 +118,18 @@ void Potential::compute_sum(
     auto end2 = std::chrono::high_resolution_clock::now();
 
     auto start3 = std::chrono::high_resolution_clock::now();
+
     auto& compute_prod_t = compute_prod[type1];
-    for (int nlmtp = 0; nlmtp < nlmtp_size; ++nlmtp) {
-        dc prod = compute_prod_t[nlmtp].compute(anlmtp);
-        prod_sum_f[nlmtp] += prod;
-        prod_sum_e[nlmtp] += prod;
+    vector1dc vec;
+    compute_prod_t.compute(anlmtp, vec);
+    for (int i = 0; i < vec.size(); ++i){
+        prod_sum_f[i] += vec[i];
     }
+    //for (int nlmtp = 0; nlmtp < nlmtp_size; ++nlmtp) {
+    //    dc prod = compute_prod_t[nlmtp].compute(anlmtp);
+    //    prod_sum_f[nlmtp] += prod;
+    //    prod_sum_e[nlmtp] += prod;
+    //}
     auto end3 = std::chrono::high_resolution_clock::now();
 
     auto duration1 = std::chrono::duration_cast<std::chrono::microseconds>(end1 - start1);

@@ -18,7 +18,7 @@ FeaturesPair::FeaturesPair(const feature_params& fp){
     modelp = ModelParams(fp, maps);
 
     set_linear_features_pair();
-    n_variables = set_polynomial(maps, modelp, true);
+    n_variables = set_polynomial(maps, modelp);
 }
 
 FeaturesPair::~FeaturesPair(){}

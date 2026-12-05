@@ -18,6 +18,7 @@
 using SpMat = Eigen::SparseMatrix<double>;
 using Triplet = Eigen::Triplet<double>;
 
+
 class ComputePotentialProd {
 
     vector2i comb;
@@ -33,9 +34,30 @@ class ComputePotentialProd {
     ComputePotentialProd(const SingleFeature& feature);
     ~ComputePotentialProd();
 
+    dc compute(const Eigen::VectorXcd& tmp);
     dc compute(const vector1dc& anlmtp);
-    //double compute_real(const vector1dc& anlmtp);
+
+    const vector2i& get_anlmtp_combs() const;
 
 };
+
+class PotentialProd {
+
+    vector2i comb;
+    vector2i map_to_each_prod;
+    std::vector<ComputePotentialProd> compute_prod;
+
+    void set_maps(const MultipleFeatures& feature);
+
+    public:
+
+    PotentialProd();
+    PotentialProd(const MultipleFeatures& features);
+    ~PotentialProd();
+
+    void compute(const vector1dc& anlmtp, vector1dc& res);
+
+};
+
 
 #endif

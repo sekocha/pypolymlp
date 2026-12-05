@@ -43,7 +43,7 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 
     set_linear_features(fp);
     if (use_potential) {
-        n_variables = set_polynomial(maps, modelp, false);
+        n_variables = set_polynomial(maps, modelp);
         set_use_polynomial();
     }
 

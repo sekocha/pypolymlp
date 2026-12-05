@@ -23,7 +23,9 @@ class Potential {
     std::vector<std::vector<std::vector<Term1>>> force_terms1;
     std::vector<std::vector<std::vector<Term2>>> force_terms2;
     std::vector<std::vector<std::vector<Term3>>> force_terms3;
-    std::vector<std::vector<ComputePotentialProd>> compute_prod;
+    //std::vector<std::vector<ComputePotentialProd>> compute_prod;
+
+    std::vector<PotentialProd> compute_prod;
 
     int set_force_terms(const vector1d& pot);
     int set_potential_attrs(const vector1d& pot);

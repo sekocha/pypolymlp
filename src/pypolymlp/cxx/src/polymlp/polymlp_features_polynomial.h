@@ -12,9 +12,6 @@
 #include "polymlp_structs.h"
 #include "polymlp_model_params.h"
 
-int set_polynomial(
-    Maps& maps,
-    ModelParams& modelp,
-    const bool include_linear_term);
+int set_polynomial(Maps& maps, ModelParams& modelp);
 
 #endif
