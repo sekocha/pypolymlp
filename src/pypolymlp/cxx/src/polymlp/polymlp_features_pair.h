@@ -12,7 +12,7 @@
 #include "polymlp_structs.h"
 #include "polymlp_mapping.h"
 #include "polymlp_model_params.h"
-#include "polymlp_features_polynomial.h"
+#include "polymlp_features_utils.h"
 
 
 class FeaturesPair {
@@ -22,7 +22,6 @@ class FeaturesPair {
     ModelParams modelp;
 
     int set_linear_features_pair();
-//    int set_polynomial();
 
     public:
 

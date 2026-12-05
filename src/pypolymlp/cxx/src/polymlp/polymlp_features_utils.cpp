@@ -29,6 +29,43 @@ vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids){
     return rep;
 }
 
+int set_polynomial(Maps& maps, ModelParams& modelp){
+    const int n_linear_features = modelp.get_n_linear_features();
+    const auto& comb2 = modelp.get_comb2();
+    const auto& comb3 = modelp.get_comb3();
+    int n_variables = n_linear_features + comb2.size() + comb3.size();
+    int n_type = maps.get_n_type();
+
+    int c1, c2, c3, begin;
+    for (int type1 = 0; type1 < n_type; ++type1){
+        auto& polynomial = maps.maps_type[type1].polynomial;
+
+        int local_id(0);
+        std::unordered_map<int,int> map1;
+        for (const auto& i: modelp.get_comb1_indices(type1)){
+            PolynomialTerm pterm = {i, vector1i{local_id}};
+            polynomial.emplace_back(pterm);
+            map1[i] = local_id;
+            ++local_id;
+        }
+        begin = n_linear_features;
+        for (const auto& i: modelp.get_comb2_indices(type1)){
+            c1 = comb2[i][0], c2 = comb2[i][1];
+            PolynomialTerm pterm = {begin + i, vector1i{map1[c1], map1[c2]}};
+            polynomial.emplace_back(pterm);
+        }
+        begin = n_linear_features + comb2.size();
+        for (const auto& i: modelp.get_comb3_indices(type1)){
+            c1 = comb3[i][0], c2 = comb3[i][1], c3 = comb3[i][2];
+            PolynomialTerm pterm = {
+                begin + i, vector1i{map1[c1], map1[c2], map1[c3]}
+            };
+            polynomial.emplace_back(pterm);
+        }
+    }
+    return n_variables;
+}
+
 /*
 MappedSingleFeature convert_feature_to_mapped_feature(
     const SingleFeature& sfeature,
@@ -47,59 +84,4 @@ MappedSingleFeature convert_feature_to_mapped_feature(
     }
     return msf;
 }
-
-// int get_linear_features_gtinv_with_reps(
-//     const feature_params& fp,
-//     const ModelParams& modelp,
-//     Maps& maps,
-//     std::vector<MultipleFeatures>& features_for_map
-// ){
-//
-//     const vector3i& lm_array = fp.lm_array;
-//     const vector2d& lm_coeffs = fp.lm_coeffs;
-//     const auto& tp_combs = modelp.get_tp_combs();
-//
-//     for (const auto& linear: modelp.get_linear_terms()){
-//         const auto& tp_comb = tp_combs[linear.order][linear.tp_comb_id];
-//         const auto& lm_list = lm_array[linear.lm_comb_id];
-//         const auto& coeff_list = lm_coeffs[linear.lm_comb_id];
-//         for (const int t: linear.type1){
-//             SingleFeature feature_local;
-//             for (size_t i = 0; i < lm_list.size(); ++i){
-//                 vector1i local_ids;
-//                 find_local_ids(maps, t, linear.n, lm_list[i], tp_comb, local_ids);
-//                 SingleTerm single = {coeff_list[i], local_ids};
-//                 feature_local.emplace_back(single);
-//             }
-//             features_for_map[t].emplace_back(feature_local);
-//         }
-//     }
-//     return 0;
-// }
-//
-//
-// int find_local_ids(
-//     Maps& maps,
-//     const int type1,
-//     const int n,
-//     const vector1i& lm_comb,
-//     const vector1i& tp_comb,
-//     vector1i& local_ids
-// ){
-//     auto global_ids1 = maps.nlmtp_vec_to_global(n, lm_comb, tp_comb);
-//     std::sort(global_ids1.begin(), global_ids1.end());
-//
-//     vector1i global_ids2;
-//     for (const auto& id: global_ids1)
-//         global_ids2.emplace_back(maps.global_to_global_conj[id]);
-//     std::sort(global_ids2.begin(), global_ids2.end());
-//
-//     std::set<vector1i> sort;
-//     sort.insert(global_ids1);
-//     sort.insert(global_ids2);
-//     const auto& rep = *sort.begin();
-//     local_ids = maps.nlmtp_global_vec_to_iloc(rep, type1);
-//
-//     return 0;
-// }
 */

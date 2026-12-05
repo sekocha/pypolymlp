@@ -41,6 +41,25 @@ int Potential::set_force_terms(const vector1d& pot){
     return 0;
 }
 
+
+int Features::set_potential_attrs(){
+
+    auto& maps = mapping.get_maps();
+    for (int t1 = 0; t1 < n_type; ++t1){
+        auto& maps_type = maps.maps_type[t1];
+        for (auto& sfeature: maps_type.d_features){
+            DSingleFeature d_feature_noconj(sfeature);
+            for (auto& term: d_feature_noconj.terms){
+                if (!maps_type.is_conj(term.head_id))
+                    term.head_id = maps_type.get_noconj_id(term.head_id);
+            }
+            maps_type.d_features_noconj.emplace_back(d_feature_noconj);
+        }
+    }
+    return 0;
+}
+
+
 int Potential::set_potential_attrs(const vector1d& pot){
 
     auto& maps = f_obj.get_maps();
@@ -52,10 +71,14 @@ int Potential::set_potential_attrs(const vector1d& pot){
         MultipleFeatures accum_target(n_head_ids);
         for (auto& sfeature: maps_type.d_features){
             const double pot_coeff = pot[sfeature.global_id];
-            for (auto& term: sfeature.terms){
+            DSingleFeature d_feature_noconj(sfeature);
+
+            for (auto& term: d_feature_noconj.terms){
                 const int head_id = term.head_id;
                 if (maps_type.is_conj(head_id)) continue;
+
                 const int head_id_noconj = maps_type.get_noconj_id(head_id);
+                term.head_id = head_id_noconj;
 
                 SingleTerm single = {pot_coeff * term.coeff, term.nlmtp_ids};
                 accum_target[head_id_noconj].terms.emplace_back(single);
@@ -136,7 +159,7 @@ void Potential::compute_sum(
     auto duration1 = std::chrono::duration_cast<std::chrono::microseconds>(end1 - start1);
     auto duration2 = std::chrono::duration_cast<std::chrono::microseconds>(end2 - start2);
     auto duration3 = std::chrono::duration_cast<std::chrono::microseconds>(end3 - start3);
-    std::cout << duration1.count() << " " << duration2.count() << " " << duration3.count()<< std::endl;
+    //std::cout << duration1.count() << " " << duration2.count() << " " << duration3.count()<< std::endl;
 
 }
 

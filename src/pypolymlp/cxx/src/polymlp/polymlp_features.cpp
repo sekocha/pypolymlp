@@ -31,26 +31,24 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     modelp = ModelParams(fp, maps);
 
     attrs.resize(n_type);
+    const int gtinv_order = fp.l_comb[0].size();
     if (use_potential){
         if (fp.model_type == 1) max_order = 0;
         else if (fp.model_type == 3) max_order = 1;
         else if (fp.model_type == 4) max_order = 2;
-        else max_order = 8;
+        else max_order = std::min(gtinv_order, 8);
     }
     else {
-        max_order = 8;
+        max_order = std::min(gtinv_order, 8);
     }
 
     set_linear_features(fp);
+    set_prod_functions();
+
     if (use_potential) {
         n_variables = set_polynomial(maps, modelp);
         set_use_polynomial();
     }
-
-    set_uniq_products();
-    if (use_potential)
-        set_potential_attrs();
-
 }
 
 Features::~Features(){}
@@ -116,24 +114,7 @@ int Features::set_linear_features(const feature_params& fp){
     return 0;
 }
 
-void Features::set_use_polynomial(){
-
-    auto& maps = mapping.get_maps();
-    for (int t1 = 0; t1 < n_type; ++t1){
-        auto& maps_type = maps.maps_type[t1];
-        for (const auto& pterm: maps_type.polynomial){
-            if (pterm.local_ids.size() > 1){
-                for (int id: pterm.local_ids){
-                    maps_type.features[id].use_polynomial = true;
-                    maps_type.features_for_calc[id].use_polynomial = true;
-                    maps_type.d_features[id].use_polynomial = true;
-                }
-            }
-        }
-    }
-}
-
-int Features::set_uniq_products(){
+int Features::set_prod_functions(){
 
     auto& maps = mapping.get_maps();
     for (int t1 = 0; t1 < n_type; ++t1){
@@ -153,21 +134,23 @@ int Features::set_uniq_products(){
     return 0;
 }
 
-int Features::set_potential_attrs(){
+
+void Features::set_use_polynomial(){
 
     auto& maps = mapping.get_maps();
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
-        for (auto& sfeature: maps_type.d_features){
-            DSingleFeature d_feature_noconj(sfeature);
-            for (auto& term: d_feature_noconj.terms){
-                if (!maps_type.is_conj(term.head_id))
-                    term.head_id = maps_type.get_noconj_id(term.head_id);
+        for (const auto& pterm: maps_type.polynomial){
+            if (pterm.local_ids.size() <= 1)
+                continue;
+
+            for (int id: pterm.local_ids){
+                maps_type.features[id].use_polynomial = true;
+                maps_type.features_for_calc[id].use_polynomial = true;
+                maps_type.d_features[id].use_polynomial = true;
             }
-            maps_type.d_features_noconj.emplace_back(d_feature_noconj);
         }
     }
-    return 0;
 }
 
 // Currently working well version.
