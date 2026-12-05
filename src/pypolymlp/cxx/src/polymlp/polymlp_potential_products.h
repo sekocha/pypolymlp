@@ -34,6 +34,7 @@ class ComputePotentialProd {
     ComputePotentialProd(const SingleFeature& feature);
     ~ComputePotentialProd();
 
+    dc compute(const Eigen::VectorXd& x, const Eigen::VectorXd& y);
     dc compute(const Eigen::VectorXcd& tmp);
     dc compute(const vector1dc& anlmtp);
 
