@@ -19,154 +19,60 @@ void ComputePotentialProd::_switch(
     const vector1i& ids,
     std::set<vector1i>& unique_ids
 ){
-    vector1i tmp;
-    switch(ids.size()){
-        case 0:
-            unique_ids.insert(vector1i{});
-            break;
-        case 1:
-            tmp = {ids[0]};
-            unique_ids.insert(tmp);
-            unique_ids.insert(vector1i{});
-            break;
-        case 2:
-            tmp = {ids[0]};
-            unique_ids.insert(tmp);
-
-            tmp = {ids[1]};
-            unique_ids.insert(tmp);
-            break;
-        case 3:
-            tmp = {ids[0], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-
-            tmp = {ids[1]};
-            unique_ids.insert(tmp);
-            break;
-        case 4:
-            tmp = {ids[0], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-
-            tmp = {ids[1], ids[3]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-            break;
-        case 5:
-            tmp = {ids[0], ids[1], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-
-            tmp = {ids[3], ids[4]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-            break;
-        case 6:
-            tmp = {ids[0], ids[1], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-
-            tmp = {ids[3], ids[4], ids[5]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-            break;
-        case 7:
-            tmp = {ids[0], ids[1], ids[2], ids[3]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-
-            tmp = {ids[4], ids[5], ids[6]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-            break;
-        case 8:
-            tmp = {ids[0], ids[1], ids[2], ids[3]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-
-            tmp = {ids[4], ids[5], ids[6], ids[7]};
-            std::sort(tmp.begin(), tmp.end());
-            unique_ids.insert(tmp);
-            break;
-    }
+    vector1i tmp1, tmp2;
+    _divide_product(ids, tmp1, tmp2);
+    unique_ids.insert(tmp1);
+    unique_ids.insert(tmp2);
 }
 
 void ComputePotentialProd::_switch(
     const vector1i& ids, MapFromVec& map, int& i, int& j)
 {
+    vector1i tmp1, tmp2;
+    _divide_product(ids, tmp1, tmp2);
+    i = map[tmp1];
+    j = map[tmp2];
+}
 
-    vector1i tmp;
+void ComputePotentialProd::_divide_product(
+    const vector1i& ids, vector1i& tmp1, vector1i& tmp2)
+{
     switch(ids.size()){
         case 0:
-            tmp = {};
-            i = map[tmp];
-            j = map[tmp];
+            tmp1 = {};
+            tmp2 = {};
             break;
         case 1:
-            tmp = {ids[0]};
-            i = map[tmp];
-            tmp = {};
-            j = map[tmp];
+            tmp1 = {ids[0]};
+            tmp2 = {};
             break;
         case 2:
-            tmp = {ids[0]};
-            i = map[tmp];
-            tmp = {ids[1]};
-            j = map[tmp];
+            tmp1 = {ids[0]};
+            tmp2 = {ids[1]};
             break;
         case 3:
-            tmp = {ids[0], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            i = map[tmp];
-
-            tmp = {ids[1]};
-            j = map[tmp];
+            tmp1 = {ids[0], ids[1]};
+            tmp2 = {ids[2]};
             break;
         case 4:
-            tmp = {ids[0], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            i = map[tmp];
-
-            tmp = {ids[1], ids[3]};
-            std::sort(tmp.begin(), tmp.end());
-            j = map[tmp];
+            tmp1 = {ids[0], ids[1]};
+            tmp2 = {ids[2], ids[3]};
             break;
         case 5:
-            tmp = {ids[0], ids[1], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            i = map[tmp];
-
-            tmp = {ids[3], ids[4]};
-            std::sort(tmp.begin(), tmp.end());
-            j = map[tmp];
+            tmp1 = {ids[0], ids[1], ids[2]};
+            tmp2 = {ids[3], ids[4]};
             break;
         case 6:
-            tmp = {ids[0], ids[1], ids[2]};
-            std::sort(tmp.begin(), tmp.end());
-            i = map[tmp];
-
-            tmp = {ids[3], ids[4], ids[5]};
-            std::sort(tmp.begin(), tmp.end());
-            j = map[tmp];
+            tmp1 = {ids[0], ids[1], ids[2]};
+            tmp2 = {ids[3], ids[4], ids[5]};
             break;
         case 7:
-            tmp = {ids[0], ids[1], ids[2], ids[3]};
-            std::sort(tmp.begin(), tmp.end());
-            i = map[tmp];
-
-            tmp = {ids[4], ids[5], ids[6]};
-            std::sort(tmp.begin(), tmp.end());
-            j = map[tmp];
+            tmp1 = {ids[0], ids[1], ids[2], ids[3]};
+            tmp2 = {ids[4], ids[5], ids[6]};
             break;
         case 8:
-            tmp = {ids[0], ids[1], ids[2], ids[3]};
-            std::sort(tmp.begin(), tmp.end());
-            i = map[tmp];
-
-            tmp = {ids[4], ids[5], ids[6], ids[7]};
-            std::sort(tmp.begin(), tmp.end());
-            j = map[tmp];
+            tmp1 = {ids[0], ids[1], ids[2], ids[3]};
+            tmp2 = {ids[4], ids[5], ids[6], ids[7]};
             break;
     }
 }

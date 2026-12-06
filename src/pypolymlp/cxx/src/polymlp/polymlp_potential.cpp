@@ -103,6 +103,7 @@ void Potential::compute_sum(
     auto t2 = std::chrono::high_resolution_clock::now();
     const auto& d_features = maps_type.d_features_noconj;
     const int n_features = d_features.size();
+
     std::vector<Term1> fterms1;
     const auto& fterms2 = force_terms2[type1];
     const auto& fterms3 = force_terms3[type1];
