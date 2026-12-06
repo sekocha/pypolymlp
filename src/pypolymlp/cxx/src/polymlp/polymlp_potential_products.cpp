@@ -201,32 +201,15 @@ void ComputePotentialProd::set_maps(const SingleFeature& feature){
     coeff_mat = SpMat(comb.size(), comb.size());
     coeff_mat.setFromTriplets(triplets.begin(), triplets.end());
     coeff_mat.makeCompressed();
-    coeff_mat.prune([](int row, int col, double value) {
-        return std::abs(value) > 1e-15;
-    });
+    //coeff_mat.prune([](int row, int col, double value) {
+    //    return std::abs(value) > 1e-12;
+    //});
 }
 
-dc ComputePotentialProd::compute(
-    const Eigen::VectorXd& x, const Eigen::VectorXd& y){
+dc ComputePotentialProd::compute(const Eigen::VectorXcd& prod){
 
-    //Eigen::VectorXd x = tmp.real();
-    //Eigen::VectorXd y = tmp.imag();
-
-    Eigen::VectorXd Ax = coeff_mat * x;
-    Eigen::VectorXd Ay = coeff_mat * y;
-
-    double re = x.dot(Ax) - y.dot(Ay);
-    double im = x.dot(Ay) + y.dot(Ax);
-
-    dc res(re, im);
-    return res;
-}
-
-
-dc ComputePotentialProd::compute(const Eigen::VectorXcd& tmp){
-
-    Eigen::VectorXcd tmp2 = coeff_mat * tmp;
-    dc res = tmp.transpose() * tmp2;
+    Eigen::VectorXcd tmp = coeff_mat * prod;
+    dc res = prod.transpose() * tmp;
     return res;
 }
 
@@ -286,29 +269,32 @@ void PotentialProd::set_maps(const MultipleFeatures& features){
 
 void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
 
-    auto t1 = std::chrono::high_resolution_clock::now();
     Eigen::VectorXcd tmp(comb.size());
     int i = 0;
     for (auto& map1: comb){
         tmp[i] = compute_product<dc>(map1, anlmtp);
         ++i;
     }
-    auto t2 = std::chrono::high_resolution_clock::now();
 
     res.resize(compute_prod.size());
+
+    //#ifdef _OPENMP
+    //#pragma omp parallel for schedule(guided)
+    //#endif
     for (size_t i = 0; i < compute_prod.size(); ++i) {
+        auto t1 = std::chrono::high_resolution_clock::now();
         const auto& map = map_to_each_prod[i];
         Eigen::VectorXcd prod(map.size());
-
         for (size_t j = 0; j < map.size(); ++j) {
             prod[j] = tmp[map[j]];
         }
+        auto t2 = std::chrono::high_resolution_clock::now();
         res[i] = compute_prod[i].compute(prod);
-    }
-    auto t3 = std::chrono::high_resolution_clock::now();
+        auto t3 = std::chrono::high_resolution_clock::now();
 
-//    auto duration1 = std::chrono::duration_cast<std::chrono::microseconds>(t2 - t1);
-//    auto duration2 = std::chrono::duration_cast<std::chrono::microseconds>(t3 - t2);
-//    std::cout << duration1.count() << " " << duration2.count() << std::endl;
+        auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+        auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
+//        std::cout << dur1.count() << " " << dur2.count() << std::endl;
+    }
 
 }

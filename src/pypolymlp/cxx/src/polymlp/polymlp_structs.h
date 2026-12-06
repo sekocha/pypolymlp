@@ -104,38 +104,20 @@ struct SingleFeature {
     std::vector<SingleTerm> terms;
     int order;
     int global_id;
-    int local_id = 0;
     bool use_polynomial = false;
+    int local_id = 0;
 };
 
 struct DSingleFeature {
     std::vector<DSingleTerm> terms;
     int order;
     int global_id;
-    int local_id = 0;
     bool use_polynomial = false;
+    int local_id = 0;
 };
 
 typedef std::vector<SingleFeature> MultipleFeatures;
 typedef std::vector<DSingleFeature> DMultipleFeatures;
-
-/*
-struct MappedSingleTerm {
-    double coeff;
-    int id;
-};
-struct MappedDSingleTerm {
-    double coeff;
-    int prod_id;
-    int head_id;
-    int feature_id;
-};
-typedef std::vector<MappedSingleTerm> MappedSingleFeature;
-typedef std::vector<MappedSingleFeature> MappedMultipleFeatures;
-
-typedef std::vector<MappedDSingleTerm> MappedDSingleFeature;
-typedef std::vector<MappedDSingleFeature> MappedDMultipleFeatures;
-*/
 
 
 struct PolynomialTerm {
@@ -160,17 +142,6 @@ struct Term3 {
     int local_id2;
 };
 
-/*
-struct PotentialTerm {
-    double coeff_e;
-    double coeff_f;
-    int prod_id;
-    int prod_features_id;
-};
-
-typedef std::vector<PotentialTerm> PotentialModel;
-*/
-
 
 struct MapsType {
     ntpAttrArray ntp_attrs;
@@ -187,8 +158,6 @@ struct MapsType {
 
     DMultipleFeatures d_features;
     DMultipleFeatures d_features_noconj;
-
-    vector1b use_polynomial;
 
     PolynomialModel polynomial;
 

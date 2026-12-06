@@ -52,27 +52,4 @@ inline T compute_product(const vector1i& prod, const std::vector<T>& element){
     return val_p;
 }
 
-/*
-template<typename T>
-void compute_products(
-    const vector2i& map, const std::vector<T>& element, std::vector<T>& prod_vals
-){
-    const size_t m = map.size();
-    prod_vals.resize(m);
-
-    int idx(0);
-    for (const auto& prod: map){
-        prod_vals[idx] = compute_product<T>(prod, element);
-        ++idx;
-    }
-}
-
-//double compute_product_real(const vector1i& prod, const vector1dc& element);
-void compute_products_real(
-    const vector2i& map,
-    const vector1dc& element,
-    vector1d& prod_vals
-);
-*/
-
 #endif

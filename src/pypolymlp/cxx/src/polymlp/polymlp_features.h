@@ -64,8 +64,8 @@ class Features {
         vector2d& dn_ds
     );
 
-    Maps& get_maps();
     void release_memory();
+    Maps& get_maps();
     const int get_n_variables() const;
 
 };

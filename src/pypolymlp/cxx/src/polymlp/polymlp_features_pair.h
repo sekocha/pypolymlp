@@ -30,8 +30,8 @@ class FeaturesPair {
     ~FeaturesPair();
 
     void compute_features(const vector1d& antp, const int t1, vector1d& vals);
-    void release_memory();
 
+    void release_memory();
     Maps& get_maps();
     const int get_n_variables() const;
 

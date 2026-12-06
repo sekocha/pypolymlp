@@ -134,7 +134,6 @@ int Features::set_prod_functions(){
     return 0;
 }
 
-
 void Features::set_use_polynomial(){
 
     auto& maps = mapping.get_maps();
