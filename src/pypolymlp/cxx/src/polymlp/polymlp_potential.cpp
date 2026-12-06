@@ -59,9 +59,11 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 d_feature.use_polynomial
             };
             const double pot_coeff = pot[d_feature.global_id];
+
             for (auto& term: d_feature.terms){
                 const int head_id = term.head_id;
-                if (maps_type.is_conj(head_id)) continue;
+                if (maps_type.is_conj(head_id))
+                    continue;
 
                 const int head_id_noconj = maps_type.get_noconj_id(head_id);
                 DSingleTerm d_single = {term.coeff, head_id_noconj, term.nlmtp_ids};
@@ -114,6 +116,7 @@ void Potential::compute_sum(
         compute_polynomial_sum(
             fterms1, fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
 
+        //TODO: efficient algo
         const double order_inv = d_features_i.order;
         std::unordered_map<int, dc> sum_inv(0.0);
         for (auto& term: d_features_i.terms){
