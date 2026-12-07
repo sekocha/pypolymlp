@@ -29,6 +29,7 @@ class Potential {
 
     int set_force_terms(const vector1d& pot);
     int set_potential_attrs(const vector1d& pot);
+    int set_potential_attrs_rev();
 
     public:
 

@@ -8,6 +8,7 @@
 #include "polymlp_potential_products.h"
 #include <chrono>
 
+
 ComputePotentialProd::ComputePotentialProd(){}
 ComputePotentialProd::ComputePotentialProd(const SingleFeature& feature){
     set_maps(feature);
@@ -106,14 +107,14 @@ void ComputePotentialProd::set_maps(const SingleFeature& feature){
 
     coeff_mat = SpMat(comb.size(), comb.size());
     coeff_mat.setFromTriplets(triplets.begin(), triplets.end());
+    coeff_mat.prune([](int row, int col, double value) {
+        return std::abs(value) > 1e-10;
+    });
     coeff_mat.makeCompressed();
-    //coeff_mat.prune([](int row, int col, double value) {
-    //    return std::abs(value) > 1e-12;
-    //});
 }
 
-dc ComputePotentialProd::compute(const Eigen::VectorXcd& prod){
 
+dc ComputePotentialProd::compute(const Eigen::VectorXcd& prod){
     Eigen::VectorXcd tmp = coeff_mat * prod;
     dc res = prod.transpose() * tmp;
     return res;
@@ -174,7 +175,6 @@ void PotentialProd::set_maps(const MultipleFeatures& features){
 }
 
 void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
-
     Eigen::VectorXcd tmp(comb.size());
     int i = 0;
     for (auto& map1: comb){
@@ -183,24 +183,13 @@ void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
     }
 
     res.resize(compute_prod.size());
-
-    //#ifdef _OPENMP
-    //#pragma omp parallel for schedule(guided)
-    //#endif
     for (size_t i = 0; i < compute_prod.size(); ++i) {
-        auto t1 = std::chrono::high_resolution_clock::now();
         const auto& map = map_to_each_prod[i];
+        auto& comp_obj = compute_prod[i];
         Eigen::VectorXcd prod(map.size());
         for (size_t j = 0; j < map.size(); ++j) {
             prod[j] = tmp[map[j]];
         }
-        auto t2 = std::chrono::high_resolution_clock::now();
-        res[i] = compute_prod[i].compute(prod);
-        auto t3 = std::chrono::high_resolution_clock::now();
-
-        auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
-        auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
-//        std::cout << dur1.count() << " " << dur2.count() << std::endl;
+        res[i] = comp_obj.compute(prod);
     }
-
 }

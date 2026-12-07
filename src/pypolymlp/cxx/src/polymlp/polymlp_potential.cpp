@@ -20,7 +20,6 @@
 #include <chrono>
 
 
-
 Potential::Potential(){}
 
 Potential::Potential(const feature_params& fp, const vector1d& pot){
@@ -30,6 +29,7 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
 
     set_force_terms(pot);
     set_potential_attrs(pot);
+    set_potential_attrs_rev();
 }
 
 Potential::~Potential(){}
@@ -73,13 +73,19 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 accum_target[head_id_noconj].terms.emplace_back(single);
             }
             maps_type.d_features_noconj.emplace_back(d_feature_noconj);
+
         }
+        //TODO: Unique
         compute_prod[t1] = PotentialProd(accum_target);
         // for (const auto& acc: accum_target){
         //     ComputePotentialProd comp(acc);
         //     compute_prod[t1].emplace_back(comp);
         // }
     }
+    return 0;
+}
+
+int Potential::set_potential_attrs_rev(){
     return 0;
 }
 
@@ -154,8 +160,8 @@ void Potential::compute_sum(
     auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
     auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
     auto dur4 = std::chrono::duration_cast<std::chrono::nanoseconds>(t5 - t4);
-    std::cout << dur1.count() << " " << dur2.count() << " "
-        << dur3.count() << " " << dur4.count() << std::endl;
+//    std::cout << dur1.count() << " " << dur2.count() << " "
+//        << dur3.count() << " " << dur4.count() << std::endl;
 
 }
 

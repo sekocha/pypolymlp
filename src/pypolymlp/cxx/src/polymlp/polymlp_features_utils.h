@@ -16,4 +16,7 @@ vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids);
 
 int set_polynomial(Maps& maps, ModelParams& modelp);
 
+void unique(SingleFeature& sfeature);
+void unique(DSingleFeature& sfeature);
+
 #endif

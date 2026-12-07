@@ -66,22 +66,65 @@ int set_polynomial(Maps& maps, ModelParams& modelp){
     return n_variables;
 }
 
-/*
-MappedSingleFeature convert_feature_to_mapped_feature(
-    const SingleFeature& sfeature,
-    MapFromVec& prod_map_from_keys)
-{
-    //std::unordered_map<int, double> smap;
-    MappedSingleFeature msf;
-    for (const auto& sterm: sfeature){
-        const int prod_id = prod_map_from_keys[sterm.nlmtp_ids];
-        MappedSingleTerm mst = {sterm.coeff, prod_id};
-        msf.emplace_back(mst);
-        // smap[prod_id] = sterm.coeff;
-        //if (sfeature_map.count(prod_id) == 0)
-        //    sfeature_map[prod_id] = sterm.coeff;
-        //else sfeature_map[prod_id] += sterm.coeff;
+void unique(SingleFeature& sfeature){
+
+    std::set<vector1i> uniq;
+    MapFromVec map;
+    for (const auto& term: sfeature.terms){
+        uniq.insert(term.nlmtp_ids);
     }
-    return msf;
+    vector2i uniq_vec(uniq.begin(), uniq.end());
+
+    int i = 0;
+    for (const auto& ids: uniq){
+        map[ids] = i;
+        ++i;
+    }
+
+    std::unordered_map<int, double> smap;
+    for (const auto& term: sfeature.terms){
+        const int prod_id = map[term.nlmtp_ids];
+        if (smap.count(prod_id) == 0)
+            smap[prod_id] = term.coeff;
+        else
+            smap[prod_id] += term.coeff;
+    }
+
+    sfeature.terms.clear();
+    for (auto& m: smap){
+        SingleTerm single = {m.second, uniq_vec[m.first]};
+        sfeature.terms.emplace_back(single);
+    }
 }
-*/
+
+void unique(DSingleFeature& sfeature){
+
+    std::set<vector1i> uniq;
+    MapFromVec map;
+    for (const auto& term: sfeature.terms){
+        uniq.insert(term.nlmtp_ids);
+    }
+    vector2i uniq_vec(uniq.begin(), uniq.end());
+
+    int i = 0;
+    for (const auto& ids: uniq){
+        map[ids] = i;
+        ++i;
+    }
+
+    std::unordered_map<vector1i, double, HashVI> smap;
+    for (const auto& term: sfeature.terms){
+        const int prod_id = map[term.nlmtp_ids];
+        vector1i key = {term.head_id, prod_id};
+        if (smap.count(key) == 0)
+            smap[key] = term.coeff;
+        else
+            smap[key] += term.coeff;
+    }
+
+    sfeature.terms.clear();
+    for (auto& m: smap){
+        DSingleTerm single = {m.second, m.first[0], uniq_vec[m.first[1]]};
+        sfeature.terms.emplace_back(single);
+    }
+}

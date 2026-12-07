@@ -10,10 +10,12 @@
 
 #include <Eigen/Sparse>
 #include <Eigen/Dense>
+#include <Eigen/Eigenvalues>
 
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
 #include "polymlp_products.h"
+#include "polymlp_graph.h"
 
 using SpMat = Eigen::SparseMatrix<double>;
 using Triplet = Eigen::Triplet<double>;
@@ -30,16 +32,16 @@ class ComputePotentialProd {
     void _switch(const vector1i& ids, std::set<vector1i>& unique_ids);
     void _switch(const vector1i& ids, MapFromVec& map, int& i, int& j);
 
-
     public:
 
     ComputePotentialProd();
     ComputePotentialProd(const SingleFeature& feature);
     ~ComputePotentialProd();
 
-    dc compute(const Eigen::VectorXd& x, const Eigen::VectorXd& y);
-    dc compute(const Eigen::VectorXcd& tmp);
+//    dc compute(const Eigen::VectorXd& x, const Eigen::VectorXd& y);
     dc compute(const vector1dc& anlmtp);
+    dc compute(const Eigen::VectorXcd& prod);
+//    dc compute_from_prod(const Eigen::VectorXcd& tmp);
 
     const vector2i& get_anlmtp_combs() const;
 
@@ -48,7 +50,7 @@ class ComputePotentialProd {
 class PotentialProd {
 
     vector2i comb;
-    vector2i map_to_each_prod;
+    vector2i map_to_each_prod, order_array;
     std::vector<ComputePotentialProd> compute_prod;
 
     void set_maps(const MultipleFeatures& feature);
