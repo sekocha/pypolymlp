@@ -19,9 +19,12 @@ ComputePotentialProd::~ComputePotentialProd(){}
 void ComputePotentialProd::set_coeff_mats(const SingleFeature& feature){
 
     coeff0 = 0.0;
-    std::set<int> unique_ids1, unique_ids2;
-    std::set<vector1i>
-        unique_ids3, unique_ids4, unique_ids5, unique_ids6, unique_ids7;
+    std::set<int> unique_ids1, unique_ids2_i, unique_ids2_j, unique_ids3_j;
+    std::set<vector1i> unique_ids3_i,
+        unique_ids4_i, unique_ids4_j,
+        unique_ids5_i, unique_ids5_j,
+        unique_ids6_i, unique_ids6_j,
+        unique_ids7_i, unique_ids7_j;
 
     for (const auto& feat : feature.terms) {
         auto ids = feat.nlmtp_ids;
@@ -36,61 +39,70 @@ void ComputePotentialProd::set_coeff_mats(const SingleFeature& feature){
                 unique_ids1.insert(ids[0]);
                 break;
             case 2:
-                unique_ids2.insert(ids[0]);
-                unique_ids2.insert(ids[1]);
+                unique_ids2_i.insert(ids[0]);
+                unique_ids2_j.insert(ids[1]);
                 break;
             case 3:
-                tmp1 = {ids[0], ids[1]};
-                tmp2 = {ids[2]};
-                unique_ids3.insert(tmp1);
-                unique_ids3.insert(tmp2);
+                unique_ids3_i.insert({ids[0], ids[1]});
+                unique_ids3_j.insert(ids[2]);
                 break;
             case 4:
                 tmp1 = {ids[0], ids[1]};
                 tmp2 = {ids[2], ids[3]};
-                unique_ids4.insert(tmp1);
-                unique_ids4.insert(tmp2);
+                unique_ids4_i.insert(tmp1);
+                unique_ids4_j.insert(tmp2);
                 break;
             case 5:
                 tmp1 = {ids[0], ids[1], ids[2]};
                 tmp2 = {ids[3], ids[4]};
-                unique_ids5.insert(tmp1);
-                unique_ids5.insert(tmp2);
+                unique_ids5_i.insert(tmp1);
+                unique_ids5_j.insert(tmp2);
                 break;
             case 6:
                 tmp1 = {ids[0], ids[1], ids[2]};
                 tmp2 = {ids[3], ids[4], ids[5]};
-                unique_ids6.insert(tmp1);
-                unique_ids6.insert(tmp2);
+                unique_ids6_i.insert(tmp1);
+                unique_ids6_j.insert(tmp2);
                 break;
             case 7:
                 tmp1 = {ids[0], ids[1], ids[2], ids[3]};
                 tmp2 = {ids[4], ids[5], ids[6]};
-                unique_ids7.insert(tmp1);
-                unique_ids7.insert(tmp2);
+                unique_ids7_i.insert(tmp1);
+                unique_ids7_j.insert(tmp2);
                 break;
         }
     }
-    comb1 = vector1i(unique_ids1.begin(), unique_ids1.end());
-    comb2 = vector1i(unique_ids2.begin(), unique_ids2.end());
-    comb3 = vector2i(unique_ids3.begin(), unique_ids3.end());
-    comb4 = vector2i(unique_ids4.begin(), unique_ids4.end());
-    comb5 = vector2i(unique_ids5.begin(), unique_ids5.end());
-    comb6 = vector2i(unique_ids6.begin(), unique_ids6.end());
-    comb7 = vector2i(unique_ids7.begin(), unique_ids7.end());
+    indices.combs1 = vector1i(unique_ids1.begin(), unique_ids1.end());
+    indices.combs2_i = vector1i(unique_ids2_i.begin(), unique_ids2_i.end());
+    indices.combs2_j = vector1i(unique_ids2_j.begin(), unique_ids2_j.end());
+    indices.combs3_i = vector2i(unique_ids3_i.begin(), unique_ids3_i.end());
+    indices.combs3_j = vector1i(unique_ids3_j.begin(), unique_ids3_j.end());
+    indices.combs4_i = vector2i(unique_ids4_i.begin(), unique_ids4_i.end());
+    indices.combs4_j = vector2i(unique_ids4_j.begin(), unique_ids4_j.end());
+    indices.combs5_i = vector2i(unique_ids5_i.begin(), unique_ids5_i.end());
+    indices.combs5_j = vector2i(unique_ids5_j.begin(), unique_ids5_j.end());
+    indices.combs6_i = vector2i(unique_ids6_i.begin(), unique_ids6_i.end());
+    indices.combs6_j = vector2i(unique_ids6_j.begin(), unique_ids6_j.end());
+    indices.combs7_i = vector2i(unique_ids7_i.begin(), unique_ids7_i.end());
+    indices.combs7_j = vector2i(unique_ids7_j.begin(), unique_ids7_j.end());
 
-
-    std::unordered_map<int, int> map1, map2;
-    MapFromVec map3, map4, map5, map6, map7;
+    std::unordered_map<int, int> map1, map2_i, map2_j, map3_j;
+    MapFromVec map3_i, map4_i, map4_j, map5_i, map5_j, map6_i, map6_j, map7_i, map7_j;
     make_index_map<int>(unique_ids1, map1);
-    make_index_map<int>(unique_ids2, map2);
-    make_index_map_vec1i(unique_ids3, map3);
-    make_index_map_vec1i(unique_ids4, map4);
-    make_index_map_vec1i(unique_ids5, map5);
-    make_index_map_vec1i(unique_ids6, map6);
-    make_index_map_vec1i(unique_ids7, map7);
+    make_index_map<int>(unique_ids2_i, map2_i);
+    make_index_map<int>(unique_ids2_j, map2_j);
+    make_index_map_vec1i(unique_ids3_i, map3_i);
+    make_index_map<int>(unique_ids3_j, map3_j);
+    make_index_map_vec1i(unique_ids4_i, map4_i);
+    make_index_map_vec1i(unique_ids4_j, map4_j);
+    make_index_map_vec1i(unique_ids5_i, map5_i);
+    make_index_map_vec1i(unique_ids5_j, map5_j);
+    make_index_map_vec1i(unique_ids6_i, map6_i);
+    make_index_map_vec1i(unique_ids6_j, map6_j);
+    make_index_map_vec1i(unique_ids7_i, map7_i);
+    make_index_map_vec1i(unique_ids7_j, map7_j);
 
-    coeff1 = Eigen::VectorXd::Zero(comb1.size());
+    coeff1 = Eigen::VectorXd::Zero(indices.combs1.size());
     std::vector<Triplet>
         triplets2, triplets3, triplets4, triplets5, triplets6, triplets7;
 
@@ -106,76 +118,85 @@ void ComputePotentialProd::set_coeff_mats(const SingleFeature& feature){
                 coeff1[i] += feat.coeff;
                 break;
             case 2:
-                i = map2[ids[0]];
-                j = map2[ids[1]];
+                i = map2_i[ids[0]];
+                j = map2_j[ids[1]];
                 triplets2.emplace_back(i, j, feat.coeff);
                 break;
             case 3:
-                tmp1 = {ids[0], ids[1]};
-                tmp2 = {ids[2]};
-                i = map3[tmp1];
-                j = map3[tmp2];
+                i = map3_i[{ids[0], ids[1]}];
+                j = map3_j[ids[2]];
                 triplets3.emplace_back(i, j, feat.coeff);
                 break;
             case 4:
                 tmp1 = {ids[0], ids[1]};
                 tmp2 = {ids[2], ids[3]};
-                i = map4[tmp1];
-                j = map4[tmp2];
+                i = map4_i[tmp1];
+                j = map4_j[tmp2];
                 triplets4.emplace_back(i, j, feat.coeff);
                 break;
             case 5:
                 tmp1 = {ids[0], ids[1], ids[2]};
                 tmp2 = {ids[3], ids[4]};
-                i = map5[tmp1];
-                j = map5[tmp2];
+                i = map5_i[tmp1];
+                j = map5_j[tmp2];
                 triplets5.emplace_back(i, j, feat.coeff);
                 break;
             case 6:
                 tmp1 = {ids[0], ids[1], ids[2]};
                 tmp2 = {ids[3], ids[4], ids[5]};
-                i = map6[tmp1];
-                j = map6[tmp2];
+                i = map6_i[tmp1];
+                j = map6_j[tmp2];
                 triplets6.emplace_back(i, j, feat.coeff);
                 break;
             case 7:
                 tmp1 = {ids[0], ids[1], ids[2], ids[3]};
                 tmp2 = {ids[4], ids[5], ids[6]};
-                i = map7[tmp1];
-                j = map7[tmp2];
+                i = map7_i[tmp1];
+                j = map7_j[tmp2];
                 triplets7.emplace_back(i, j, feat.coeff);
                 break;
         }
     }
-    set_spmat_from_triplets(triplets2, comb2.size(), coeff2);
 
-    if (comb3.size() == 0)
+    if (indices.combs2_i.size() == 0)
         return;
-    set_spmat_from_triplets(triplets3, comb3.size(), coeff3);
+    set_spmat_from_triplets(
+            triplets2, indices.combs2_i.size(), indices.combs2_j.size(), coeff2);
 
-    if (comb4.size() == 0)
+    if (indices.combs3_i.size() == 0)
         return;
-    set_spmat_from_triplets(triplets4, comb4.size(), coeff4);
+    set_spmat_from_triplets(
+            triplets3, indices.combs3_i.size(), indices.combs3_j.size(), coeff3);
 
-    if (comb5.size() == 0)
+    if (indices.combs4_i.size() == 0)
         return;
-    set_spmat_from_triplets(triplets5, comb5.size(), coeff5);
+    set_spmat_from_triplets(
+            triplets4, indices.combs4_i.size(), indices.combs4_j.size(), coeff4);
 
-    if (comb6.size() == 0)
+    if (indices.combs5_i.size() == 0)
         return;
-    set_spmat_from_triplets(triplets6, comb6.size(), coeff6);
+    set_spmat_from_triplets(
+            triplets5, indices.combs5_i.size(), indices.combs5_j.size(), coeff5);
 
-    if (comb7.size() == 0)
+    if (indices.combs6_i.size() == 0)
         return;
-    set_spmat_from_triplets(triplets7, comb7.size(), coeff7);
+    set_spmat_from_triplets(
+            triplets6, indices.combs6_i.size(), indices.combs6_j.size(), coeff6);
+
+    if (indices.combs7_i.size() == 0)
+        return;
+    set_spmat_from_triplets(
+            triplets7, indices.combs7_i.size(), indices.combs7_j.size(), coeff7);
+
 }
 
 void ComputePotentialProd::set_spmat_from_triplets(
     const std::vector<Triplet>& triplets,
-    const int size,
+    const int size1,
+    const int size2,
     SpMat& coeff)
 {
-    coeff = SpMat(size, size);
+    coeff = SpMat(size1, size2);
     coeff.setFromTriplets(triplets.begin(), triplets.end());
     coeff.prune([](int row, int col, double value) {
         return std::abs(value) > 1e-10;
@@ -183,78 +204,50 @@ void ComputePotentialProd::set_spmat_from_triplets(
     coeff.makeCompressed();
 }
 
-void ComputePotentialProd::compute(
-    const Eigen::VectorXcd& prod1,
-    const Eigen::VectorXcd& prod2,
-    const Eigen::VectorXcd& prod3,
-    const Eigen::VectorXcd& prod4,
-    const Eigen::VectorXcd& prod5,
-    const Eigen::VectorXcd& prod6,
-    const Eigen::VectorXcd& prod7,
-    dc& res_e,
-    dc& res_f)
+void ComputePotentialProd::compute(const ProdValues& prod, dc& res_e, dc& res_f)
 {
-    dc val = coeff1.dot(prod1);
+    dc val = coeff1.dot(prod.prod1);
     res_f = coeff0 + val;
     res_e = coeff0 + val / 2.0;
 
-    if (comb2.size() == 0)
+    if (indices.combs2_i.size() == 0)
         return;
-    val = (prod2.transpose() * coeff2 * prod2).value();
+    val = (prod.prod2_i.transpose() * (coeff2 * prod.prod2_j)).value();
     res_f += val;
     res_e += val / 3.0;
 
-    if (comb3.size() == 0)
+    if (indices.combs3_i.size() == 0)
         return;
-    val = (prod3.transpose() * coeff3 * prod3).value();
+    val = (prod.prod3_i.transpose() * (coeff3 * prod.prod3_j)).value();
     res_f += val;
     res_e += val / 4.0;
 
-    if (comb4.size() == 0)
-        return;
-    val = (prod4.transpose() * coeff4 * prod4).value();
-    res_f += val;
-    res_e += val / 5.0;
+//    if (comb4.size() == 0)
+//        return;
+//    val = (prod4.transpose() * (coeff4 * prod4)).value();
+//    res_f += val;
+//    res_e += val / 5.0;
 
-    if (comb5.size() == 0)
-        return;
-    val = (prod5.transpose() * coeff5 * prod5).value();
-    res_f += val;
-    res_e += val / 6.0;
-
-    if (comb6.size() == 0)
-        return;
-    val = (prod6.transpose() * coeff6 * prod6).value();
-    res_f += val;
-    res_e += val / 7.0;
-
-    if (comb7.size() == 0)
-        return;
-    val = (prod7.transpose() * coeff7 * prod7).value();
-    res_f += val;
-    res_e += val / 8.0;
+//    if (comb5.size() == 0)
+//        return;
+//    val = (prod5.transpose() * (coeff5 * prod5)).value();
+//    res_f += val;
+//    res_e += val / 6.0;
+//
+//    if (comb6.size() == 0)
+//        return;
+//    val = (prod6.transpose() * (coeff6 * prod6)).value();
+//    res_f += val;
+//    res_e += val / 7.0;
+//
+//    if (comb7.size() == 0)
+//        return;
+//    val = (prod7.transpose() * (coeff7 * prod7)).value();
+//    res_f += val;
+//    res_e += val / 8.0;
 }
-
-const vector1i& ComputePotentialProd::get_anlmtp_combs1() const {
-    return comb1;
-}
-const vector1i& ComputePotentialProd::get_anlmtp_combs2() const {
-    return comb2;
-}
-const vector2i& ComputePotentialProd::get_anlmtp_combs3() const {
-    return comb3;
-}
-const vector2i& ComputePotentialProd::get_anlmtp_combs4() const {
-    return comb4;
-}
-const vector2i& ComputePotentialProd::get_anlmtp_combs5() const {
-    return comb5;
-}
-const vector2i& ComputePotentialProd::get_anlmtp_combs6() const {
-    return comb6;
-}
-const vector2i& ComputePotentialProd::get_anlmtp_combs7() const {
-    return comb7;
+const Indices& ComputePotentialProd::get_indices() const {
+    return indices;
 }
 
 /***************************************************************************/
@@ -272,26 +265,16 @@ void PotentialProd::set_maps(const MultipleFeatures& features){
         ComputePotentialProd comp(acc);
         compute_prod.emplace_back(comp);
 
-        const auto& anlmtp_combs3 = comp.get_anlmtp_combs3();
-        for (const auto& c: anlmtp_combs3){
-            unique.insert(c);
-        }
-        const auto& anlmtp_combs4 = comp.get_anlmtp_combs4();
-        for (const auto& c: anlmtp_combs4){
-            unique.insert(c);
-        }
-        const auto& anlmtp_combs5 = comp.get_anlmtp_combs5();
-        for (const auto& c: anlmtp_combs5){
-            unique.insert(c);
-        }
-        const auto& anlmtp_combs6 = comp.get_anlmtp_combs6();
-        for (const auto& c: anlmtp_combs6){
-            unique.insert(c);
-        }
-        const auto& anlmtp_combs7 = comp.get_anlmtp_combs7();
-        for (const auto& c: anlmtp_combs7){
-            unique.insert(c);
-        }
+        const auto& indices = comp.get_indices();
+        for (const auto& c: indices.combs3_i) unique.insert(c);
+        for (const auto& c: indices.combs4_i) unique.insert(c);
+        for (const auto& c: indices.combs4_j) unique.insert(c);
+        for (const auto& c: indices.combs5_i) unique.insert(c);
+        for (const auto& c: indices.combs5_j) unique.insert(c);
+        for (const auto& c: indices.combs6_i) unique.insert(c);
+        for (const auto& c: indices.combs6_j) unique.insert(c);
+        for (const auto& c: indices.combs7_i) unique.insert(c);
+        for (const auto& c: indices.combs7_j) unique.insert(c);
     }
     comb = vector2i(unique.begin(), unique.end());
 
@@ -299,29 +282,25 @@ void PotentialProd::set_maps(const MultipleFeatures& features){
     make_index_map_vec1i(unique, map);
 
     for (auto& comp: compute_prod){
+        const auto& indices = comp.get_indices();
         vector1i tmp;
-        const auto& anlmtp_combs3 = comp.get_anlmtp_combs3();
-        for (const auto& c: anlmtp_combs3) tmp.emplace_back(map[c]);
+        for (const auto& c: indices.combs3_i) tmp.emplace_back(map[c]);
         map_to_each_prod3.emplace_back(tmp);
 
         tmp = {};
-        const auto& anlmtp_combs4 = comp.get_anlmtp_combs4();
-        for (const auto& c: anlmtp_combs4) tmp.emplace_back(map[c]);
+        for (const auto& c: indices.combs4_i) tmp.emplace_back(map[c]);
         map_to_each_prod4.emplace_back(tmp);
 
         tmp = {};
-        const auto& anlmtp_combs5 = comp.get_anlmtp_combs5();
-        for (const auto& c: anlmtp_combs5) tmp.emplace_back(map[c]);
+        for (const auto& c: indices.combs5_i) tmp.emplace_back(map[c]);
         map_to_each_prod5.emplace_back(tmp);
 
         tmp = {};
-        const auto& anlmtp_combs6 = comp.get_anlmtp_combs6();
-        for (const auto& c: anlmtp_combs6) tmp.emplace_back(map[c]);
+        for (const auto& c: indices.combs6_i) tmp.emplace_back(map[c]);
         map_to_each_prod6.emplace_back(tmp);
 
         tmp = {};
-        const auto& anlmtp_combs7 = comp.get_anlmtp_combs7();
-        for (const auto& c: anlmtp_combs7) tmp.emplace_back(map[c]);
+        for (const auto& c: indices.combs7_i) tmp.emplace_back(map[c]);
         map_to_each_prod7.emplace_back(tmp);
     }
 }
@@ -332,71 +311,56 @@ void PotentialProd::compute(
     res_e.resize(compute_prod.size());
     res_f.resize(compute_prod.size());
 
-    Eigen::VectorXcd tmp(comb.size());
+    vector1dc tmp(comb.size());
     int i = 0;
     for (auto& map1: comb){
         tmp[i] = compute_product<dc>(map1, anlmtp);
         ++i;
     }
 
-    Eigen::VectorXcd prod1, prod2, prod3, prod4, prod5, prod6, prod7;
+    ProdValues prod;
     for (size_t i = 0; i < compute_prod.size(); ++i) {
         auto& comp_obj = compute_prod[i];
-
-        const auto& map1 = comp_obj.get_anlmtp_combs1();
-        const auto& map2 = comp_obj.get_anlmtp_combs2();
+        const auto& indices = comp_obj.get_indices();
         const auto& map3 = map_to_each_prod3[i];
-        const auto& map4 = map_to_each_prod4[i];
-        const auto& map5 = map_to_each_prod5[i];
-        const auto& map6 = map_to_each_prod6[i];
-        const auto& map7 = map_to_each_prod7[i];
 
-        prod1 = Eigen::VectorXcd(map1.size());
-        for (size_t j = 0; j < map1.size(); ++j) {
-            prod1[j] = anlmtp[map1[j]];
-        }
+        set_anlmtp(indices.combs1, anlmtp, prod.prod1);
 
-        if (map2.size() > 0){
-            prod2 = Eigen::VectorXcd(map2.size());
-            for (size_t j = 0; j < map2.size(); ++j) {
-                prod2[j] = anlmtp[map2[j]];
-            }
-        } else goto skip;
-        if (map3.size() > 0){
-            prod3 = Eigen::VectorXcd(map3.size());
-            for (size_t j = 0; j < map3.size(); ++j) {
-                prod3[j] = tmp[map3[j]];
-            }
-        } else goto skip;
-        if (map4.size() > 0) {
-            prod4 = Eigen::VectorXcd(map4.size());
-            for (size_t j = 0; j < map4.size(); ++j) {
-                prod4[j] = tmp[map4[j]];
-            }
-        } else goto skip;
-        if (map5.size() > 0) {
-            prod5 = Eigen::VectorXcd(map5.size());
-            for (size_t j = 0; j < map5.size(); ++j) {
-                prod5[j] = tmp[map5[j]];
-            }
-        } else goto skip;
-        if (map6.size() > 0) {
-            prod6 = Eigen::VectorXcd(map6.size());
-            for (size_t j = 0; j < map6.size(); ++j) {
-                prod6[j] = tmp[map6[j]];
-            }
-        } else goto skip;
-        if (map7.size() > 0) {
-            prod7 = Eigen::VectorXcd(map7.size());
-            for (size_t j = 0; j < map7.size(); ++j) {
-                prod7[j] = tmp[map7[j]];
-            }
-        } else goto skip;
+        if (indices.combs2_i.size() == 0) goto skip;
+        set_anlmtp(indices.combs2_i, anlmtp, prod.prod2_i);
+        set_anlmtp(indices.combs2_j, anlmtp, prod.prod2_j);
+
+        if (indices.combs3_i.size() == 0) goto skip;
+        set_prod(map3, tmp, prod.prod3_i);
+        set_anlmtp(indices.combs3_j, anlmtp, prod.prod3_j);
+
+        //if (indices.combs4_i.size() == 0) goto skip;
+        //const auto& map4 = map_to_each_prod4[i];
+        //set_prod(map4, tmp, prod.prod4_i);
+        //set_prod(map4, tmp, prod.prod4_j);
 
         skip:
             dc re, rf;
-            comp_obj.compute(prod1, prod2, prod3, prod4, prod5, prod6, prod7, re, rf);
+            comp_obj.compute(prod, re, rf);
             res_e[i] = re;
             res_f[i] = rf;
+    }
+}
+
+void PotentialProd::set_anlmtp(
+    const vector1i& map, const vector1dc& anlmtp, Eigen::VectorXcd& prod)
+{
+    prod = Eigen::VectorXcd(map.size());
+    for (size_t j = 0; j < map.size(); ++j){
+        prod[j] = anlmtp[map[j]];
+    }
+}
+
+void PotentialProd::set_prod(
+    const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod)
+{
+    prod = Eigen::VectorXcd(map.size());
+    for (size_t j = 0; j < map.size(); ++j){
+        prod[j] = tmp[map[j]];
     }
 }

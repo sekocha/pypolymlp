@@ -38,10 +38,42 @@ inline void make_index_map_vec1i(const std::set<vector1i>& unique_ids, MapFromVe
 }
 
 
+struct Indices {
+    vector1i combs1;
+    vector1i combs2_i;
+    vector1i combs2_j;
+    vector2i combs3_i;
+    vector1i combs3_j;
+    vector2i combs4_i;
+    vector2i combs4_j;
+    vector2i combs5_i;
+    vector2i combs5_j;
+    vector2i combs6_i;
+    vector2i combs6_j;
+    vector2i combs7_i;
+    vector2i combs7_j;
+};
+
+struct ProdValues {
+     Eigen::VectorXcd prod1;
+     Eigen::VectorXcd prod2_i;
+     Eigen::VectorXcd prod2_j;
+     Eigen::VectorXcd prod3_i;
+     Eigen::VectorXcd prod3_j;
+     Eigen::VectorXcd prod4_i;
+     Eigen::VectorXcd prod4_j;
+     Eigen::VectorXcd prod5_i;
+     Eigen::VectorXcd prod5_j;
+     Eigen::VectorXcd prod6_i;
+     Eigen::VectorXcd prod6_j;
+     Eigen::VectorXcd prod7_i;
+     Eigen::VectorXcd prod7_j;
+};
+
+
 class ComputePotentialProd {
 
-    vector1i comb1, comb2;
-    vector2i comb3, comb4, comb5, comb6, comb7;
+    Indices indices;
 
     double coeff0;
     Eigen::VectorXd coeff1;
@@ -51,7 +83,8 @@ class ComputePotentialProd {
 
     void set_spmat_from_triplets(
         const std::vector<Triplet>& triplets,
-        const int size,
+        const int size1,
+        const int size2,
         SpMat& coeff);
 
     public:
@@ -60,25 +93,8 @@ class ComputePotentialProd {
     ComputePotentialProd(const SingleFeature& feature);
     ~ComputePotentialProd();
 
-    void compute(
-        const Eigen::VectorXcd& prod1,
-        const Eigen::VectorXcd& prod2,
-        const Eigen::VectorXcd& prod3,
-        const Eigen::VectorXcd& prod4,
-        const Eigen::VectorXcd& prod5,
-        const Eigen::VectorXcd& prod6,
-        const Eigen::VectorXcd& prod7,
-        dc& res_e,
-        dc& res_f);
-
-    const vector1i& get_anlmtp_combs1() const;
-    const vector1i& get_anlmtp_combs2() const;
-    const vector2i& get_anlmtp_combs3() const;
-    const vector2i& get_anlmtp_combs4() const;
-    const vector2i& get_anlmtp_combs5() const;
-    const vector2i& get_anlmtp_combs6() const;
-    const vector2i& get_anlmtp_combs7() const;
-
+    void compute(const ProdValues& prod, dc& res_e, dc& res_f);
+    const Indices& get_indices() const;
 };
 
 class PotentialProd {
@@ -93,6 +109,10 @@ class PotentialProd {
     vector2i map_to_each_prod7;
 
     void set_maps(const MultipleFeatures& feature);
+    void set_anlmtp(
+        const vector1i& map, const vector1dc& anlmtp, Eigen::VectorXcd& prod);
+    void set_prod(
+        const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
 
     public:
 
