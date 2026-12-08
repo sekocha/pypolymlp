@@ -10,14 +10,12 @@
 
 #include <Eigen/Sparse>
 #include <Eigen/Dense>
-#include <Eigen/Eigenvalues>
 
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
 #include "polymlp_products.h"
-//#include "polymlp_graph.h"
 
-using SpVec = Eigen::SparseVector<double>;
+
 using SpMat = Eigen::SparseMatrix<double>;
 using Triplet = Eigen::Triplet<double>;
 
@@ -43,13 +41,18 @@ inline void make_index_map_vec1i(const std::set<vector1i>& unique_ids, MapFromVe
 class ComputePotentialProd {
 
     vector1i comb1, comb2;
-    vector2i comb3;
+    vector2i comb3, comb4, comb5, comb6, comb7;
 
     double coeff0;
     Eigen::VectorXd coeff1;
-    SpMat coeff2, coeff3;
+    SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7;
 
     void set_coeff_mats(const SingleFeature& feature);
+
+    void set_spmat_from_triplets(
+        const std::vector<Triplet>& triplets,
+        const int size,
+        SpMat& coeff);
 
     public:
 
@@ -61,20 +64,33 @@ class ComputePotentialProd {
         const Eigen::VectorXcd& prod1,
         const Eigen::VectorXcd& prod2,
         const Eigen::VectorXcd& prod3,
+        const Eigen::VectorXcd& prod4,
+        const Eigen::VectorXcd& prod5,
+        const Eigen::VectorXcd& prod6,
+        const Eigen::VectorXcd& prod7,
         dc& res_e,
         dc& res_f);
 
     const vector1i& get_anlmtp_combs1() const;
     const vector1i& get_anlmtp_combs2() const;
     const vector2i& get_anlmtp_combs3() const;
+    const vector2i& get_anlmtp_combs4() const;
+    const vector2i& get_anlmtp_combs5() const;
+    const vector2i& get_anlmtp_combs6() const;
+    const vector2i& get_anlmtp_combs7() const;
 
 };
 
 class PotentialProd {
 
-    vector2i comb;
     std::vector<ComputePotentialProd> compute_prod;
+
+    vector2i comb;
     vector2i map_to_each_prod3;
+    vector2i map_to_each_prod4;
+    vector2i map_to_each_prod5;
+    vector2i map_to_each_prod6;
+    vector2i map_to_each_prod7;
 
     void set_maps(const MultipleFeatures& feature);
 

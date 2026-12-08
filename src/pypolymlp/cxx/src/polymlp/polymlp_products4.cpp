@@ -52,17 +52,17 @@ void ComputeProd4::set_maps(const SingleFeature& feature){
     coeff_mat.makeCompressed();
 }
 
-dc ComputeProd4::compute(const vector1dc& anlmtp){
-/*
-    vector1dc tmp;
-    compute_products(nlmtp_ids_prod, anlmtp, tmp);
-
-    res.resize(prod_ids1.size());
-    for (size_t i = 0; i < prod_ids1.size(); ++i){
-        res[i] = tmp[prod_ids1[i]] * tmp[prod_ids2[i]];
-    }
-*/
-}
+//dc ComputeProd4::compute(const vector1dc& anlmtp){
+///*
+//    vector1dc tmp;
+//    compute_products(nlmtp_ids_prod, anlmtp, tmp);
+//
+//    res.resize(prod_ids1.size());
+//    for (size_t i = 0; i < prod_ids1.size(); ++i){
+//        res[i] = tmp[prod_ids1[i]] * tmp[prod_ids2[i]];
+//    }
+//*/
+//}
 
 double ComputeProd4::compute_real(const vector1dc& anlmtp){
 
