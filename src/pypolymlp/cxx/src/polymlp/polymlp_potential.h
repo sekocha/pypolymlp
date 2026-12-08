@@ -12,6 +12,7 @@
 #include "polymlp_structs.h"
 #include "polymlp_features.h"
 
+#include "polymlp_features_utils.h"
 #include "polymlp_potential_products.h"
 #include "polymlp_potential_utils.h"
 

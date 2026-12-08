@@ -140,6 +140,7 @@ int Features::set_prod_functions(){
                 attrs1.compute_prod4.emplace_back(comp);
                 attrs1.feature_ids4.emplace_back(f_id);
             }
+            //TODO: Implement 5 and more order.
         }
     }
     return 0;
@@ -163,14 +164,12 @@ void Features::set_use_polynomial(){
     }
 }
 
-// Currently working well version.
 void Features::compute_features(
     const vector1dc& anlmtp,
     const int type1,
     vector1d& feature_values
 ){
     auto& maps = mapping.get_maps();
-    // TODO: features_for_calc must be compressed
     const auto& features1 = maps.maps_type[type1].features_for_calc;
     feature_values = vector1d(features1.size(), 0.0);
     for (size_t i = 0; i < features1.size(); ++i){
@@ -200,6 +199,7 @@ void Features::compute_features(
             feature_values[f_id] = val;
         }
     }
+    //TODO: Implement 5 and more order.
 }
 
 void Features::compute_features_deriv(

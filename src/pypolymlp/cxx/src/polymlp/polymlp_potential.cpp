@@ -72,6 +72,7 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 SingleTerm single = {pot_coeff * term.coeff, term.nlmtp_ids};
                 accum_target[head_id_noconj].terms.emplace_back(single);
             }
+            // unique(d_feature_noconj);
             maps_type.d_features_noconj.emplace_back(d_feature_noconj);
 
         }
@@ -160,8 +161,8 @@ void Potential::compute_sum(
     auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
     auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
     auto dur4 = std::chrono::duration_cast<std::chrono::nanoseconds>(t5 - t4);
-//    std::cout << dur1.count() << " " << dur2.count() << " "
-//        << dur3.count() << " " << dur4.count() << std::endl;
+    std::cout << dur1.count() << " " << dur2.count() << " "
+        << dur3.count() << " " << dur4.count() << std::endl;
 
 }
 

@@ -11,7 +11,7 @@
 
 ComputePotentialProd::ComputePotentialProd(){}
 ComputePotentialProd::ComputePotentialProd(const SingleFeature& feature){
-    set_maps(feature);
+    set_maps_separate(feature);
 }
 
 ComputePotentialProd::~ComputePotentialProd(){}
@@ -87,14 +87,10 @@ void ComputePotentialProd::set_maps(const SingleFeature& feature){
         std::sort(ids.begin(), ids.end());
         _switch(ids, unique_ids);
     }
-
     comb = vector2i(unique_ids.begin(), unique_ids.end());
+
     MapFromVec map;
-    int seq = 0;
-    for (const auto& ids: unique_ids) {
-        map[ids] = seq;
-        ++seq;
-    }
+    make_index_map_vec1i(unique_ids, map);
 
     std::vector<Triplet> triplets;
     for (const auto& feat : feature.terms) {
@@ -111,6 +107,113 @@ void ComputePotentialProd::set_maps(const SingleFeature& feature){
         return std::abs(value) > 1e-10;
     });
     coeff_mat.makeCompressed();
+}
+
+
+void ComputePotentialProd::set_maps_separate(const SingleFeature& feature){
+
+    coeff0 = 0.0;
+    std::set<int> unique_ids1, unique_ids2;
+    std::set<vector1i> unique_ids3;
+
+    for (const auto& feat : feature.terms) {
+        auto ids = feat.nlmtp_ids;
+        std::sort(ids.begin(), ids.end());
+
+        vector1i tmp1, tmp2;
+        switch(ids.size()){
+            case 0:
+                coeff0 += feat.coeff;
+                break;
+            case 1:
+                unique_ids1.insert(ids[0]);
+                break;
+            case 2:
+                unique_ids2.insert(ids[0]);
+                unique_ids2.insert(ids[1]);
+                break;
+            case 3:
+                tmp1 = {ids[0], ids[1]};
+                tmp2 = {ids[2]};
+                unique_ids3.insert(tmp1);
+                unique_ids3.insert(tmp2);
+        }
+    }
+    comb1 = vector1i(unique_ids1.begin(), unique_ids1.end());
+    comb2 = vector1i(unique_ids2.begin(), unique_ids2.end());
+    comb3 = vector2i(unique_ids3.begin(), unique_ids3.end());
+
+    std::unordered_map<int, int> map1, map2;
+    MapFromVec map3;
+    make_index_map<int>(unique_ids1, map1);
+    make_index_map<int>(unique_ids2, map2);
+    make_index_map_vec1i(unique_ids3, map3);
+
+    coeff1 = Eigen::VectorXd::Zero(comb1.size());
+    std::vector<Triplet> triplets2, triplets3;
+    for (const auto& feat : feature.terms) {
+        auto ids = feat.nlmtp_ids;
+        std::sort(ids.begin(), ids.end());
+
+        int i, j;
+        vector1i tmp1, tmp2;
+        switch(ids.size()){
+            case 1:
+                coeff1[map1[ids[0]]] += feat.coeff;
+//                coeff1.insert(map1[ids[0]], feat.coeff);
+                break;
+            case 2:
+                i = map2[ids[0]];
+                j = map2[ids[1]];
+                triplets2.emplace_back(i, j, feat.coeff);
+                break;
+            case 3:
+                tmp1 = {ids[0], ids[1]};
+                tmp2 = {ids[2]};
+                i = map3[tmp1];
+                j = map3[tmp2];
+                triplets3.emplace_back(i, j, feat.coeff);
+                break;
+        }
+    }
+    coeff2 = SpMat(comb2.size(), comb2.size());
+    coeff2.setFromTriplets(triplets2.begin(), triplets2.end());
+    //coeff2.prune([](int row, int col, double value) {
+    //    return std::abs(value) > 1e-10;
+    //});
+    coeff2.makeCompressed();
+
+    coeff3 = SpMat(comb3.size(), comb3.size());
+    coeff3.setFromTriplets(triplets3.begin(), triplets3.end());
+    coeff3.prune([](int row, int col, double value) {
+        return std::abs(value) > 1e-10;
+    });
+    coeff3.makeCompressed();
+}
+
+dc ComputePotentialProd::compute(
+    const Eigen::VectorXcd& prod1,
+    const Eigen::VectorXcd& prod2,
+    const Eigen::VectorXcd& prod3)
+{
+    Eigen::VectorXcd tmp;
+
+    dc res = coeff0;
+    if (comb1.size() > 0){
+        dc val = coeff1.transpose() * prod1;
+        res += val;
+    }
+    //if (comb2.size() > 0){
+    //    tmp = coeff2 * prod2;
+    //    dc val = prod2.transpose() * tmp;
+    //    res += val;
+    //}
+    //if (comb3.size() > 0){
+    //    tmp = coeff3 * prod3;
+    //    dc val = prod3.transpose() * tmp;
+    //    res += val;
+    //}
+    return res;
 }
 
 
@@ -133,13 +236,23 @@ dc ComputePotentialProd::compute(const vector1dc& anlmtp){
 const vector2i& ComputePotentialProd::get_anlmtp_combs() const {
     return comb;
 }
+const vector1i& ComputePotentialProd::get_anlmtp_combs1() const {
+    return comb1;
+}
+const vector1i& ComputePotentialProd::get_anlmtp_combs2() const {
+    return comb2;
+}
+const vector2i& ComputePotentialProd::get_anlmtp_combs3() const {
+    return comb3;
+}
+
 
 
 /***************************************************************************/
 
 PotentialProd::PotentialProd(){}
 PotentialProd::PotentialProd(const MultipleFeatures& features){
-    set_maps(features);
+    set_maps_separate(features);
 }
 PotentialProd::~PotentialProd(){}
 
@@ -155,14 +268,10 @@ void PotentialProd::set_maps(const MultipleFeatures& features){
             unique.insert(c);
         }
     }
-
     comb = vector2i(unique.begin(), unique.end());
+
     MapFromVec map;
-    int seq = 0;
-    for (const auto& ids: unique) {
-        map[ids] = seq;
-        ++seq;
-    }
+    make_index_map_vec1i(unique, map);
 
     for (auto& comp: compute_prod){
         const auto& anlmtp_combs = comp.get_anlmtp_combs();
@@ -174,7 +283,34 @@ void PotentialProd::set_maps(const MultipleFeatures& features){
     }
 }
 
-void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
+void PotentialProd::set_maps_separate(const MultipleFeatures& features){
+
+    std::set<vector1i> unique;
+    for (const auto& acc: features){
+        ComputePotentialProd comp(acc);
+        compute_prod.emplace_back(comp);
+
+        const auto& anlmtp_combs3 = comp.get_anlmtp_combs3();
+        for (const auto& c: anlmtp_combs3){
+            unique.insert(c);
+        }
+    }
+    comb = vector2i(unique.begin(), unique.end());
+
+    MapFromVec map;
+    make_index_map_vec1i(unique, map);
+
+    for (auto& comp: compute_prod){
+        const auto& anlmtp_combs3 = comp.get_anlmtp_combs3();
+        vector1i tmp;
+        for (const auto& c: anlmtp_combs3){
+            tmp.emplace_back(map[c]);
+        }
+        map_to_each_prod3.emplace_back(tmp);
+    }
+}
+
+void PotentialProd::compute_full(const vector1dc& anlmtp, vector1dc& res){
     Eigen::VectorXcd tmp(comb.size());
     int i = 0;
     for (auto& map1: comb){
@@ -191,5 +327,36 @@ void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
             prod[j] = tmp[map[j]];
         }
         res[i] = comp_obj.compute(prod);
+    }
+}
+
+void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
+
+    Eigen::VectorXcd tmp(comb.size());
+    int i = 0;
+    for (auto& map1: comb){
+        tmp[i] = compute_product<dc>(map1, anlmtp);
+        ++i;
+    }
+
+    res.resize(compute_prod.size());
+    for (size_t i = 0; i < compute_prod.size(); ++i) {
+        auto& comp_obj = compute_prod[i];
+
+        const auto& map1 = comp_obj.get_anlmtp_combs1();
+        const auto& map2 = comp_obj.get_anlmtp_combs2();
+        const auto& map3 = map_to_each_prod3[i];
+
+        Eigen::VectorXcd prod1(map1.size()), prod2(map2.size()), prod3(map3.size());
+        for (size_t j = 0; j < map1.size(); ++j) {
+            prod1[j] = anlmtp[map1[j]];
+        }
+        for (size_t j = 0; j < map2.size(); ++j) {
+            prod2[j] = anlmtp[map2[j]];
+        }
+        for (size_t j = 0; j < map3.size(); ++j) {
+            prod3[j] = tmp[map3[j]];
+        }
+        res[i] = comp_obj.compute(prod1, prod2, prod3);
     }
 }
