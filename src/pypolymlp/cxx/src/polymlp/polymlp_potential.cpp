@@ -139,13 +139,13 @@ void Potential::compute_sum(
 
     auto t3 = std::chrono::high_resolution_clock::now();
     auto& compute_prod_t = compute_prod[type1];
-    vector1dc vec;
-    compute_prod_t.compute(anlmtp, vec);
+    vector1dc vec_e, vec_f;
+    compute_prod_t.compute(anlmtp, vec_e, vec_f);
 
     auto t4 = std::chrono::high_resolution_clock::now();
-    for (int i = 0; i < vec.size(); ++i){
-        prod_sum_f[i] += vec[i];
-        prod_sum_e[i] += vec[i];
+    for (int i = 0; i < vec_e.size(); ++i){
+        prod_sum_e[i] += vec_e[i];
+        prod_sum_f[i] += vec_f[i];
     }
     auto t5 = std::chrono::high_resolution_clock::now();
 

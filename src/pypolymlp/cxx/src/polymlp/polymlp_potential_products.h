@@ -48,6 +48,7 @@ class ComputePotentialProd {
     // Separate
     vector1i comb1, comb2;
     vector2i comb3;
+
     double coeff0;
     Eigen::VectorXd coeff1;
     SpMat coeff2, coeff3;
@@ -65,10 +66,12 @@ class ComputePotentialProd {
     ComputePotentialProd(const SingleFeature& feature);
     ~ComputePotentialProd();
 
-    dc compute(
+    void compute(
         const Eigen::VectorXcd& prod1,
         const Eigen::VectorXcd& prod2,
-        const Eigen::VectorXcd& prod3);
+        const Eigen::VectorXcd& prod3,
+        dc& res_e,
+        dc& res_f);
 
     dc compute(const vector1dc& anlmtp);
     dc compute(const Eigen::VectorXcd& prod);
@@ -99,7 +102,7 @@ class PotentialProd {
     ~PotentialProd();
 
     void compute_full(const vector1dc& anlmtp, vector1dc& res);
-    void compute(const vector1dc& anlmtp, vector1dc& res);
+    void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);
 
 };
 

@@ -159,7 +159,8 @@ void ComputePotentialProd::set_maps_separate(const SingleFeature& feature){
         vector1i tmp1, tmp2;
         switch(ids.size()){
             case 1:
-                coeff1[map1[ids[0]]] += feat.coeff;
+                i = map1[ids[0]];
+                coeff1[i] += feat.coeff;
 //                coeff1.insert(map1[ids[0]], feat.coeff);
                 break;
             case 2:
@@ -191,29 +192,34 @@ void ComputePotentialProd::set_maps_separate(const SingleFeature& feature){
     coeff3.makeCompressed();
 }
 
-dc ComputePotentialProd::compute(
+void ComputePotentialProd::compute(
     const Eigen::VectorXcd& prod1,
     const Eigen::VectorXcd& prod2,
-    const Eigen::VectorXcd& prod3)
+    const Eigen::VectorXcd& prod3,
+    dc& res_e,
+    dc& res_f)
 {
     Eigen::VectorXcd tmp;
 
-    dc res = coeff0;
-    if (comb1.size() > 0){
-        dc val = coeff1.transpose() * prod1;
-        res += val;
+    res_e = coeff0;
+    res_f = coeff0;
+
+    dc val = coeff1.dot(prod1);
+    res_f += val;
+    res_e += val / 2.0;
+
+    if (comb2.size() > 0){
+        tmp = coeff2 * prod2;
+        dc val = prod2.transpose() * tmp;
+        res_f += val;
+        res_e += val / 3.0;
     }
-    //if (comb2.size() > 0){
-    //    tmp = coeff2 * prod2;
-    //    dc val = prod2.transpose() * tmp;
-    //    res += val;
-    //}
-    //if (comb3.size() > 0){
-    //    tmp = coeff3 * prod3;
-    //    dc val = prod3.transpose() * tmp;
-    //    res += val;
-    //}
-    return res;
+    if (comb3.size() > 0){
+        tmp = coeff3 * prod3;
+        dc val = prod3.transpose() * tmp;
+        res_f += val;
+        res_e += val / 4.0;
+    }
 }
 
 
@@ -330,8 +336,9 @@ void PotentialProd::compute_full(const vector1dc& anlmtp, vector1dc& res){
     }
 }
 
-void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
-
+void PotentialProd::compute(
+    const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f)
+{
     Eigen::VectorXcd tmp(comb.size());
     int i = 0;
     for (auto& map1: comb){
@@ -339,7 +346,8 @@ void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
         ++i;
     }
 
-    res.resize(compute_prod.size());
+    res_e.resize(compute_prod.size());
+    res_f.resize(compute_prod.size());
     for (size_t i = 0; i < compute_prod.size(); ++i) {
         auto& comp_obj = compute_prod[i];
 
@@ -357,6 +365,9 @@ void PotentialProd::compute(const vector1dc& anlmtp, vector1dc& res){
         for (size_t j = 0; j < map3.size(); ++j) {
             prod3[j] = tmp[map3[j]];
         }
-        res[i] = comp_obj.compute(prod1, prod2, prod3);
+        dc re, rf;
+        comp_obj.compute(prod1, prod2, prod3, re, rf);
+        res_e[i] = re;
+        res_f[i] = rf;
     }
 }
