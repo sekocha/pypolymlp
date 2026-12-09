@@ -52,6 +52,22 @@ struct Indices {
     vector2i combs6_j;
     vector2i combs7_i;
     vector2i combs7_j;
+
+    int size1(){ return combs1.size(); };
+    int size2(){ return combs2_i.size(); };
+    int size3(){ return combs3_i.size(); };
+    int size4(){ return combs4_i.size(); };
+    int size5(){ return combs5_i.size(); };
+    int size6(){ return combs6_i.size(); };
+    int size7(){ return combs7_i.size(); };
+
+    int size_j2(){ return combs2_j.size(); };
+    int size_j3(){ return combs3_j.size(); };
+    int size_j4(){ return combs4_j.size(); };
+    int size_j5(){ return combs5_j.size(); };
+    int size_j6(){ return combs6_j.size(); };
+    int size_j7(){ return combs7_j.size(); };
+
 };
 
 struct ProdValues {

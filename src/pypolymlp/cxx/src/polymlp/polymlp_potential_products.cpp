@@ -74,35 +74,38 @@ void ComputePotentialProd::set_coeff_mats(const SingleFeature& feature){
     }
     indices.combs1 = vector1i(unique_ids1.begin(), unique_ids1.end());
     indices.combs2_i = vector1i(unique_ids2_i.begin(), unique_ids2_i.end());
-    indices.combs2_j = vector1i(unique_ids2_j.begin(), unique_ids2_j.end());
     indices.combs3_i = vector2i(unique_ids3_i.begin(), unique_ids3_i.end());
-    indices.combs3_j = vector1i(unique_ids3_j.begin(), unique_ids3_j.end());
     indices.combs4_i = vector2i(unique_ids4_i.begin(), unique_ids4_i.end());
-    indices.combs4_j = vector2i(unique_ids4_j.begin(), unique_ids4_j.end());
     indices.combs5_i = vector2i(unique_ids5_i.begin(), unique_ids5_i.end());
-    indices.combs5_j = vector2i(unique_ids5_j.begin(), unique_ids5_j.end());
     indices.combs6_i = vector2i(unique_ids6_i.begin(), unique_ids6_i.end());
-    indices.combs6_j = vector2i(unique_ids6_j.begin(), unique_ids6_j.end());
     indices.combs7_i = vector2i(unique_ids7_i.begin(), unique_ids7_i.end());
+
+    indices.combs2_j = vector1i(unique_ids2_j.begin(), unique_ids2_j.end());
+    indices.combs3_j = vector1i(unique_ids3_j.begin(), unique_ids3_j.end());
+    indices.combs4_j = vector2i(unique_ids4_j.begin(), unique_ids4_j.end());
+    indices.combs5_j = vector2i(unique_ids5_j.begin(), unique_ids5_j.end());
+    indices.combs6_j = vector2i(unique_ids6_j.begin(), unique_ids6_j.end());
     indices.combs7_j = vector2i(unique_ids7_j.begin(), unique_ids7_j.end());
 
     std::unordered_map<int, int> map1, map2_i, map2_j, map3_j;
     MapFromVec map3_i, map4_i, map4_j, map5_i, map5_j, map6_i, map6_j, map7_i, map7_j;
+
     make_index_map<int>(unique_ids1, map1);
     make_index_map<int>(unique_ids2_i, map2_i);
-    make_index_map<int>(unique_ids2_j, map2_j);
     make_index_map_vec1i(unique_ids3_i, map3_i);
-    make_index_map<int>(unique_ids3_j, map3_j);
     make_index_map_vec1i(unique_ids4_i, map4_i);
-    make_index_map_vec1i(unique_ids4_j, map4_j);
     make_index_map_vec1i(unique_ids5_i, map5_i);
-    make_index_map_vec1i(unique_ids5_j, map5_j);
     make_index_map_vec1i(unique_ids6_i, map6_i);
-    make_index_map_vec1i(unique_ids6_j, map6_j);
     make_index_map_vec1i(unique_ids7_i, map7_i);
+
+    make_index_map<int>(unique_ids2_j, map2_j);
+    make_index_map<int>(unique_ids3_j, map3_j);
+    make_index_map_vec1i(unique_ids4_j, map4_j);
+    make_index_map_vec1i(unique_ids5_j, map5_j);
+    make_index_map_vec1i(unique_ids6_j, map6_j);
     make_index_map_vec1i(unique_ids7_j, map7_j);
 
-    coeff1 = Eigen::VectorXd::Zero(indices.combs1.size());
+    coeff1 = Eigen::VectorXd::Zero(indices.size1());
     std::vector<Triplet>
         triplets2, triplets3, triplets4, triplets5, triplets6, triplets7;
 
@@ -158,35 +161,29 @@ void ComputePotentialProd::set_coeff_mats(const SingleFeature& feature){
         }
     }
 
-    if (indices.combs2_i.size() == 0)
+    if (indices.size2() == 0)
         return;
-    set_spmat_from_triplets(
-            triplets2, indices.combs2_i.size(), indices.combs2_j.size(), coeff2);
+    set_spmat_from_triplets(triplets2, indices.size2(), indices.size_j2(), coeff2);
 
-    if (indices.combs3_i.size() == 0)
+    if (indices.size3() == 0)
         return;
-    set_spmat_from_triplets(
-            triplets3, indices.combs3_i.size(), indices.combs3_j.size(), coeff3);
+    set_spmat_from_triplets(triplets3, indices.size3(), indices.size_j3(), coeff3);
 
-    if (indices.combs4_i.size() == 0)
+    if (indices.size4() == 0)
         return;
-    set_spmat_from_triplets(
-            triplets4, indices.combs4_i.size(), indices.combs4_j.size(), coeff4);
+    set_spmat_from_triplets(triplets4, indices.size4(), indices.size_j4(), coeff4);
 
-    if (indices.combs5_i.size() == 0)
+    if (indices.size5() == 0)
         return;
-    set_spmat_from_triplets(
-            triplets5, indices.combs5_i.size(), indices.combs5_j.size(), coeff5);
+    set_spmat_from_triplets(triplets5, indices.size5(), indices.size_j5(), coeff5);
 
-    if (indices.combs6_i.size() == 0)
+    if (indices.size6() == 0)
         return;
-    set_spmat_from_triplets(
-            triplets6, indices.combs6_i.size(), indices.combs6_j.size(), coeff6);
+    set_spmat_from_triplets(triplets6, indices.size6(), indices.size_j6(), coeff6);
 
-    if (indices.combs7_i.size() == 0)
+    if (indices.size7() == 0)
         return;
-    set_spmat_from_triplets(
-            triplets7, indices.combs7_i.size(), indices.combs7_j.size(), coeff7);
+    set_spmat_from_triplets(triplets7, indices.size7(), indices.size_j7(), coeff7);
 
 }
 
@@ -210,41 +207,53 @@ void ComputePotentialProd::compute(const ProdValues& prod, dc& res_e, dc& res_f)
     res_f = coeff0 + val;
     res_e = coeff0 + val / 2.0;
 
-    if (indices.combs2_i.size() == 0)
+    if (indices.size2() == 0)
         return;
-    val = (prod.prod2_i.transpose() * (coeff2 * prod.prod2_j)).value();
+    const auto& p2_i = prod.prod2_i;
+    const auto& p2_j = prod.prod2_j;
+    val = (p2_i.transpose() * (coeff2 * p2_j)).value();
     res_f += val;
     res_e += val / 3.0;
 
-    if (indices.combs3_i.size() == 0)
+    if (indices.size3() == 0)
         return;
-    val = (prod.prod3_i.transpose() * (coeff3 * prod.prod3_j)).value();
+    const auto& p3_i = prod.prod3_i;
+    const auto& p3_j = prod.prod3_j;
+    val = (p3_i.transpose() * (coeff3 * p3_j)).value();
     res_f += val;
     res_e += val / 4.0;
 
-//    if (comb4.size() == 0)
-//        return;
-//    val = (prod4.transpose() * (coeff4 * prod4)).value();
-//    res_f += val;
-//    res_e += val / 5.0;
+    if (indices.size4() == 0)
+        return;
+    const auto& p4_i = prod.prod4_i;
+    const auto& p4_j = prod.prod4_j;
+    val = (p4_i.transpose() * (coeff4 * p4_j)).value();
+    res_f += val;
+    res_e += val / 5.0;
 
-//    if (comb5.size() == 0)
-//        return;
-//    val = (prod5.transpose() * (coeff5 * prod5)).value();
-//    res_f += val;
-//    res_e += val / 6.0;
-//
-//    if (comb6.size() == 0)
-//        return;
-//    val = (prod6.transpose() * (coeff6 * prod6)).value();
-//    res_f += val;
-//    res_e += val / 7.0;
-//
-//    if (comb7.size() == 0)
-//        return;
-//    val = (prod7.transpose() * (coeff7 * prod7)).value();
-//    res_f += val;
-//    res_e += val / 8.0;
+    if (indices.size5() == 0)
+        return;
+    const auto& p5_i = prod.prod5_i;
+    const auto& p5_j = prod.prod5_j;
+    val = (p5_i.transpose() * (coeff5 * p5_j)).value();
+    res_f += val;
+    res_e += val / 6.0;
+
+    if (indices.size6() == 0)
+        return;
+    const auto& p6_i = prod.prod6_i;
+    const auto& p6_j = prod.prod6_j;
+    val = (p6_i.transpose() * (coeff6 * p6_j)).value();
+    res_f += val;
+    res_e += val / 7.0;
+
+    if (indices.size7() == 0)
+        return;
+    const auto& p7_i = prod.prod7_i;
+    const auto& p7_j = prod.prod7_j;
+    val = (p7_i.transpose() * (coeff7 * p7_j)).value();
+    res_f += val;
+    res_e += val / 8.0;
 }
 const Indices& ComputePotentialProd::get_indices() const {
     return indices;
