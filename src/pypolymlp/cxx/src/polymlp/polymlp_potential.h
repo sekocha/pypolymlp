@@ -27,8 +27,11 @@ class Potential {
 
     std::vector<PotentialProd> compute_prod;
 
+    std::vector<std::vector<PotentialProd>> compute_prod_poly;
+
     int set_force_terms(const vector1d& pot);
     int set_potential_attrs(const vector1d& pot);
+    void set_prod_obj();
 
     public:
 

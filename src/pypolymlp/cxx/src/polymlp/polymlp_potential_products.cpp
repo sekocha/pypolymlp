@@ -10,7 +10,9 @@
 
 ComputePotentialProd::ComputePotentialProd(){}
 ComputePotentialProd::ComputePotentialProd(const SingleFeature& feature){
-    set_coeff_mats(feature);
+    coeff0 = 0.0;
+    if (feature.terms.size() > 0)
+        set_coeff_mats(feature);
 }
 
 ComputePotentialProd::~ComputePotentialProd(){}
@@ -18,7 +20,6 @@ ComputePotentialProd::~ComputePotentialProd(){}
 
 void ComputePotentialProd::set_coeff_mats(const SingleFeature& feature){
 
-    coeff0 = 0.0;
     std::set<int> unique_ids1, unique_ids2_i, unique_ids2_j, unique_ids3_j;
     std::set<vector1i> unique_ids3_i,
         unique_ids4_i, unique_ids4_j,
@@ -203,9 +204,14 @@ void ComputePotentialProd::set_spmat_from_triplets(
 
 void ComputePotentialProd::compute(const ProdValues& prod, dc& res_e, dc& res_f)
 {
+    res_f = coeff0;
+    res_e = coeff0;
+    if (indices.size1() == 0)
+        return;
+
     dc val = coeff1.dot(prod.prod1);
-    res_f = coeff0 + val;
-    res_e = coeff0 + val / 2.0;
+    res_f += val;
+    res_e += val / 2.0;
 
     if (indices.size2() == 0)
         return;
@@ -274,6 +280,9 @@ void PotentialProd::set_maps(const MultipleFeatures& features){
     for (const auto& acc: features){
         ComputePotentialProd comp(acc);
         compute_prod.emplace_back(comp);
+
+        if (acc.terms.size() == 0)
+            continue;
 
         const auto& indices = comp.get_indices();
         for (const auto& c: indices.combs3_i) uniq2.insert(c);
@@ -352,7 +361,10 @@ void PotentialProd::compute(
         auto& comp_obj = compute_prod[i];
         auto& indices = comp_obj.get_indices();
 
-        set_prod(indices.combs1, anlmtp, prod.prod1);
+        if (indices.size1() > 0){
+            set_prod(indices.combs1, anlmtp, prod.prod1);
+        }
+        else goto skip;
 
         if (indices.size2() > 0){
             set_prod(indices.combs2_i, anlmtp, prod.prod2_i);

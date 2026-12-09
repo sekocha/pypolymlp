@@ -55,7 +55,6 @@ set(SRC_FILES
     src/polymlp/polymlp_features_pair.cpp
     src/polymlp/polymlp_features_utils.cpp
     src/polymlp/polymlp_functions_interface.cpp
-    src/polymlp/polymlp_graph.cpp
     src/polymlp/polymlp_mapping.cpp
     src/polymlp/polymlp_spherical_harmonics.cpp
     src/polymlp/polymlp_mlipkk_spherical_harmonics.cpp
