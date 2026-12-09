@@ -188,16 +188,16 @@ void Features::compute_features(
         }
         feature_values[i] = val;
     }
-    if (max_order >= 4){
-        auto& attrs1 = attrs[type1];
-        auto& compute_prod4 = attrs1.compute_prod4;
-        auto& feature_ids4 = attrs1.feature_ids4;
-        for (int i = 0; i < compute_prod4.size(); ++i){
-            auto& prod_obj = compute_prod4[i];
-            double val = prod_obj.compute_real(anlmtp);
-            const int f_id = feature_ids4[i];
-            feature_values[f_id] = val;
-        }
+    if (max_order < 4) return;
+
+    auto& attrs1 = attrs[type1];
+    auto& compute_prod4 = attrs1.compute_prod4;
+    auto& feature_ids4 = attrs1.feature_ids4;
+    for (int i = 0; i < compute_prod4.size(); ++i){
+        auto& prod_obj = compute_prod4[i];
+        double val = prod_obj.compute_real(anlmtp);
+        const int f_id = feature_ids4[i];
+        feature_values[f_id] = val;
     }
     //TODO: Implement 5 and more order.
 }

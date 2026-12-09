@@ -1,6 +1,6 @@
 /****************************************************************************
 
-        Copyright (C) 2024 Atsuto Seko
+        Copyright (C) 2026 Atsuto Seko
                 seko@cms.mtl.kyoto-u.ac.jp
 
 ****************************************************************************/
@@ -8,48 +8,131 @@
 #ifndef __POLYMLP_PRODUCTS
 #define __POLYMLP_PRODUCTS
 
+#include <Eigen/Sparse>
+#include <Eigen/Dense>
+
 #include "polymlp_mlpcpp.h"
+#include "polymlp_structs.h"
+#include "polymlp_products_core.h"
 
 
-inline double prod_real(const dc& val1, const dc& val2){
-    return val1.real() * val2.real() - val1.imag() * val2.imag();
-}
-
-inline double compute_product_real(const vector1i& prod, const vector1dc& element){
-    const size_t n = prod.size();
-    if (n == 4){
-        const auto& e0 = element[prod[0]];
-        const auto& e1 = element[prod[1]];
-        const auto& e2 = element[prod[2]];
-        const auto& e3 = element[prod[3]];
-        return prod_real(e1 * e2 * e3, e0);
-    }
-    if (n == 3){
-        const auto& e0 = element[prod[0]];
-        const auto& e1 = element[prod[1]];
-        const auto& e2 = element[prod[2]];
-        return prod_real(e1 * e2, e0);
-    }
-    if (n == 2) return prod_real(element[prod[0]], element[prod[1]]);
-    if (n == 1) return element[prod[0]].real();
-    if (n == 0) return 1.0;
-
-    dc val_p = element[prod[1]];
-    for (size_t i = 2; i < n; ++i) val_p *= element[prod[i]];
-    return prod_real(val_p, element[prod[0]]);
-}
+using SpMat = Eigen::SparseMatrix<double>;
+using Triplet = Eigen::Triplet<double>;
 
 
-template<typename T>
-inline T compute_product(const vector1i& prod, const std::vector<T>& element){
 
-    const size_t n = prod.size();
-    if (n == 0) return 1.0;
-    if (n == 1) return element[prod[0]];
+struct Indices {
+    vector1i combs1;
+    vector1i combs2_i;
+    vector1i combs2_j;
+    vector2i combs3_i;
+    vector1i combs3_j;
+    vector2i combs4_i;
+    vector2i combs4_j;
+    vector2i combs5_i;
+    vector2i combs5_j;
+    vector2i combs6_i;
+    vector2i combs6_j;
+    vector2i combs7_i;
+    vector2i combs7_j;
+    vector2i combs8_i;
+    vector2i combs8_j;
 
-    T val_p = element[prod[0]];
-    for (size_t i = 1; i < n; ++i) val_p *= element[prod[i]];
-    return val_p;
-}
+    int size1(){ return combs1.size(); };
+    int size2(){ return combs2_i.size(); };
+    int size3(){ return combs3_i.size(); };
+    int size4(){ return combs4_i.size(); };
+    int size5(){ return combs5_i.size(); };
+    int size6(){ return combs6_i.size(); };
+    int size7(){ return combs7_i.size(); };
+    int size8(){ return combs8_i.size(); };
+
+    int size_j2(){ return combs2_j.size(); };
+    int size_j3(){ return combs3_j.size(); };
+    int size_j4(){ return combs4_j.size(); };
+    int size_j5(){ return combs5_j.size(); };
+    int size_j6(){ return combs6_j.size(); };
+    int size_j7(){ return combs7_j.size(); };
+    int size_j8(){ return combs8_j.size(); };
+
+};
+
+struct ProdValues {
+     Eigen::VectorXcd prod1;
+     Eigen::VectorXcd prod2_i;
+     Eigen::VectorXcd prod2_j;
+     Eigen::VectorXcd prod3_i;
+     Eigen::VectorXcd prod3_j;
+     Eigen::VectorXcd prod4_i;
+     Eigen::VectorXcd prod4_j;
+     Eigen::VectorXcd prod5_i;
+     Eigen::VectorXcd prod5_j;
+     Eigen::VectorXcd prod6_i;
+     Eigen::VectorXcd prod6_j;
+     Eigen::VectorXcd prod7_i;
+     Eigen::VectorXcd prod7_j;
+     Eigen::VectorXcd prod8_i;
+     Eigen::VectorXcd prod8_j;
+};
+
+
+class ComputeProdSingleFeature {
+
+    Indices indices;
+
+    double coeff0;
+    Eigen::VectorXd coeff1;
+    SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7, coeff8;
+
+    void set_coeff_mats(const SingleFeature& feature);
+
+    void set_spmat_from_triplets(
+        const std::vector<Triplet>& triplets,
+        const int size1,
+        const int size2,
+        SpMat& coeff);
+
+    public:
+
+    ComputeProdSingleFeature();
+    ComputeProdSingleFeature(const SingleFeature& feature);
+    ~ComputeProdSingleFeature();
+
+    void compute(const ProdValues& prod, dc& res_e, dc& res_f);
+    Indices& get_indices();
+};
+
+class ComputeProd {
+
+    std::vector<ComputeProdSingleFeature> compute_prod;
+
+    vector2i comb2, comb3, comb4;
+
+    vector2i map_to_each_prod3_i;
+    vector2i map_to_each_prod4_i;
+    vector2i map_to_each_prod5_i;
+    vector2i map_to_each_prod6_i;
+    vector2i map_to_each_prod7_i;
+    vector2i map_to_each_prod8_i;
+
+    vector2i map_to_each_prod4_j;
+    vector2i map_to_each_prod5_j;
+    vector2i map_to_each_prod6_j;
+    vector2i map_to_each_prod7_j;
+    vector2i map_to_each_prod8_j;
+
+    void set_maps(const MultipleFeatures& feature);
+    void set_prod(const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
+
+    public:
+
+    ComputeProd();
+    ComputeProd(const MultipleFeatures& features);
+    ~ComputeProd();
+
+    void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);
+
+};
+
 
 #endif

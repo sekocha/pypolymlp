@@ -13,29 +13,12 @@
 
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
-#include "polymlp_products.h"
+#include "polymlp_products_core.h"
 
 
 using SpMat = Eigen::SparseMatrix<double>;
 using Triplet = Eigen::Triplet<double>;
 
-
-template <typename T>
-void make_index_map(const std::set<T>& unique_ids, std::unordered_map<T, int>& map)
-{
-    int seq = 0;
-    for (const auto& ids : unique_ids) {
-        map[ids] = seq++;
-    }
-}
-
-inline void make_index_map_vec1i(const std::set<vector1i>& unique_ids, MapFromVec& map)
-{
-    int seq = 0;
-    for (const auto& ids : unique_ids) {
-        map[ids] = seq++;
-    }
-}
 
 
 struct Indices {

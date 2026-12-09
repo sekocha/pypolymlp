@@ -17,65 +17,84 @@ ComputeProd4::~ComputeProd4(){}
 
 void ComputeProd4::set_maps(const SingleFeature& feature){
 
-    std::set<vector1i> unique_ids;
+    std::set<vector1i> uniq_i, uniq_j;
     for (const auto& feat : feature.terms) {
         const auto& ids = feat.nlmtp_ids;
         vector1i tmp = {ids[0], ids[1]};
         std::sort(tmp.begin(), tmp.end());
-        unique_ids.insert(tmp);
+        uniq_i.insert(tmp);
+
         tmp = {ids[2], ids[3]};
         std::sort(tmp.begin(), tmp.end());
-        unique_ids.insert(tmp);
+        uniq_j.insert(tmp);
     }
-    comb2 = vector2i(unique_ids.begin(), unique_ids.end());
-    MapFromVec map2;
-    int seq = 0;
-    for (const auto& ids: unique_ids) {
-        map2[ids] = seq;
-        ++seq;
-    }
+    comb_i = vector2i(uniq_i.begin(), uniq_i.end());
+    comb_j = vector2i(uniq_j.begin(), uniq_j.end());
+
+    MapFromVec map_i, map_j;
+    make_index_map_vec1i(uniq_i, map_i);
+    make_index_map_vec1i(uniq_j, map_j);
 
     std::vector<Triplet> triplets;
     for (const auto& feat : feature.terms) {
         const auto& ids = feat.nlmtp_ids;
         vector1i tmp = {ids[0], ids[1]};
         std::sort(tmp.begin(), tmp.end());
-        int i = map2[tmp];
+        int i = map_i[tmp];
+
         tmp = {ids[2], ids[3]};
         std::sort(tmp.begin(), tmp.end());
-        int j = map2[tmp];
+        int j = map_j[tmp];
         triplets.emplace_back(i, j, feat.coeff);
     }
 
-    coeff_mat = SpMat(comb2.size(), comb2.size());
-    coeff_mat.setFromTriplets(triplets.begin(), triplets.end());
-    coeff_mat.makeCompressed();
+    coeff = SpMat(comb_i.size(), comb_j.size());
+    coeff.setFromTriplets(triplets.begin(), triplets.end());
+    coeff.prune([](int row, int col, double value) {
+        return std::abs(value) > 1e-10;
+    });
+    coeff.makeCompressed();
 }
-
-//dc ComputeProd4::compute(const vector1dc& anlmtp){
-///*
-//    vector1dc tmp;
-//    compute_products(nlmtp_ids_prod, anlmtp, tmp);
-//
-//    res.resize(prod_ids1.size());
-//    for (size_t i = 0; i < prod_ids1.size(); ++i){
-//        res[i] = tmp[prod_ids1[i]] * tmp[prod_ids2[i]];
-//    }
-//*/
-//}
 
 double ComputeProd4::compute_real(const vector1dc& anlmtp){
 
-    Eigen::VectorXd tmp_r(comb2.size());
-    Eigen::VectorXd tmp_i(comb2.size());
-    int i = 0;
-    for (auto& pair: comb2){
-        dc val = anlmtp[pair[0]] * anlmtp[pair[1]];
-        tmp_r[i] = val.real();
-        tmp_i[i] = val.imag();
-        ++i;
+    Eigen::VectorXd tmp_ri(comb_i.size());
+    Eigen::VectorXd tmp_ii(comb_i.size());
+    Eigen::VectorXd tmp_rj(comb_j.size());
+    Eigen::VectorXd tmp_ij(comb_j.size());
+
+    for (int i = 0; i < comb_i.size(); ++i) {
+        const auto& p = comb_i[i];
+        const dc val = anlmtp[p[0]] * anlmtp[p[1]];
+        tmp_ri[i] = val.real();
+        tmp_ii[i] = val.imag();
     }
-    double res1 = tmp_r.transpose() * coeff_mat * tmp_r;
-    double res2 = tmp_i.transpose() * coeff_mat * tmp_i;
+
+    for (int j = 0; j < comb_j.size(); ++j) {
+        const auto& p = comb_j[j];
+        const dc val = anlmtp[p[0]] * anlmtp[p[1]];
+        tmp_rj[j] = val.real();
+        tmp_ij[j] = val.imag();
+    }
+    double res1 = tmp_ri.transpose() * (coeff * tmp_rj);
+    double res2 = tmp_ii.transpose() * (coeff * tmp_ij);
     return res1 - res2;
+}
+
+dc ComputeProd4::compute(const vector1dc& anlmtp){
+
+    Eigen::VectorXcd tmp_i(comb_i.size());
+    Eigen::VectorXcd tmp_j(comb_j.size());
+
+    for (int i = 0; i < comb_i.size(); ++i) {
+        const auto& p = comb_i[i];
+        tmp_i[i] = anlmtp[p[0]] * anlmtp[p[1]];
+    }
+
+    for (int j = 0; j < comb_j.size(); ++j) {
+        const auto& p = comb_j[j];
+        tmp_j[j] = anlmtp[p[0]] * anlmtp[p[1]];
+    }
+
+    return tmp_i.transpose() * (coeff * tmp_j);
 }

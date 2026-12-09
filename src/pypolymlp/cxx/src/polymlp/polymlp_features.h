@@ -13,7 +13,7 @@
 #include "polymlp_mapping.h"
 #include "polymlp_model_params.h"
 
-#include "polymlp_products.h"
+#include "polymlp_products_core.h"
 #include "polymlp_products4.h"
 #include "polymlp_features_utils.h"
 

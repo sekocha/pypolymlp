@@ -12,7 +12,7 @@
 #include "mlpcpp.h"
 #include "polymlp/polymlp_api.h"
 #include "polymlp/polymlp_functions_interface.h"
-#include "polymlp/polymlp_products.h"
+#include "polymlp/polymlp_products_core.h"
 #include "compute/neighbor_half.h"
 
 
