@@ -110,25 +110,28 @@ class ComputePotentialProd {
     ~ComputePotentialProd();
 
     void compute(const ProdValues& prod, dc& res_e, dc& res_f);
-    const Indices& get_indices() const;
+    Indices& get_indices();
 };
 
 class PotentialProd {
 
     std::vector<ComputePotentialProd> compute_prod;
 
-    vector2i comb;
-    vector2i map_to_each_prod3;
-    vector2i map_to_each_prod4;
-    vector2i map_to_each_prod5;
-    vector2i map_to_each_prod6;
-    vector2i map_to_each_prod7;
+    vector2i comb2, comb3, comb4;
+
+    vector2i map_to_each_prod3_i;
+    vector2i map_to_each_prod4_i;
+    vector2i map_to_each_prod5_i;
+    vector2i map_to_each_prod6_i;
+    vector2i map_to_each_prod7_i;
+
+    vector2i map_to_each_prod4_j;
+    vector2i map_to_each_prod5_j;
+    vector2i map_to_each_prod6_j;
+    vector2i map_to_each_prod7_j;
 
     void set_maps(const MultipleFeatures& feature);
-    void set_anlmtp(
-        const vector1i& map, const vector1dc& anlmtp, Eigen::VectorXcd& prod);
-    void set_prod(
-        const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
+    void set_prod(const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
 
     public:
 
