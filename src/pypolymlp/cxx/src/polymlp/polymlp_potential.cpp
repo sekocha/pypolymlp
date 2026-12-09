@@ -29,7 +29,6 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
 
     set_force_terms(pot);
     set_potential_attrs(pot);
-    set_potential_attrs_rev();
 }
 
 Potential::~Potential(){}
@@ -81,10 +80,6 @@ int Potential::set_potential_attrs(const vector1d& pot){
     return 0;
 }
 
-int Potential::set_potential_attrs_rev(){
-    return 0;
-}
-
 void Potential::compute_sum(
     const vector1dc& anlmtp,
     const int type1,
@@ -116,8 +111,8 @@ void Potential::compute_sum(
     const auto& fterms3 = force_terms3[type1];
 
     for (size_t i = 0; i < n_features; ++i) {
-        const auto& d_features_i = d_features[i];
-        if (!d_features_i.use_polynomial)
+        const auto& feat = d_features[i];
+        if (!feat.use_polynomial)
             continue;
 
         double sum_e, sum_f;
@@ -125,9 +120,9 @@ void Potential::compute_sum(
             fterms1, fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
 
         //TODO: efficient algo
-        const double order_inv = d_features_i.order;
+        const double order_inv = feat.order;
         std::unordered_map<int, dc> sum_inv(0.0);
-        for (auto& term: d_features_i.terms){
+        for (auto& term: feat.terms){
             dc prod = term.coeff * compute_product<dc>(term.nlmtp_ids, anlmtp);
             sum_inv[term.head_id] += prod;
         }
