@@ -31,7 +31,7 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     modelp = ModelParams(fp, maps);
 
     attrs.resize(n_type);
-    const int gtinv_order = fp.l_comb[0].size();
+    const int gtinv_order = (*(fp.l_comb.end() - 1)).size();
     if (use_potential){
         if (fp.model_type == 1) max_order = 0;
         else if (fp.model_type == 3) max_order = 1;

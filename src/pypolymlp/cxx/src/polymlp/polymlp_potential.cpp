@@ -72,16 +72,11 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 SingleTerm single = {pot_coeff * term.coeff, term.nlmtp_ids};
                 accum_target[head_id_noconj].terms.emplace_back(single);
             }
-            // unique(d_feature_noconj);
+            unique(d_feature_noconj);
             maps_type.d_features_noconj.emplace_back(d_feature_noconj);
 
         }
-        //TODO: Unique
         compute_prod[t1] = PotentialProd(accum_target);
-        // for (const auto& acc: accum_target){
-        //     ComputePotentialProd comp(acc);
-        //     compute_prod[t1].emplace_back(comp);
-        // }
     }
     return 0;
 }
@@ -101,13 +96,18 @@ void Potential::compute_sum(
     f_obj.compute_features(anlmtp, type1, feature_vals);
 
     auto& maps = f_obj.get_maps();
-    const auto& maps_type = maps.maps_type[type1];
-
+    auto& maps_type = maps.maps_type[type1];
     const int nlmtp_size = maps_type.nlmtp_attrs_noconj.size();
     prod_sum_e = vector1dc(nlmtp_size, 0.0);
     prod_sum_f = vector1dc(nlmtp_size, 0.0);
 
     auto t2 = std::chrono::high_resolution_clock::now();
+
+    auto& compute_prod_t = compute_prod[type1];
+    compute_prod_t.compute(anlmtp, prod_sum_e, prod_sum_f);
+
+    auto t3 = std::chrono::high_resolution_clock::now();
+
     const auto& d_features = maps_type.d_features_noconj;
     const int n_features = d_features.size();
 
@@ -136,33 +136,12 @@ void Potential::compute_sum(
             prod_sum_e[sum.first] += (sum_e / order_inv) * (sum.second);
         }
     }
-
-    auto t3 = std::chrono::high_resolution_clock::now();
-    auto& compute_prod_t = compute_prod[type1];
-    vector1dc vec_e, vec_f;
-    compute_prod_t.compute(anlmtp, vec_e, vec_f);
-
     auto t4 = std::chrono::high_resolution_clock::now();
-    for (int i = 0; i < vec_e.size(); ++i){
-        prod_sum_e[i] += vec_e[i];
-        prod_sum_f[i] += vec_f[i];
-    }
-    auto t5 = std::chrono::high_resolution_clock::now();
-
-    /*
-    for (int nlmtp = 0; nlmtp < nlmtp_size; ++nlmtp) {
-        dc prod = compute_prod_t[nlmtp].compute(anlmtp);
-        prod_sum_f[nlmtp] += prod;
-        prod_sum_e[nlmtp] += prod;
-    }
-    */
-
-    auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
-    auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
-    auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
-    auto dur4 = std::chrono::duration_cast<std::chrono::nanoseconds>(t5 - t4);
-    std::cout << dur1.count() << " " << dur2.count() << " "
-        << dur3.count() << " " << dur4.count() << std::endl;
+//    auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+//    auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
+//    auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
+//    std::cout << dur1.count() << " " << dur2.count() << " "
+//        << dur3.count() << std::endl;
 
 }
 
