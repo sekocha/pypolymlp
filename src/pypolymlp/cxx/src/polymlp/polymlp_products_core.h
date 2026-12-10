@@ -5,8 +5,8 @@
 
 ****************************************************************************/
 
-#ifndef __POLYMLP_PRODUCTS
-#define __POLYMLP_PRODUCTS
+#ifndef __POLYMLP_PRODUCTS_CORE
+#define __POLYMLP_PRODUCTS_CORE
 
 #include "polymlp_mlpcpp.h"
 

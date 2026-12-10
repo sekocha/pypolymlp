@@ -131,16 +131,33 @@ int Features::set_prod_functions(){
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         auto& attrs1 = attrs[t1];
-        auto& features = maps_type.features_for_calc;
+        const auto& features = maps_type.features_for_calc;
         for (size_t f_id = 0; f_id < features.size(); ++f_id){
             const auto& sfeature = features[f_id];
-            if (sfeature.order < 4) continue;
-            if (sfeature.order == 4){
-                ComputeProd4 comp(sfeature);
-                attrs1.compute_prod4.emplace_back(comp);
-                attrs1.feature_ids4.emplace_back(f_id);
-            }
-            //TODO: Implement 5 and more order.
+            if (max_order < 4 or sfeature.order < 4) continue;
+            ComputeProd4 comp4(sfeature);
+            attrs1.compute_prod4.emplace_back(comp4);
+            attrs1.feature_ids4.emplace_back(f_id);
+
+            if (max_order < 5 or sfeature.order < 5) continue;
+            ComputeProd5 comp5(sfeature);
+            attrs1.compute_prod5.emplace_back(comp5);
+            attrs1.feature_ids5.emplace_back(f_id);
+
+            if (max_order < 6 or sfeature.order < 6) continue;
+            ComputeProd6 comp6(sfeature);
+            attrs1.compute_prod6.emplace_back(comp6);
+            attrs1.feature_ids6.emplace_back(f_id);
+
+            if (max_order < 7 or sfeature.order < 7) continue;
+            ComputeProd7 comp7(sfeature);
+            attrs1.compute_prod7.emplace_back(comp7);
+            attrs1.feature_ids7.emplace_back(f_id);
+
+            if (max_order < 8 or sfeature.order < 8) continue;
+            ComputeProd8 comp8(sfeature);
+            attrs1.compute_prod8.emplace_back(comp8);
+            attrs1.feature_ids8.emplace_back(f_id);
         }
     }
     return 0;
@@ -189,8 +206,8 @@ void Features::compute_features(
         feature_values[i] = val;
     }
     if (max_order < 4) return;
-
     auto& attrs1 = attrs[type1];
+
     auto& compute_prod4 = attrs1.compute_prod4;
     auto& feature_ids4 = attrs1.feature_ids4;
     for (int i = 0; i < compute_prod4.size(); ++i){
@@ -199,7 +216,42 @@ void Features::compute_features(
         const int f_id = feature_ids4[i];
         feature_values[f_id] = val;
     }
-    //TODO: Implement 5 and more order.
+    if (max_order < 5) return;
+    auto& compute_prod5 = attrs1.compute_prod5;
+    auto& feature_ids5 = attrs1.feature_ids5;
+    for (int i = 0; i < compute_prod5.size(); ++i){
+        auto& prod_obj = compute_prod5[i];
+        double val = prod_obj.compute_real(anlmtp);
+        const int f_id = feature_ids5[i];
+        feature_values[f_id] = val;
+    }
+    if (max_order < 6) return;
+    auto& compute_prod6 = attrs1.compute_prod6;
+    auto& feature_ids6 = attrs1.feature_ids6;
+    for (int i = 0; i < compute_prod6.size(); ++i){
+        auto& prod_obj = compute_prod6[i];
+        double val = prod_obj.compute_real(anlmtp);
+        const int f_id = feature_ids6[i];
+        feature_values[f_id] = val;
+    }
+    if (max_order < 7) return;
+    auto& compute_prod7 = attrs1.compute_prod7;
+    auto& feature_ids7 = attrs1.feature_ids7;
+    for (int i = 0; i < compute_prod7.size(); ++i){
+        auto& prod_obj = compute_prod7[i];
+        double val = prod_obj.compute_real(anlmtp);
+        const int f_id = feature_ids7[i];
+        feature_values[f_id] = val;
+    }
+    if (max_order < 8) return;
+    auto& compute_prod8 = attrs1.compute_prod8;
+    auto& feature_ids8 = attrs1.feature_ids8;
+    for (int i = 0; i < compute_prod8.size(); ++i){
+        auto& prod_obj = compute_prod8[i];
+        double val = prod_obj.compute_real(anlmtp);
+        const int f_id = feature_ids8[i];
+        feature_values[f_id] = val;
+    }
 }
 
 void Features::compute_features_deriv(

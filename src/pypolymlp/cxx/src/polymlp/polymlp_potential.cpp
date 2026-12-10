@@ -29,7 +29,6 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
 
     set_force_terms(pot);
     set_potential_attrs(pot);
-    set_prod_obj();
 }
 
 Potential::~Potential(){}
@@ -63,7 +62,7 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 accum_target[head_id_noconj].terms.emplace_back(single);
             }
         }
-        compute_prod[t1] = PotentialProd(accum_target);
+        compute_prod[t1] = ComputeProd(accum_target);
 
         int feature_id = 0;
         std::vector<std::vector<Term2>> fterms_rev2;
@@ -104,30 +103,6 @@ int Potential::set_potential_attrs(const vector1d& pot){
     return 0;
 }
 
-
-void Potential::set_prod_obj(){
-
-    auto& maps = f_obj.get_maps();
-    compute_prod_poly.resize(n_type);
-
-    for (int t1 = 0; t1 < n_type; ++t1){
-        auto& maps_type = maps.maps_type[t1];
-        const auto& d_features = maps_type.d_features_noconj;
-        const int n_features = d_features.size();
-        const int n_head_ids = maps_type.nlmtp_attrs_noconj.size();
-
-        compute_prod_poly[t1].resize(n_features);
-        for (size_t i = 0; i < n_features; ++i) {
-            MultipleFeatures accum_target(n_head_ids);
-            for (const auto& term: d_features[i].terms){
-                const int head_id_noconj = term.head_id;
-                SingleTerm single = {term.coeff, term.nlmtp_ids};
-                accum_target[head_id_noconj].terms.emplace_back(single);
-            }
-            compute_prod_poly[t1][i] = PotentialProd(accum_target);
-        }
-    }
-}
 
 void Potential::compute_sum(
     const vector1dc& anlmtp,

@@ -20,7 +20,6 @@ using SpMat = Eigen::SparseMatrix<double>;
 using Triplet = Eigen::Triplet<double>;
 
 
-
 struct Indices {
     vector1i combs1;
     vector1i combs2_i;
@@ -92,6 +91,11 @@ class ComputeProdSingleFeature {
         const int size2,
         SpMat& coeff);
 
+    double prod_real(
+        const SpMat& coeff,
+        const Eigen::VectorXcd& vec_i,
+        const Eigen::VectorXcd& vec_j);
+
     public:
 
     ComputeProdSingleFeature();
@@ -99,6 +103,7 @@ class ComputeProdSingleFeature {
     ~ComputeProdSingleFeature();
 
     void compute(const ProdValues& prod, dc& res_e, dc& res_f);
+    double compute_real(const ProdValues& prod);
     Indices& get_indices();
 };
 
@@ -131,6 +136,7 @@ class ComputeProd {
     ~ComputeProd();
 
     void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);
+    void compute_real(const vector1dc& anlmtp, vector1d& res);
 
 };
 
