@@ -8,15 +8,10 @@
 #ifndef __POLYMLP_PRODUCTS7
 #define __POLYMLP_PRODUCTS7
 
-#include <Eigen/Sparse>
-#include <Eigen/Dense>
-
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
 #include "polymlp_products_core.h"
-
-using SpMat = Eigen::SparseMatrix<double>;
-using Triplet = Eigen::Triplet<double>;
+#include "polymlp_eigen.h"
 
 
 class ComputeProd7 {

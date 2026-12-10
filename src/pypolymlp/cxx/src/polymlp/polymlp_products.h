@@ -8,16 +8,10 @@
 #ifndef __POLYMLP_PRODUCTS
 #define __POLYMLP_PRODUCTS
 
-#include <Eigen/Sparse>
-#include <Eigen/Dense>
-
 #include "polymlp_mlpcpp.h"
 #include "polymlp_structs.h"
 #include "polymlp_products_core.h"
-
-
-using SpMat = Eigen::SparseMatrix<double>;
-using Triplet = Eigen::Triplet<double>;
+#include "polymlp_eigen.h"
 
 
 struct Indices {
@@ -72,6 +66,11 @@ class ComputeProdSingleFeature {
         const int size1,
         const int size2,
         SpMat& coeff);
+
+    dc sandwich(
+        const SpMat& coeff,
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j);
 
     public:
 

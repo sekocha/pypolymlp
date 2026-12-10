@@ -240,12 +240,37 @@ void ComputeProdSingleFeature::compute1(
     val_e = val_f / 2.0;
 }
 
+dc ComputeProdSingleFeature::sandwich(
+    const SpMat& coeff,
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j)
+{
+    //dc val_f = 0.0;
+    //for (int k = 0; k < coeff.outerSize(); ++k) {
+    //    for (SpMat::InnerIterator it(coeff, k); it; ++it) {
+    //        const int r = it.row();
+    //        const int c = it.col();
+    //        val_f += (it.value() * prod_i[r]) * prod_j[c];
+    //    }
+    //}
+    //return val_f;
+    dc val_f = 0.0;
+    for (int r = 0; r < coeff.outerSize(); ++r) {
+        const dc pi = prod_i[r];
+        for (SpMat::InnerIterator it(coeff, r); it; ++it) {
+            val_f += (it.value() * pi) * prod_j[it.col()];
+        }
+    }
+    return val_f;
+}
+
 void ComputeProdSingleFeature::compute2(
     const Eigen::VectorXcd& prod_i,
     const Eigen::VectorXcd& prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = (prod_i.transpose() * (coeff2 * prod_j)).value();
+    //val_f = (prod_i.transpose() * (coeff2 * prod_j)).value();
+    val_f = sandwich(coeff2, prod_i, prod_j);
     val_e = val_f / 3.0;
 }
 
@@ -254,7 +279,8 @@ void ComputeProdSingleFeature::compute3(
     const Eigen::VectorXcd& prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = (prod_i.transpose() * (coeff3 * prod_j)).value();
+    //val_f = (prod_i.transpose() * (coeff3 * prod_j)).value();
+    val_f = sandwich(coeff3, prod_i, prod_j);
     val_e = val_f / 4.0;
 }
 
@@ -263,7 +289,8 @@ void ComputeProdSingleFeature::compute4(
     const Eigen::VectorXcd& prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = (prod_i.transpose() * (coeff4 * prod_j)).value();
+    //val_f = (prod_i.transpose() * (coeff4 * prod_j)).value();
+    val_f = sandwich(coeff4, prod_i, prod_j);
     val_e = val_f / 5.0;
 }
 
@@ -272,7 +299,8 @@ void ComputeProdSingleFeature::compute5(
     const Eigen::VectorXcd& prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = (prod_i.transpose() * (coeff5 * prod_j)).value();
+    //val_f = (prod_i.transpose() * (coeff5 * prod_j)).value();
+    val_f = sandwich(coeff5, prod_i, prod_j);
     val_e = val_f / 6.0;
 }
 
@@ -281,7 +309,8 @@ void ComputeProdSingleFeature::compute6(
     const Eigen::VectorXcd& prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = (prod_i.transpose() * (coeff6 * prod_j)).value();
+    //val_f = (prod_i.transpose() * (coeff6 * prod_j)).value();
+    val_f = sandwich(coeff6, prod_i, prod_j);
     val_e = val_f / 7.0;
 }
 
@@ -290,7 +319,8 @@ void ComputeProdSingleFeature::compute7(
     const Eigen::VectorXcd& prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = (prod_i.transpose() * (coeff7 * prod_j)).value();
+    //val_f = (prod_i.transpose() * (coeff7 * prod_j)).value();
+    val_f = sandwich(coeff7, prod_i, prod_j);
     val_e = val_f / 8.0;
 }
 
@@ -299,7 +329,8 @@ void ComputeProdSingleFeature::compute8(
     const Eigen::VectorXcd& prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = (prod_i.transpose() * (coeff8 * prod_j)).value();
+    //val_f = (prod_i.transpose() * (coeff8 * prod_j)).value();
+    val_f = sandwich(coeff8, prod_i, prod_j);
     val_e = val_f / 9.0;
 }
 
