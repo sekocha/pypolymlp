@@ -20,7 +20,7 @@ class ComputeProd3 {
 
     vector2i comb_i;
     vector1i comb_j;
-    SpMat coeff;
+    SpMatRow coeff;
 
     double sandwich(
         const SpMat& coeff,

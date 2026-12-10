@@ -46,7 +46,7 @@ void ComputeProd3::set_maps(const SingleFeature& feature){
         triplets.emplace_back(i, j, feat.coeff);
     }
 
-    coeff = SpMat(comb_i.size(), comb_j.size());
+    coeff = SpMatRow(comb_i.size(), comb_j.size());
     coeff.setFromTriplets(triplets.begin(), triplets.end());
     coeff.prune([](int row, int col, double value) {
         return std::abs(value) > 1e-10;
@@ -56,26 +56,17 @@ void ComputeProd3::set_maps(const SingleFeature& feature){
 
 double ComputeProd3::compute_real(const vector1dc& anlmtp){
 
-    Eigen::VectorXd tmp_ri(comb_i.size());
-    Eigen::VectorXd tmp_ii(comb_i.size());
-    Eigen::VectorXd tmp_rj(comb_j.size());
-    Eigen::VectorXd tmp_ij(comb_j.size());
-
-    for (int i = 0; i < comb_i.size(); ++i) {
-        const auto& p = comb_i[i];
-        const dc val = anlmtp[p[0]] * anlmtp[p[1]];
-        tmp_ri[i] = val.real();
-        tmp_ii[i] = val.imag();
+    double val = 0.0;
+    for (int r = 0; r < coeff.outerSize(); ++r) {
+        const auto& p = comb_i[r];
+        const dc pi = anlmtp[p[0]] * anlmtp[p[1]];
+        for (SpMatRow::InnerIterator it(coeff, r); it; ++it) {
+            const dc pj = anlmtp[comb_j[it.col()]];
+            val += it.value() * pi.real() * pj.real();
+            val -= it.value() * pi.imag() * pj.imag();
+        }
     }
-
-    for (int j = 0; j < comb_j.size(); ++j) {
-        const dc val = anlmtp[comb_j[j]];
-        tmp_rj[j] = val.real();
-        tmp_ij[j] = val.imag();
-    }
-    double res1 = sandwich_real(coeff, tmp_ri, tmp_rj);
-    double res2 = sandwich_real(coeff, tmp_ii, tmp_ij);
-    return res1 - res2;
+    return val;
 }
 
 dc ComputeProd3::compute(const vector1dc& anlmtp){

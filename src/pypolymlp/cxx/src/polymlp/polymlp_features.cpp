@@ -134,7 +134,6 @@ int Features::set_prod_functions(){
         const auto& features = maps_type.features_for_calc;
         for (size_t f_id = 0; f_id < features.size(); ++f_id){
             const auto& sfeature = features[f_id];
-
             if (max_order < 4 or sfeature.order < 4) continue;
             ComputeProd4 comp4(sfeature);
             attrs1.compute_prod4.emplace_back(comp4);
@@ -195,18 +194,17 @@ void Features::compute_features(
         int order = feat.order;
         if (order > max_order)
             continue;
-        if (order > 2)
-            continue;
 
         double val = 0.0;
         for (const auto& sterm: feat.terms){
             double prod = compute_product_real(sterm.nlmtp_ids, anlmtp);
-            if (fabs(prod) > 1e-20)
-                val += sterm.coeff * prod;
+            if (fabs(prod) < 1e-20)
+                continue;
+            val += sterm.coeff * prod;
         }
         feature_values[i] = val;
     }
-
+    /*
     if (max_order < 4) return;
     auto& attrs1 = attrs[type1];
 
@@ -254,6 +252,7 @@ void Features::compute_features(
         const int f_id = feature_ids8[i];
         feature_values[f_id] = val;
     }
+    */
 }
 
 void Features::compute_features_deriv(

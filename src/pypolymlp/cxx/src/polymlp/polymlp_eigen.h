@@ -16,6 +16,7 @@
 
 
 using SpMat = Eigen::SparseMatrix<double>;
+using SpMatRow = Eigen::SparseMatrix<double, Eigen::RowMajor>;
 using Triplet = Eigen::Triplet<double>;
 
 

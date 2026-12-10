@@ -65,6 +65,7 @@ set(SRC_FILES
     src/polymlp/polymlp_potential_pair.cpp
     src/polymlp/polymlp_potential_utils.cpp
     src/polymlp/polymlp_products.cpp
+    src/polymlp/polymlp_products3.cpp
     src/polymlp/polymlp_products4.cpp
     src/polymlp/polymlp_products5.cpp
     src/polymlp/polymlp_products6.cpp
