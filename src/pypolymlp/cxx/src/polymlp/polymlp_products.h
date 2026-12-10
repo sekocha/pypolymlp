@@ -67,11 +67,6 @@ class ComputeProdSingleFeature {
         const int size2,
         SpMat& coeff);
 
-    dc sandwich(
-        const SpMat& coeff,
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j);
-
     public:
 
     ComputeProdSingleFeature();

@@ -56,6 +56,7 @@ void ComputeProd4::set_maps(const SingleFeature& feature){
     coeff.makeCompressed();
 }
 
+
 double ComputeProd4::compute_real(const vector1dc& anlmtp){
 
     Eigen::VectorXd tmp_ri(comb_i.size());
@@ -76,8 +77,8 @@ double ComputeProd4::compute_real(const vector1dc& anlmtp){
         tmp_rj[j] = val.real();
         tmp_ij[j] = val.imag();
     }
-    double res1 = tmp_ri.transpose() * (coeff * tmp_rj);
-    double res2 = tmp_ii.transpose() * (coeff * tmp_ij);
+    double res1 = sandwich_real(coeff, tmp_ri, tmp_rj);
+    double res2 = sandwich_real(coeff, tmp_ii, tmp_ij);
     return res1 - res2;
 }
 

@@ -22,6 +22,10 @@ class ComputeProd3 {
     vector1i comb_j;
     SpMat coeff;
 
+    double sandwich(
+        const SpMat& coeff,
+        const Eigen::VectorXd& prod_i,
+        const Eigen::VectorXd& prod_j);
     public:
 
     ComputeProd3();

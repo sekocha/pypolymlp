@@ -21,6 +21,11 @@ class ComputeProd4 {
     vector2i comb_i, comb_j;
     SpMat coeff;
 
+    double sandwich(
+        const SpMat& coeff,
+        const Eigen::VectorXd& prod_i,
+        const Eigen::VectorXd& prod_j);
+
     public:
 
     ComputeProd4();
