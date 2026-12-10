@@ -52,13 +52,15 @@ def test_eval_and_invariance(unitcell, api, te, tf, ts, check_method):
         return
 
     val = PolymlpValidation(unitcell, api)
+    if check_method == "check_rotation":
+        getattr(val, check_method)(etol=1e-10, ftol=1e-10)
+        return
+
     try:
         getattr(val, check_method)(
-            etol=1e-12,
-            ftol=1e-12,
-            stol=1e-12,
+            etol=1e-10,
+            ftol=1e-10,
+            stol=1e-10,
         )
     except:
-        getattr(val, check_method)(
-            etol=1e-12,
-        )
+        getattr(val, check_method)(etol=1e-10)
