@@ -8,14 +8,14 @@
 #include "polymlp_products8.h"
 
 
-ComputeProd4::ComputeProd4(){}
-ComputeProd4::ComputeProd4(const SingleFeature& feature){
+ComputeProd8::ComputeProd8(){}
+ComputeProd8::ComputeProd8(const SingleFeature& feature){
     set_maps(feature);
 }
 
-ComputeProd4::~ComputeProd4(){}
+ComputeProd8::~ComputeProd8(){}
 
-void ComputeProd4::set_maps(const SingleFeature& feature){
+void ComputeProd8::set_maps(const SingleFeature& feature){
 
     std::set<vector1i> uniq_i, uniq_j;
     for (const auto& feat : feature.terms) {
@@ -56,7 +56,7 @@ void ComputeProd4::set_maps(const SingleFeature& feature){
     coeff.makeCompressed();
 }
 
-double ComputeProd4::compute_real(const vector1dc& anlmtp){
+double ComputeProd8::compute_real(const vector1dc& anlmtp){
 
     Eigen::VectorXd tmp_ri(comb_i.size());
     Eigen::VectorXd tmp_ii(comb_i.size());
@@ -81,7 +81,7 @@ double ComputeProd4::compute_real(const vector1dc& anlmtp){
     return res1 - res2;
 }
 
-dc ComputeProd4::compute(const vector1dc& anlmtp){
+dc ComputeProd8::compute(const vector1dc& anlmtp){
 
     Eigen::VectorXcd tmp_i(comb_i.size());
     Eigen::VectorXcd tmp_j(comb_j.size());
