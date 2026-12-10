@@ -227,128 +227,80 @@ void ComputeProdSingleFeature::set_spmat_from_triplets(
     coeff.makeCompressed();
 }
 
-void ComputeProdSingleFeature::compute(const ProdValues& prod, dc& res_e, dc& res_f)
-{
-    res_f = coeff0;
-    res_e = coeff0;
-    if (indices.size1() == 0)
-        return;
-
-    dc val = coeff1.dot(prod.prod1);
-    res_f += val;
-    res_e += val / 2.0;
-
-    if (indices.size2() == 0)
-        return;
-    const auto& p2_i = prod.prod2_i;
-    const auto& p2_j = prod.prod2_j;
-    val = (p2_i.transpose() * (coeff2 * p2_j)).value();
-    res_f += val;
-    res_e += val / 3.0;
-
-    if (indices.size3() == 0)
-        return;
-    const auto& p3_i = prod.prod3_i;
-    const auto& p3_j = prod.prod3_j;
-    val = (p3_i.transpose() * (coeff3 * p3_j)).value();
-    res_f += val;
-    res_e += val / 4.0;
-
-    if (indices.size4() == 0)
-        return;
-    const auto& p4_i = prod.prod4_i;
-    const auto& p4_j = prod.prod4_j;
-    val = (p4_i.transpose() * (coeff4 * p4_j)).value();
-    res_f += val;
-    res_e += val / 5.0;
-
-    if (indices.size5() == 0)
-        return;
-    const auto& p5_i = prod.prod5_i;
-    const auto& p5_j = prod.prod5_j;
-    val = (p5_i.transpose() * (coeff5 * p5_j)).value();
-    res_f += val;
-    res_e += val / 6.0;
-
-    if (indices.size6() == 0)
-        return;
-    const auto& p6_i = prod.prod6_i;
-    const auto& p6_j = prod.prod6_j;
-    val = (p6_i.transpose() * (coeff6 * p6_j)).value();
-    res_f += val;
-    res_e += val / 7.0;
-
-    if (indices.size7() == 0)
-        return;
-    const auto& p7_i = prod.prod7_i;
-    const auto& p7_j = prod.prod7_j;
-    val = (p7_i.transpose() * (coeff7 * p7_j)).value();
-    res_f += val;
-    res_e += val / 8.0;
+void ComputeProdSingleFeature::compute0(dc& val_e, dc& val_f){
+    val_f = coeff0;
+    val_e = coeff0;
 }
 
-
-double ComputeProdSingleFeature::prod_real(
-    const SpMat& coeff,
-    const Eigen::VectorXcd& vec_i,
-    const Eigen::VectorXcd& vec_j)
+void ComputeProdSingleFeature::compute1(
+    const Eigen::VectorXcd& prod,
+    dc& val_e, dc& val_f)
 {
-    const auto tmp = coeff * vec_j;
-    double val_r = (vec_i.real()).transpose() * tmp.real();
-    double val_i = (vec_i.imag()).transpose() * tmp.imag();
-    return val_r - val_i;
+    val_f = coeff1.dot(prod);
+    val_e = val_f / 2.0;
 }
 
-double ComputeProdSingleFeature::compute_real(const ProdValues& prod)
+void ComputeProdSingleFeature::compute2(
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j,
+    dc& val_e, dc& val_f)
 {
-    double res = coeff0;
-    if (indices.size1() == 0)
-        return res;
-    res += coeff1.dot(prod.prod1).real();
+    val_f = (prod_i.transpose() * (coeff2 * prod_j)).value();
+    val_e = val_f / 3.0;
+}
 
-    if (indices.size2() == 0)
-        return res;
-    const auto& p2_i = prod.prod2_i;
-    const auto& p2_j = prod.prod2_j;
-    res += prod_real(coeff2, p2_i, p2_j);
+void ComputeProdSingleFeature::compute3(
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j,
+    dc& val_e, dc& val_f)
+{
+    val_f = (prod_i.transpose() * (coeff3 * prod_j)).value();
+    val_e = val_f / 4.0;
+}
 
-    if (indices.size3() == 0)
-        return res;
-    const auto& p3_i = prod.prod3_i;
-    const auto& p3_j = prod.prod3_j;
-    res += prod_real(coeff3, p3_i, p3_j);
+void ComputeProdSingleFeature::compute4(
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j,
+    dc& val_e, dc& val_f)
+{
+    val_f = (prod_i.transpose() * (coeff4 * prod_j)).value();
+    val_e = val_f / 5.0;
+}
 
-    if (indices.size4() == 0)
-        return res;
-    const auto& p4_i = prod.prod4_i;
-    const auto& p4_j = prod.prod4_j;
-    res += prod_real(coeff4, p4_i, p4_j);
+void ComputeProdSingleFeature::compute5(
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j,
+    dc& val_e, dc& val_f)
+{
+    val_f = (prod_i.transpose() * (coeff5 * prod_j)).value();
+    val_e = val_f / 6.0;
+}
 
-    if (indices.size5() == 0)
-        return res;
-    const auto& p5_i = prod.prod5_i;
-    const auto& p5_j = prod.prod5_j;
-    res += prod_real(coeff5, p5_i, p5_j);
+void ComputeProdSingleFeature::compute6(
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j,
+    dc& val_e, dc& val_f)
+{
+    val_f = (prod_i.transpose() * (coeff6 * prod_j)).value();
+    val_e = val_f / 7.0;
+}
 
-    if (indices.size6() == 0)
-        return res;
-    const auto& p6_i = prod.prod6_i;
-    const auto& p6_j = prod.prod6_j;
-    res += prod_real(coeff6, p6_i, p6_j);
+void ComputeProdSingleFeature::compute7(
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j,
+    dc& val_e, dc& val_f)
+{
+    val_f = (prod_i.transpose() * (coeff7 * prod_j)).value();
+    val_e = val_f / 8.0;
+}
 
-    if (indices.size7() == 0)
-        return res;
-    const auto& p7_i = prod.prod7_i;
-    const auto& p7_j = prod.prod7_j;
-    res += prod_real(coeff7, p7_i, p7_j);
-
-    if (indices.size8() == 0)
-        return res;
-    const auto& p8_i = prod.prod8_i;
-    const auto& p8_j = prod.prod8_j;
-    res += prod_real(coeff8, p8_i, p8_j);
-
-    return res;
+void ComputeProdSingleFeature::compute8(
+    const Eigen::VectorXcd& prod_i,
+    const Eigen::VectorXcd& prod_j,
+    dc& val_e, dc& val_f)
+{
+    val_f = (prod_i.transpose() * (coeff8 * prod_j)).value();
+    val_e = val_f / 9.0;
 }
 
 Indices& ComputeProdSingleFeature::get_indices() {
@@ -457,153 +409,112 @@ void ComputeProd::compute(
     for (auto& map: comb3) tmp3.emplace_back(compute_product<dc>(map, anlmtp));
     for (auto& map: comb4) tmp4.emplace_back(compute_product<dc>(map, anlmtp));
 
-    ProdValues prod;
+    Eigen::VectorXcd prod_i, prod_j;
+    dc val_e, val_f;
     for (size_t i = 0; i < compute_prod.size(); ++i) {
         auto& comp_obj = compute_prod[i];
         auto& indices = comp_obj.get_indices();
 
-        if (indices.size1() > 0){
-            set_prod(indices.combs1, anlmtp, prod.prod1);
+        dc sum_e, sum_f;
+        comp_obj.compute0(sum_e, sum_f);
+
+        if (indices.size1() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
+        set_prod(indices.combs1, anlmtp, prod_i);
+        comp_obj.compute1(prod_i, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
 
-        if (indices.size2() > 0){
-            set_prod(indices.combs2_i, anlmtp, prod.prod2_i);
-            set_prod(indices.combs2_j, anlmtp, prod.prod2_j);
+        if (indices.size2() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
+        set_prod(indices.combs2_i, anlmtp, prod_i);
+        set_prod(indices.combs2_j, anlmtp, prod_j);
+        comp_obj.compute2(prod_i, prod_j, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
 
-        if (indices.size3() > 0){
-            const auto& map3_i = map_to_each_prod3_i[i];
-            set_prod(map3_i, tmp2, prod.prod3_i);
-            set_prod(indices.combs3_j, anlmtp, prod.prod3_j);
+        if (indices.size3() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
+        const auto& map3_i = map_to_each_prod3_i[i];
+        set_prod(map3_i, tmp2, prod_i);
+        set_prod(indices.combs3_j, anlmtp, prod_j);
+        comp_obj.compute3(prod_i, prod_j, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
 
-        if (indices.size4() > 0){
-            const auto& map4_i = map_to_each_prod4_i[i];
-            const auto& map4_j = map_to_each_prod4_j[i];
-            set_prod(map4_i, tmp2, prod.prod4_i);
-            set_prod(map4_j, tmp2, prod.prod4_j);
+        if (indices.size4() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
+        const auto& map4_i = map_to_each_prod4_i[i];
+        const auto& map4_j = map_to_each_prod4_j[i];
+        set_prod(map4_i, tmp2, prod_i);
+        set_prod(map4_j, tmp2, prod_j);
+        comp_obj.compute4(prod_i, prod_j, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
 
-        if (indices.size5() > 0){
-            const auto& map5_i = map_to_each_prod5_i[i];
-            const auto& map5_j = map_to_each_prod5_j[i];
-            set_prod(map5_i, tmp3, prod.prod5_i);
-            set_prod(map5_j, tmp2, prod.prod5_j);
+        if (indices.size5() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
+        const auto& map5_i = map_to_each_prod5_i[i];
+        const auto& map5_j = map_to_each_prod5_j[i];
+        set_prod(map5_i, tmp3, prod_i);
+        set_prod(map5_j, tmp2, prod_j);
+        comp_obj.compute5(prod_i, prod_j, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
 
-        if (indices.size6() > 0) {
-            const auto& map6_i = map_to_each_prod6_i[i];
-            const auto& map6_j = map_to_each_prod6_j[i];
-            set_prod(map6_i, tmp3, prod.prod6_i);
-            set_prod(map6_j, tmp3, prod.prod6_j);
+        if (indices.size6() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
+        const auto& map6_i = map_to_each_prod6_i[i];
+        const auto& map6_j = map_to_each_prod6_j[i];
+        set_prod(map6_i, tmp3, prod_i);
+        set_prod(map6_j, tmp3, prod_j);
+        comp_obj.compute6(prod_i, prod_j, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
 
-        if (indices.size7() > 0) {
-            const auto& map7_i = map_to_each_prod7_i[i];
-            const auto& map7_j = map_to_each_prod7_j[i];
-            set_prod(map7_i, tmp4, prod.prod7_i);
-            set_prod(map7_j, tmp3, prod.prod7_j);
+        if (indices.size7() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
+        const auto& map7_i = map_to_each_prod7_i[i];
+        const auto& map7_j = map_to_each_prod7_j[i];
+        set_prod(map7_i, tmp4, prod_i);
+        set_prod(map7_j, tmp3, prod_j);
+        comp_obj.compute7(prod_i, prod_j, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
 
-        if (indices.size8() > 0) {
-            const auto& map8_i = map_to_each_prod8_i[i];
-            const auto& map8_j = map_to_each_prod8_j[i];
-            set_prod(map8_i, tmp4, prod.prod8_i);
-            set_prod(map8_j, tmp4, prod.prod8_j);
+        if (indices.size8() == 0) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
         }
-        else goto skip;
-
-        skip:
-            dc re, rf;
-            comp_obj.compute(prod, re, rf);
-            res_e[i] = re;
-            res_f[i] = rf;
-    }
-}
-
-void ComputeProd::compute_real(const vector1dc& anlmtp, vector1d& res){
-
-    res.resize(compute_prod.size());
-
-    vector1dc tmp2, tmp3, tmp4;
-    for (auto& map: comb2) tmp2.emplace_back(compute_product<dc>(map, anlmtp));
-    for (auto& map: comb3) tmp3.emplace_back(compute_product<dc>(map, anlmtp));
-    for (auto& map: comb4) tmp4.emplace_back(compute_product<dc>(map, anlmtp));
-
-    ProdValues prod;
-    for (size_t i = 0; i < compute_prod.size(); ++i) {
-        auto& comp_obj = compute_prod[i];
-        auto& indices = comp_obj.get_indices();
-
-        if (indices.size1() > 0){
-            set_prod(indices.combs1, anlmtp, prod.prod1);
-        }
-        else goto skip;
-
-        if (indices.size2() > 0){
-            set_prod(indices.combs2_i, anlmtp, prod.prod2_i);
-            set_prod(indices.combs2_j, anlmtp, prod.prod2_j);
-        }
-        else goto skip;
-
-        if (indices.size3() > 0){
-            const auto& map3_i = map_to_each_prod3_i[i];
-            set_prod(map3_i, tmp2, prod.prod3_i);
-            set_prod(indices.combs3_j, anlmtp, prod.prod3_j);
-        }
-        else goto skip;
-
-        if (indices.size4() > 0){
-            const auto& map4_i = map_to_each_prod4_i[i];
-            const auto& map4_j = map_to_each_prod4_j[i];
-            set_prod(map4_i, tmp2, prod.prod4_i);
-            set_prod(map4_j, tmp2, prod.prod4_j);
-        }
-        else goto skip;
-
-        if (indices.size5() > 0){
-            const auto& map5_i = map_to_each_prod5_i[i];
-            const auto& map5_j = map_to_each_prod5_j[i];
-            set_prod(map5_i, tmp3, prod.prod5_i);
-            set_prod(map5_j, tmp2, prod.prod5_j);
-        }
-        else goto skip;
-
-        if (indices.size6() > 0) {
-            const auto& map6_i = map_to_each_prod6_i[i];
-            const auto& map6_j = map_to_each_prod6_j[i];
-            set_prod(map6_i, tmp3, prod.prod6_i);
-            set_prod(map6_j, tmp3, prod.prod6_j);
-        }
-        else goto skip;
-
-        if (indices.size7() > 0) {
-            const auto& map7_i = map_to_each_prod7_i[i];
-            const auto& map7_j = map_to_each_prod7_j[i];
-            set_prod(map7_i, tmp4, prod.prod7_i);
-            set_prod(map7_j, tmp3, prod.prod7_j);
-        }
-        else goto skip;
-
-        if (indices.size8() > 0) {
-            const auto& map8_i = map_to_each_prod8_i[i];
-            const auto& map8_j = map_to_each_prod8_j[i];
-            set_prod(map8_i, tmp4, prod.prod8_i);
-            set_prod(map8_j, tmp4, prod.prod8_j);
-        }
-        else goto skip;
-
-        skip:
-            dc res_e, res_f;
-            comp_obj.compute(prod, res_e, res_f);
-            res[i] = res_f.real();
+        const auto& map8_i = map_to_each_prod8_i[i];
+        const auto& map8_j = map_to_each_prod8_j[i];
+        set_prod(map8_i, tmp4, prod_i);
+        set_prod(map8_j, tmp4, prod_j);
+        comp_obj.compute8(prod_i, prod_j, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
     }
 }
 

@@ -56,24 +56,6 @@ struct Indices {
 
 };
 
-struct ProdValues {
-     Eigen::VectorXcd prod1;
-     Eigen::VectorXcd prod2_i;
-     Eigen::VectorXcd prod2_j;
-     Eigen::VectorXcd prod3_i;
-     Eigen::VectorXcd prod3_j;
-     Eigen::VectorXcd prod4_i;
-     Eigen::VectorXcd prod4_j;
-     Eigen::VectorXcd prod5_i;
-     Eigen::VectorXcd prod5_j;
-     Eigen::VectorXcd prod6_i;
-     Eigen::VectorXcd prod6_j;
-     Eigen::VectorXcd prod7_i;
-     Eigen::VectorXcd prod7_j;
-     Eigen::VectorXcd prod8_i;
-     Eigen::VectorXcd prod8_j;
-};
-
 
 class ComputeProdSingleFeature {
 
@@ -91,20 +73,54 @@ class ComputeProdSingleFeature {
         const int size2,
         SpMat& coeff);
 
-    double prod_real(
-        const SpMat& coeff,
-        const Eigen::VectorXcd& vec_i,
-        const Eigen::VectorXcd& vec_j);
-
     public:
 
     ComputeProdSingleFeature();
     ComputeProdSingleFeature(const SingleFeature& feature);
     ~ComputeProdSingleFeature();
 
-    void compute(const ProdValues& prod, dc& res_e, dc& res_f);
-    double compute_real(const ProdValues& prod);
     Indices& get_indices();
+
+    void compute0(dc& val_e, dc& val_f);
+    void compute1(
+        const Eigen::VectorXcd& prod_i,
+        dc& val_e,
+        dc& val_f);
+    void compute2(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute3(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute4(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute5(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute6(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute7(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute8(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
 };
 
 class ComputeProd {
@@ -136,7 +152,6 @@ class ComputeProd {
     ~ComputeProd();
 
     void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);
-    void compute_real(const vector1dc& anlmtp, vector1d& res);
 
 };
 
