@@ -521,8 +521,24 @@ void ComputeProd::compute(
 void ComputeProd::set_prod(
     const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod)
 {
+    /**********************************************
+    // Orinigal simple code.
     prod = Eigen::VectorXcd(map.size());
     for (size_t j = 0; j < map.size(); ++j){
         prod[j] = tmp[map[j]];
+    }
+    **********************************************/
+
+    const Eigen::Index n = static_cast<Eigen::Index>(map.size());
+    if (prod.size() != n) {
+        prod.resize(n);
+    }
+
+    const int* __restrict m = map.data();
+    const dc*  __restrict t = tmp.data();
+    dc*        __restrict p = prod.data();
+
+    for (Eigen::Index j = 0; j < n; ++j) {
+        p[j] = t[m[j]];
     }
 }
