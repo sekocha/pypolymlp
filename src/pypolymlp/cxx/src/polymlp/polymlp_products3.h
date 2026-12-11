@@ -20,12 +20,8 @@ class ComputeProd3 {
 
     vector2i comb_i;
     vector1i comb_j;
-    SpMatRow coeff;
+    SpMat coeff;
 
-    double sandwich(
-        const SpMat& coeff,
-        const Eigen::VectorXd& prod_i,
-        const Eigen::VectorXd& prod_j);
     public:
 
     ComputeProd3();
@@ -36,5 +32,32 @@ class ComputeProd3 {
     dc compute(const vector1dc& anlmtp);
 
 };
+
+class DComputeProd3 {
+
+    void set_maps(const DSingleFeature& feature);
+
+    vector1i comb_i;
+    vector2i comb_j;
+    SpMat coeff;
+
+    public:
+
+    DComputeProd3();
+    DComputeProd3(const DSingleFeature& feature);
+    ~DComputeProd3();
+
+    void compute_real(
+        const vector1dc& anlmtp,
+        const vector2dc& anlmtp_dfx,
+        const vector2dc& anlmtp_dfy,
+        const vector2dc& anlmtp_dfz,
+        const vector2dc& anlmtp_ds,
+        vector1d& res_x,
+        vector1d& res_y,
+        vector1d& res_z,
+        vector1d& res_s);
+};
+
 
 #endif

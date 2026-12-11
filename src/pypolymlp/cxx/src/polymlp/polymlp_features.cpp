@@ -42,9 +42,9 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     }
 
     set_linear_features(fp);
-    set_prod_functions();
     n_variables = set_polynomial(maps, modelp);
 
+    if (!use_potential) set_prod_functions();
     if (use_potential) set_use_polynomial();
 }
 
@@ -133,32 +133,55 @@ int Features::set_prod_functions(){
         auto& maps_type = maps.maps_type[t1];
         auto& attrs1 = attrs[t1];
         const auto& features = maps_type.features_for_calc;
+        const auto& d_features = maps_type.d_features;
         for (size_t f_id = 0; f_id < features.size(); ++f_id){
             const auto& sfeature = features[f_id];
+            const auto& dfeature = d_features[f_id];
+
+            if (max_order < 3 or sfeature.order < 3) continue;
+            DComputeProd3 dcomp3(dfeature);
+            attrs1.d_compute_prod3.emplace_back(dcomp3);
+            attrs1.feature_ids3.emplace_back(f_id);
+
             if (max_order < 4 or sfeature.order < 4) continue;
             ComputeProd4 comp4(sfeature);
             attrs1.compute_prod4.emplace_back(comp4);
             attrs1.feature_ids4.emplace_back(f_id);
+
+            //ComputeProd4 dcomp4(dfeature);
+            //attrs1._compute_prod4.emplace_back(dcomp4);
 
             if (max_order < 5 or sfeature.order < 5) continue;
             ComputeProd5 comp5(sfeature);
             attrs1.compute_prod5.emplace_back(comp5);
             attrs1.feature_ids5.emplace_back(f_id);
 
+            //ComputeProd5 dcomp5(dfeature);
+            //attrs1._compute_prod5.emplace_back(dcomp5);
+
             if (max_order < 6 or sfeature.order < 6) continue;
             ComputeProd6 comp6(sfeature);
             attrs1.compute_prod6.emplace_back(comp6);
             attrs1.feature_ids6.emplace_back(f_id);
+
+            //ComputeProd6 dcomp6(dfeature);
+            //attrs1._compute_prod6.emplace_back(dcomp6);
 
             if (max_order < 7 or sfeature.order < 7) continue;
             ComputeProd7 comp7(sfeature);
             attrs1.compute_prod7.emplace_back(comp7);
             attrs1.feature_ids7.emplace_back(f_id);
 
+            //ComputeProd7 dcomp7(dfeature);
+            //attrs1._compute_prod7.emplace_back(dcomp7);
+
             if (max_order < 8 or sfeature.order < 8) continue;
             ComputeProd8 comp8(sfeature);
             attrs1.compute_prod8.emplace_back(comp8);
             attrs1.feature_ids8.emplace_back(f_id);
+
+            //ComputeProd8 dcomp8(dfeature);
+            //attrs1._compute_prod8.emplace_back(dcomp8);
         }
     }
     return 0;
@@ -264,6 +287,7 @@ void Features::compute_features_deriv(
     vector2d& dn_dfz,
     vector2d& dn_ds
 ){
+    // TODO: Use faster algorithm.
     auto& maps = mapping.get_maps();
     const auto& d_features1 = maps.maps_type[type1].d_features;
 
@@ -277,10 +301,12 @@ void Features::compute_features_deriv(
 
     for (size_t i = 0; i < n_features; ++i){
         const auto& dfeat = d_features1[i];
+        if (dfeat.order > 2)
+            continue;
         vector1d dvals_x(n_col, 0.0);
         vector1d dvals_y(n_col, 0.0);
         vector1d dvals_z(n_col, 0.0);
-        vector1d dvals_s(n_col, 0.0);
+        vector1d dvals_s(6, 0.0);
         // TODO: Opposite order is faster?
         for (const auto& sterm: dfeat.terms){
             dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
@@ -294,6 +320,8 @@ void Features::compute_features_deriv(
                 dvals_x[j] += prod_real(val, adx[j]);
                 dvals_y[j] += prod_real(val, ady[j]);
                 dvals_z[j] += prod_real(val, adz[j]);
+            }
+            for (size_t j = 0; j < 6; ++j){
                 dvals_s[j] += prod_real(val, ads[j]);
             }
         }
@@ -302,84 +330,25 @@ void Features::compute_features_deriv(
         dn_dfz[i] = dvals_z;
         dn_ds[i] = dvals_s;
     }
+    if (max_order < 3) return;
+    auto& attrs1 = attrs[type1];
 
-//    compute_features_deriv(anlmtp_dfx, type1, dn_dfx);
-//    compute_features_deriv(anlmtp_dfy, type1, dn_dfy);
-//    compute_features_deriv(anlmtp_dfz, type1, dn_dfz);
-//    compute_features_deriv(anlmtp_ds, type1, dn_ds);
+    auto& compute_prod3 = attrs1.d_compute_prod3;
+    auto& feature_ids3 = attrs1.feature_ids3;
+    vector1d dvals_x, dvals_y, dvals_z, dvals_s;
+    for (int i = 0; i < compute_prod3.size(); ++i){
+        auto& prod_obj = compute_prod3[i];
+        prod_obj.compute_real(
+            anlmtp, anlmtp_dfx, anlmtp_dfy, anlmtp_dfz, anlmtp_ds,
+            dvals_x, dvals_y, dvals_z, dvals_s);
+
+        const int f_id = feature_ids3[i];
+        dn_dfx[f_id] = dvals_x;
+        dn_dfy[f_id] = dvals_y;
+        dn_dfz[f_id] = dvals_z;
+        dn_ds[f_id] = dvals_s;
+    }
 }
-
-//void Features::compute_features_deriv(
-//    const vector2dc& anlmtp_d,
-//    const int type1,
-//    vector2d& dn_d
-//){
-//
-//    auto& maps = mapping.get_maps();
-//    const auto& d_features1 = maps.maps_type[type1].d_features;
-//
-//    const size_t n_features = d_features1.size();
-//    const size_t n_col = anlmtp_d[0].size();
-//    dn_d.resize(n_features);
-//
-//    for (size_t i = 0; i < n_features; ++i){
-//        const auto& dfeat = d_features1[i];
-//        vector1d dvals(n_col, 0.0);
-//        // TODO: Opposite order is faster?
-//        for (const auto& sterm: dfeat){
-//            //prod = sterm.coeff * prod_anlmtp_d[sterm.prod_id];
-//            dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
-//            dc val = sterm.coeff * prod;
-//            const auto& ad = anlmtp_d[sterm.head_id];
-//            for (size_t j = 0; j < n_col; ++j)
-//                dvals[j] += prod_real(val, ad[j]);
-//        }
-//        dn_d.emplace_back(std::move(dvals));
-//    }
-//}
-
-//void Features::compute_features_deriv(
-//    const vector1dc& anlmtp,
-//    const vector2dc& anlmtp_dfx,
-//    const vector2dc& anlmtp_dfy,
-//    const vector2dc& anlmtp_dfz,
-//    const vector2dc& anlmtp_ds,
-//    const int type1,
-//    vector2d& dn_dfx,
-//    vector2d& dn_dfy,
-//    vector2d& dn_dfz,
-//    vector2d& dn_ds
-//){
-//    //Calculate derivatives of gtinv features.
-//    vector1dc prod_anlmtp_d;
-//    compute_prod_anlmtp_deriv(anlmtp, type1, prod_anlmtp_d);
-//    compute_features_deriv_single_component(anlmtp_dfx, type1, prod_anlmtp_d, dn_dfx);
-//    compute_features_deriv_single_component(anlmtp_dfy, type1, prod_anlmtp_d, dn_dfy);
-//    compute_features_deriv_single_component(anlmtp_dfz, type1, prod_anlmtp_d, dn_dfz);
-//    compute_features_deriv_single_component(anlmtp_ds, type1, prod_anlmtp_d, dn_ds);
-//}
-//
-//void Features::compute_features_deriv_single_component(
-//    const vector2dc& anlmtp_d,
-//    const int type1,
-//    const vector1dc& prod_anlmtp_d,
-//    vector2d& dn_d
-//){
-//
-//    const auto& mapped_features_deriv1 = mapped_features_deriv[type1];
-//    const size_t n_col = anlmtp_d[0].size();
-//    dc val;
-//    for (const auto& mf: mapped_features_deriv1){
-//        vector1d dvals(n_col, 0.0);
-//        for (const auto& sterm: mf){
-//            val = sterm.coeff * prod_anlmtp_d[sterm.prod_id];
-//            for (size_t j = 0; j < n_col; ++j)
-//                dvals[j] += prod_real(val, anlmtp_d[sterm.head_id][j]);
-//        }
-//        dn_d.emplace_back(std::move(dvals));
-//    }
-//}
-//
 
 void Features::release_memory(){
     auto& maps = mapping.get_maps();
