@@ -16,7 +16,6 @@
 #include "polymlp_products.h"
 #include "polymlp_potential_utils.h"
 
-
 class Potential {
 
     int n_type;
@@ -30,6 +29,14 @@ class Potential {
 
     int set_force_terms(const vector1d& pot);
     int set_potential_attrs(const vector1d& pot);
+    void accumulate_polynomial_sums(
+        const DMultipleFeatures& d_features,
+        const std::vector<std::vector<Term2>>& fterms2,
+        const std::vector<std::vector<Term3>>& fterms3,
+        const vector1d& feature_vals,
+        const vector1dc& anlmtp,
+        vector1dc& prod_sum_e,
+        vector1dc& prod_sum_f);
 
     public:
 

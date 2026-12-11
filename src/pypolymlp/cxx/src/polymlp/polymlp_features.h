@@ -46,6 +46,8 @@ class Features {
     ModelParams modelp;
     std::vector<TypeAttr> attrs;
 
+    vector2i feature_ids;
+
     int set_linear_features(const feature_params& fp);
     int set_prod_functions();
     void set_use_polynomial();

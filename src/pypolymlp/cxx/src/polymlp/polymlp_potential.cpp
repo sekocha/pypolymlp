@@ -130,24 +130,15 @@ void Potential::compute_sum(
     //auto t3 = std::chrono::high_resolution_clock::now();
 
     const auto& d_features = maps_type.d_features_noconj;
-    const int n_features = d_features.size();
-    const auto& fterms2 = force_terms2[type1];
-    const auto& fterms3 = force_terms3[type1];
+    accumulate_polynomial_sums(
+        d_features,
+        force_terms2[type1],
+        force_terms3[type1],
+        feature_vals,
+        anlmtp,
+        prod_sum_e,
+        prod_sum_f);
 
-    for (size_t i = 0; i < n_features; ++i) {
-        const auto& feat = d_features[i];
-        double sum_e, sum_f;
-        compute_polynomial_sum({}, fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
-        const double order = feat.order;
-        double sum_e_order = sum_e / order;
-        for (auto& term: feat.terms){
-            double sum_e_rev = term.coeff * sum_e_order;
-            double sum_f_rev = term.coeff * sum_f;
-            dc prod = compute_product<dc>(term.nlmtp_ids, anlmtp);
-            prod_sum_f[term.head_id] += sum_f_rev * prod;
-            prod_sum_e[term.head_id] += sum_e_rev * prod;
-        }
-    }
     //auto t4 = std::chrono::high_resolution_clock::now();
 
     //auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
@@ -158,6 +149,64 @@ void Potential::compute_sum(
 
 }
 
+void Potential::accumulate_polynomial_sums(
+    const DMultipleFeatures& d_features,
+    const std::vector<std::vector<Term2>>& fterms2,
+    const std::vector<std::vector<Term3>>& fterms3,
+    const vector1d& feature_vals,
+    const vector1dc& anlmtp,
+    vector1dc& prod_sum_e,
+    vector1dc& prod_sum_f)
+{
+    /******************************************************
+    // Original simple code.
+    for (size_t i = 0; i < n_features; ++i) {
+        const auto& feat = d_features[i];
+        double sum_e, sum_f;
+        compute_polynomial_sum(
+            {}, fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
+        const double order = feat.order;
+        double sum_e_order = sum_e / order;
+        for (auto& term: feat.terms){
+            double sum_e_rev = term.coeff * sum_e_order;
+            double sum_f_rev = term.coeff * sum_f;
+            dc prod = compute_product<dc>(term.nlmtp_ids, anlmtp);
+            prod_sum_f[term.head_id] += sum_f_rev * prod;
+            prod_sum_e[term.head_id] += sum_e_rev * prod;
+        }
+    }
+    **********************************************************/
+
+    const size_t n_features = d_features.size();
+    const dc* __restrict a  = anlmtp.data();
+    dc* __restrict pe_ptr   = prod_sum_e.data();
+    dc* __restrict pf_ptr   = prod_sum_f.data();
+
+    for (size_t i = 0; i < n_features; ++i) {
+        const auto& feat = d_features[i];
+        double sum_e = 0.0, sum_f = 0.0;
+        compute_polynomial_sum(
+            {}, fterms2[i], fterms3[i], feature_vals, sum_e, sum_f);
+
+        if (std::abs(sum_e) < 1e-20 && std::abs(sum_f) < 1e-20) continue;
+
+        const double sum_e_order = sum_e / feat.order;
+        for (const auto& term : feat.terms) {
+            const double sum_e_rev = term.coeff * sum_e_order;
+            const double sum_f_rev = term.coeff * sum_f;
+
+            const dc prod = compute_product<dc>(
+                term.nlmtp_ids.data(), term.nlmtp_ids.size(), a);
+            const double pr = prod.real();
+            const double pi = prod.imag();
+
+            dc& pe = pe_ptr[term.head_id];
+            dc& pf = pf_ptr[term.head_id];
+            pe = dc(pe.real() + sum_e_rev * pr, pe.imag() + sum_e_rev * pi);
+            pf = dc(pf.real() + sum_f_rev * pr, pf.imag() + sum_f_rev * pi);
+        }
+    }
+}
 
 int Potential::convert_unit(const double energy_conv){
     convert_unit_(force_terms1, force_terms2, force_terms3, energy_conv);
