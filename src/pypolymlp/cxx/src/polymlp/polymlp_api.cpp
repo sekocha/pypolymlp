@@ -52,7 +52,6 @@ int PolymlpAPI::set_potential_model(const feature_params& fp_, const vector1d& p
 int PolymlpAPI::set_features(const feature_params& fp_){
     use_features = true;
     fp = fp_;
-    const bool set_deriv = true;
 
     if (fp.feature_type == "pair") use_pair = true;
 
@@ -61,7 +60,7 @@ int PolymlpAPI::set_features(const feature_params& fp_){
         features_pair.release_memory();
     }
     else {
-        features = Features(fp, set_deriv);
+        features = Features(fp, false);
         features.release_memory();
     }
     return 0;

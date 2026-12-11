@@ -43,11 +43,9 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 
     set_linear_features(fp);
     set_prod_functions();
+    n_variables = set_polynomial(maps, modelp);
 
-    if (use_potential) {
-        n_variables = set_polynomial(maps, modelp);
-        set_use_polynomial();
-    }
+    if (use_potential) set_use_polynomial();
 }
 
 Features::~Features(){}
@@ -189,42 +187,18 @@ void Features::compute_features(
     const int type1,
     vector1d& feature_values
 ){
-    /************************************************************
-    // Original simple code.
-
     auto& maps = mapping.get_maps();
     const auto& features1 = maps.maps_type[type1].features_for_calc;
     feature_values = vector1d(features1.size(), 0.0);
-    for (const int i : feature_ids_for_pot[type1]){
-        const auto& feat = features1[i];
-        double val = 0.0;
-        for (const auto& sterm: feat.terms){
-            double prod = compute_product_real(sterm.nlmtp_ids, anlmtp);
-            if (fabs(prod) < 1e-20)
-                continue;
-            val += sterm.coeff * prod;
-        }
-        feature_values[i] = val;
-    }
-    **************************************************************/
-
-    auto& maps = mapping.get_maps();
-    const auto& features1 = maps.maps_type[type1].features_for_calc;
-    const size_t n_features = features1.size();
-    feature_values = vector1d(features1.size(), 0.0);
-
-    const dc* __restrict a_data = anlmtp.data();
-    double*   __restrict fv   = feature_values.data();
 
     for (const int i : feature_ids[type1]){
         const auto& feat = features1[i];
         double val = 0.0;
         for (const auto& sterm : feat.terms) {
-            const double prod = compute_product_real(
-                sterm.nlmtp_ids.data(), sterm.nlmtp_ids.size(), a_data);
+            double prod = compute_product_real(sterm.nlmtp_ids, anlmtp);
             val += sterm.coeff * prod;
         }
-        fv[i] = val;
+        feature_values[i] = val;
     }
 
     /*
@@ -323,10 +297,10 @@ void Features::compute_features_deriv(
                 dvals_s[j] += prod_real(val, ads[j]);
             }
         }
-        dn_dfx.emplace_back(std::move(dvals_x));
-        dn_dfy.emplace_back(std::move(dvals_y));
-        dn_dfz.emplace_back(std::move(dvals_z));
-        dn_ds.emplace_back(std::move(dvals_s));
+        dn_dfx[i] = dvals_x;
+        dn_dfy[i] = dvals_y;
+        dn_dfz[i] = dvals_z;
+        dn_ds[i] = dvals_s;
     }
 
 //    compute_features_deriv(anlmtp_dfx, type1, dn_dfx);

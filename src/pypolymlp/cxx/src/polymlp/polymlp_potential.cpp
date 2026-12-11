@@ -112,7 +112,6 @@ void Potential::compute_sum(
 ){
     auto& maps = f_obj.get_maps();
     auto& maps_type = maps.maps_type[type1];
-
     const int nlmtp_size = maps_type.nlmtp_attrs_noconj.size();
     prod_sum_e = vector1dc(nlmtp_size, 0.0);
     prod_sum_f = vector1dc(nlmtp_size, 0.0);
