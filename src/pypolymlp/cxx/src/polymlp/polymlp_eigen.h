@@ -53,6 +53,4 @@ inline dc sandwich(
     return val_f;
 }
 
-
-
 #endif

@@ -78,6 +78,10 @@ int Features::set_linear_features(const feature_params& fp){
             sfeature_c.order = order;
             sfeature_c.global_id = global_feature_id;
 
+            DSingleFeature d_sfeature;
+            d_sfeature.order = sfeature.order;
+            d_sfeature.global_id = sfeature.global_id;
+
             for (size_t i = 0; i < lm_list.size(); ++i){
                 double coeff = coeff_list[i];
                 const auto lm = lm_list[i];
@@ -92,36 +96,25 @@ int Features::set_linear_features(const feature_params& fp){
                 auto local_ids_c = maps.nlmtp_global_vec_to_iloc(global_ids_c, t);
                 single = {coeff, local_ids_c};
                 sfeature_c.terms.emplace_back(single);
+
+                for (size_t j = 0; j < local_ids.size(); ++j){
+                    const int head_id = local_ids[j];
+                    const auto& remaining = erase_a_key(local_ids, j);
+                    DSingleTerm d_single = {coeff, head_id, remaining};
+                    d_sfeature.terms.emplace_back(d_single);
+                }
             }
             unique(sfeature);
             unique(sfeature_c);
+            unique(d_sfeature);
 
             auto& maps_type = maps.maps_type[t];
             maps_type.features.emplace_back(sfeature);
             maps_type.features_for_calc.emplace_back(sfeature_c);
+            maps_type.d_features.emplace_back(d_sfeature);
         }
         ++global_feature_id;
     }
-
-    for (int t1 = 0; t1 < n_type; ++t1){
-        auto& maps_type = maps.maps_type[t1];
-        for (const auto& sfeature: maps_type.features){
-            DSingleFeature d_sfeature;
-            d_sfeature.order = sfeature.order;
-            d_sfeature.global_id = sfeature.global_id;
-            for (const auto& term: sfeature.terms){
-                for (size_t j = 0; j < term.nlmtp_ids.size(); ++j){
-                    const int head_id = term.nlmtp_ids[j];
-                    const auto& remaining = erase_a_key(term.nlmtp_ids, j);
-                    DSingleTerm d_single = {term.coeff, head_id, remaining};
-                    d_sfeature.terms.emplace_back(d_single);
-                }
-            }
-            unique(d_sfeature);
-            maps_type.d_features.emplace_back(d_sfeature);
-        }
-    }
-
     return 0;
 }
 
@@ -191,8 +184,7 @@ void Features::compute_features(
     feature_values = vector1d(features1.size(), 0.0);
     for (size_t i = 0; i < features1.size(); ++i){
         const auto& feat = features1[i];
-        int order = feat.order;
-        if (order > max_order)
+        if (feat.order > max_order)
             continue;
 
         double val = 0.0;
@@ -204,6 +196,7 @@ void Features::compute_features(
         }
         feature_values[i] = val;
     }
+
     /*
     if (max_order < 4) return;
     auto& attrs1 = attrs[type1];
