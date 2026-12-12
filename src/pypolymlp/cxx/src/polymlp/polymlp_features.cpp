@@ -50,6 +50,28 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 
 Features::~Features(){}
 
+void Features::set_single_term(
+    Maps& maps,
+    const int t1,
+    const double coeff,
+    const vector1i& global_ids,
+    SingleFeature& sfeature,
+    DSingleFeature& d_sfeature)
+{
+    //auto global_ids = maps.nlmtp_vec_to_global(linear.n, lm, tp_comb);
+    //std::sort(global_ids.begin(), global_ids.end());
+    const auto local_ids = maps.nlmtp_global_vec_to_iloc(global_ids, t1);
+    SingleTerm single = {coeff, local_ids};
+    sfeature.terms.emplace_back(single);
+
+    for (size_t j = 0; j < local_ids.size(); ++j){
+        const int head_id = local_ids[j];
+        const auto& remaining = erase_a_key(local_ids, j);
+        DSingleTerm d_single = {coeff, head_id, remaining};
+        d_sfeature.terms.emplace_back(d_single);
+    }
+}
+
 
 int Features::set_linear_features(const feature_params& fp){
     /*
@@ -84,32 +106,12 @@ int Features::set_linear_features(const feature_params& fp){
             for (size_t i = 0; i < lm_list.size(); ++i){
                 double coeff = coeff_list[i];
                 const auto lm = lm_list[i];
-
                 auto global_ids = maps.nlmtp_vec_to_global(linear.n, lm, tp_comb);
                 std::sort(global_ids.begin(), global_ids.end());
-                const auto local_ids = maps.nlmtp_global_vec_to_iloc(global_ids, t);
-                SingleTerm single = {coeff, local_ids};
-                sfeature.terms.emplace_back(single);
-
-                for (size_t j = 0; j < local_ids.size(); ++j){
-                    const int head_id = local_ids[j];
-                    const auto& remaining = erase_a_key(local_ids, j);
-                    DSingleTerm d_single = {coeff, head_id, remaining};
-                    d_sfeature.terms.emplace_back(d_single);
-                }
+                set_single_term(maps, t, coeff, global_ids, sfeature, d_sfeature);
 
                 auto global_ids_c = get_canonical_rep(maps, global_ids);
-                auto local_ids_c = maps.nlmtp_global_vec_to_iloc(global_ids_c, t);
-                single = {coeff, local_ids_c};
-                sfeature_c.terms.emplace_back(single);
-
-                for (size_t j = 0; j < local_ids_c.size(); ++j){
-                    const int head_id = local_ids_c[j];
-                    const auto& remaining = erase_a_key(local_ids_c, j);
-                    DSingleTerm d_single = {coeff, head_id, remaining};
-                    d_sfeature_c.terms.emplace_back(d_single);
-                }
-
+                set_single_term(maps, t, coeff, global_ids_c, sfeature_c, d_sfeature_c);
             }
             unique(sfeature);
             unique(sfeature_c);
@@ -176,13 +178,14 @@ int Features::set_prod_functions(){
             attrs1.d_compute_prod3.emplace_back(dcomp3);
             attrs1.feature_ids3.emplace_back(f_id);
 
-            // if (max_order < 4 or sfeature.order < 4) continue;
-            // ComputeProd4 comp4(sfeature);
-            // attrs1.compute_prod4.emplace_back(comp4);
-            // attrs1.feature_ids4.emplace_back(f_id);
+            if (max_order < 4 or sfeature.order < 4) continue;
+            //ComputeProd4 comp4(sfeature);
+            //attrs1.compute_prod4.emplace_back(comp4);
+            //attrs1.feature_ids4.emplace_back(f_id);
 
-            // //ComputeProd4 dcomp4(dfeature);
-            // //attrs1._compute_prod4.emplace_back(dcomp4);
+            DComputeProd4 dcomp4(dfeature);
+            attrs1.d_compute_prod4.emplace_back(dcomp4);
+            attrs1.feature_ids4.emplace_back(f_id);
 
             // if (max_order < 5 or sfeature.order < 5) continue;
             // ComputeProd5 comp5(sfeature);
@@ -320,7 +323,7 @@ void Features::compute_features_deriv(
 
     for (size_t i = 0; i < n_features; ++i) {
         const auto& dfeat = d_features1[i];
-        // if (dfeat.order > 2) continue;
+        if (dfeat.order > 3) continue;
 
         for (const auto& sterm : dfeat.terms) {
             const dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
@@ -361,23 +364,41 @@ void Features::compute_features_deriv(
         active_heads.clear();
     }
 
-    //if (max_order < 3) return;
-    //auto& attrs1 = attrs[type1];
+    if (max_order < 4) return;
+    auto& attrs1 = attrs[type1];
 
-    //auto& compute_prod3 = attrs1.d_compute_prod3;
-    //auto& feature_ids3 = attrs1.feature_ids3;
+    auto& compute_prod4 = attrs1.d_compute_prod4;
+    auto& feature_ids4 = attrs1.feature_ids4;
+    vector1d dvals_x, dvals_y, dvals_z, dvals_s;
+    for (int i = 0; i < compute_prod4.size(); ++i){
+        auto& prod_obj = compute_prod4[i];
+        prod_obj.compute_real(
+            anlmtp, anlmtp_dfx, anlmtp_dfy, anlmtp_dfz, anlmtp_ds,
+            dvals_x, dvals_y, dvals_z, dvals_s);
+
+        const int f_id = feature_ids4[i];
+        dn_dfx[f_id] = dvals_x;
+        dn_dfy[f_id] = dvals_y;
+        dn_dfz[f_id] = dvals_z;
+        dn_ds[f_id] = dvals_s;
+    }
+
+    //auto& compute_prod4 = attrs1.d_compute_prod4;
+    //const auto& feature_ids4 = attrs1.feature_ids4;
+
     //vector1d dvals_x, dvals_y, dvals_z, dvals_s;
-    //for (int i = 0; i < compute_prod3.size(); ++i){
-    //    auto& prod_obj = compute_prod3[i];
-    //    prod_obj.compute_real(
+    //const size_t n = compute_prod4.size();
+    //
+    //for (size_t i = 0; i < n; ++i) {
+    //    compute_prod4[i].compute_real(
     //        anlmtp, anlmtp_dfx, anlmtp_dfy, anlmtp_dfz, anlmtp_ds,
     //        dvals_x, dvals_y, dvals_z, dvals_s);
-
-    //    const int f_id = feature_ids3[i];
-    //    dn_dfx[f_id] = dvals_x;
-    //    dn_dfy[f_id] = dvals_y;
-    //    dn_dfz[f_id] = dvals_z;
-    //    dn_ds[f_id] = dvals_s;
+    //
+    //    const int f_id = feature_ids4[i];
+    //    dn_dfx[f_id] = std::move(dvals_x);
+    //    dn_dfy[f_id] = std::move(dvals_y);
+    //    dn_dfz[f_id] = std::move(dvals_z);
+    //    dn_ds[f_id]  = std::move(dvals_s);
     //}
 }
 
