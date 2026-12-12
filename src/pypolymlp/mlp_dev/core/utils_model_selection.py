@@ -62,11 +62,9 @@ def compute_rmse_seq(
         raise RuntimeError("X.T @ X not found.")
     if data_xy.xty is None:
         raise RuntimeError("X.T @ y not found.")
-    if data_xy.weights is None:
-        raise RuntimeError("weights not found.")
 
     rmse_array = []
-    sum_w = np.sum(np.square(data_xy.weights))
+    sum_w = data_xy.sum_sqrt_weights
     for coefs in coefs_array.T:
         mse = compute_mse(
             data_xy.xtx,

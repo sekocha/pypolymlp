@@ -26,6 +26,7 @@ class PolymlpDataXY:
     xty: Optional[np.ndarray] = None
     scales: Optional[np.ndarray] = None
     weights: Optional[np.ndarray] = None
+    sum_sqrt_weights: Optional[np.ndarray] = 0.0
     min_energy: Optional[float] = None
 
     first_indices: Optional[list[tuple[int, int, int]]] = None
