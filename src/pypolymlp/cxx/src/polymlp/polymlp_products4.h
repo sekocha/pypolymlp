@@ -41,8 +41,8 @@ class DComputeProd4 {
 
     void set_maps(const DSingleFeature& feature);
 
-    vector1i comb_i;
-    vector2i comb_j;
+    vector1i comb_i, comb_j;
+    vector2i comb_k;
     SpMat coeff;
     std::vector<SpMat> coeff_array;
 

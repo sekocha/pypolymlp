@@ -323,7 +323,7 @@ void Features::compute_features_deriv(
 
     for (size_t i = 0; i < n_features; ++i) {
         const auto& dfeat = d_features1[i];
-        if (dfeat.order > 3) continue;
+        // if (dfeat.order > 3) continue;
 
         for (const auto& sterm : dfeat.terms) {
             const dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
@@ -364,24 +364,24 @@ void Features::compute_features_deriv(
         active_heads.clear();
     }
 
-    //if (max_order < 4) return;
-    //auto& attrs1 = attrs[type1];
+    // if (max_order < 4) return;
+    // auto& attrs1 = attrs[type1];
 
-    //auto& compute_prod4 = attrs1.d_compute_prod4;
-    //auto& feature_ids4 = attrs1.feature_ids4;
-    //vector1d dvals_x, dvals_y, dvals_z, dvals_s;
-    //for (int i = 0; i < compute_prod4.size(); ++i){
-    //    auto& prod_obj = compute_prod4[i];
-    //    prod_obj.compute_real(
-    //        anlmtp, anlmtp_dfx, anlmtp_dfy, anlmtp_dfz, anlmtp_ds,
-    //        dvals_x, dvals_y, dvals_z, dvals_s);
+    // auto& compute_prod4 = attrs1.d_compute_prod4;
+    // auto& feature_ids4 = attrs1.feature_ids4;
+    // vector1d dvals_x, dvals_y, dvals_z, dvals_s;
+    // for (int i = 0; i < compute_prod4.size(); ++i){
+    //     auto& prod_obj = compute_prod4[i];
+    //     prod_obj.compute_real(
+    //         anlmtp, anlmtp_dfx, anlmtp_dfy, anlmtp_dfz, anlmtp_ds,
+    //         dvals_x, dvals_y, dvals_z, dvals_s);
 
-    //    const int f_id = feature_ids4[i];
-    //    dn_dfx[f_id] = dvals_x;
-    //    dn_dfy[f_id] = dvals_y;
-    //    dn_dfz[f_id] = dvals_z;
-    //    dn_ds[f_id] = dvals_s;
-    //}
+    //     const int f_id = feature_ids4[i];
+    //     dn_dfx[f_id] = dvals_x;
+    //     dn_dfy[f_id] = dvals_y;
+    //     dn_dfz[f_id] = dvals_z;
+    //     dn_ds[f_id] = dvals_s;
+    // }
 }
 
 void Features::release_memory(){
