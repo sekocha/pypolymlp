@@ -11,11 +11,7 @@
 #include <cstddef>
 
 #include "polymlp_mlpcpp.h"
-/*
 
-inline double compute_product_real(const vector1i& prod, const vector1dc& element){
-}
-*/
 
 template <typename T>
 inline T mul_fast(const T& a, const T& b) {

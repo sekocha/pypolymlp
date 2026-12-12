@@ -29,7 +29,6 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     auto& maps = mapping.get_maps();
     modelp = ModelParams(fp, maps);
 
-    attrs.resize(n_type);
     const int gtinv_order = (*(fp.l_comb.end() - 1)).size();
     if (use_potential){
         if (fp.model_type == 1) max_order = 0;
@@ -44,8 +43,9 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     set_linear_features(fp);
     n_variables = set_polynomial(maps, modelp);
 
-    if (!use_potential) set_prod_functions();
     if (use_potential) set_use_polynomial();
+
+    // if (!use_potential) set_prod_functions();
 }
 
 Features::~Features(){}
@@ -126,67 +126,6 @@ int Features::set_linear_features(const feature_params& fp){
     return 0;
 }
 
-int Features::set_prod_functions(){
-
-    auto& maps = mapping.get_maps();
-    for (int t1 = 0; t1 < n_type; ++t1){
-        auto& maps_type = maps.maps_type[t1];
-        auto& attrs1 = attrs[t1];
-        const auto& features = maps_type.features_for_calc;
-        const auto& d_features = maps_type.d_features;
-        for (size_t f_id = 0; f_id < features.size(); ++f_id){
-            const auto& sfeature = features[f_id];
-            const auto& dfeature = d_features[f_id];
-
-            if (max_order < 3 or sfeature.order < 3) continue;
-            DComputeProd3 dcomp3(dfeature);
-            attrs1.d_compute_prod3.emplace_back(dcomp3);
-            attrs1.feature_ids3.emplace_back(f_id);
-
-            if (max_order < 4 or sfeature.order < 4) continue;
-            ComputeProd4 comp4(sfeature);
-            attrs1.compute_prod4.emplace_back(comp4);
-            attrs1.feature_ids4.emplace_back(f_id);
-
-            //ComputeProd4 dcomp4(dfeature);
-            //attrs1._compute_prod4.emplace_back(dcomp4);
-
-            if (max_order < 5 or sfeature.order < 5) continue;
-            ComputeProd5 comp5(sfeature);
-            attrs1.compute_prod5.emplace_back(comp5);
-            attrs1.feature_ids5.emplace_back(f_id);
-
-            //ComputeProd5 dcomp5(dfeature);
-            //attrs1._compute_prod5.emplace_back(dcomp5);
-
-            if (max_order < 6 or sfeature.order < 6) continue;
-            ComputeProd6 comp6(sfeature);
-            attrs1.compute_prod6.emplace_back(comp6);
-            attrs1.feature_ids6.emplace_back(f_id);
-
-            //ComputeProd6 dcomp6(dfeature);
-            //attrs1._compute_prod6.emplace_back(dcomp6);
-
-            if (max_order < 7 or sfeature.order < 7) continue;
-            ComputeProd7 comp7(sfeature);
-            attrs1.compute_prod7.emplace_back(comp7);
-            attrs1.feature_ids7.emplace_back(f_id);
-
-            //ComputeProd7 dcomp7(dfeature);
-            //attrs1._compute_prod7.emplace_back(dcomp7);
-
-            if (max_order < 8 or sfeature.order < 8) continue;
-            ComputeProd8 comp8(sfeature);
-            attrs1.compute_prod8.emplace_back(comp8);
-            attrs1.feature_ids8.emplace_back(f_id);
-
-            //ComputeProd8 dcomp8(dfeature);
-            //attrs1._compute_prod8.emplace_back(dcomp8);
-        }
-    }
-    return 0;
-}
-
 void Features::set_use_polynomial(){
 
     auto& maps = mapping.get_maps();
@@ -204,6 +143,69 @@ void Features::set_use_polynomial(){
         }
     }
 }
+
+
+// int Features::set_prod_functions(){
+//
+//     attrs.resize(n_type);
+//     auto& maps = mapping.get_maps();
+//     for (int t1 = 0; t1 < n_type; ++t1){
+//         auto& maps_type = maps.maps_type[t1];
+//         auto& attrs1 = attrs[t1];
+//         const auto& features = maps_type.features_for_calc;
+//         const auto& d_features = maps_type.d_features;
+//         for (size_t f_id = 0; f_id < features.size(); ++f_id){
+//             const auto& sfeature = features[f_id];
+//             const auto& dfeature = d_features[f_id];
+//
+//             if (max_order < 3 or sfeature.order < 3) continue;
+//             DComputeProd3 dcomp3(dfeature);
+//             attrs1.d_compute_prod3.emplace_back(dcomp3);
+//             attrs1.feature_ids3.emplace_back(f_id);
+//
+//             if (max_order < 4 or sfeature.order < 4) continue;
+//             ComputeProd4 comp4(sfeature);
+//             attrs1.compute_prod4.emplace_back(comp4);
+//             attrs1.feature_ids4.emplace_back(f_id);
+//
+//             //ComputeProd4 dcomp4(dfeature);
+//             //attrs1._compute_prod4.emplace_back(dcomp4);
+//
+//             if (max_order < 5 or sfeature.order < 5) continue;
+//             ComputeProd5 comp5(sfeature);
+//             attrs1.compute_prod5.emplace_back(comp5);
+//             attrs1.feature_ids5.emplace_back(f_id);
+//
+//             //ComputeProd5 dcomp5(dfeature);
+//             //attrs1._compute_prod5.emplace_back(dcomp5);
+//
+//             if (max_order < 6 or sfeature.order < 6) continue;
+//             ComputeProd6 comp6(sfeature);
+//             attrs1.compute_prod6.emplace_back(comp6);
+//             attrs1.feature_ids6.emplace_back(f_id);
+//
+//             //ComputeProd6 dcomp6(dfeature);
+//             //attrs1._compute_prod6.emplace_back(dcomp6);
+//
+//             if (max_order < 7 or sfeature.order < 7) continue;
+//             ComputeProd7 comp7(sfeature);
+//             attrs1.compute_prod7.emplace_back(comp7);
+//             attrs1.feature_ids7.emplace_back(f_id);
+//
+//             //ComputeProd7 dcomp7(dfeature);
+//             //attrs1._compute_prod7.emplace_back(dcomp7);
+//
+//             if (max_order < 8 or sfeature.order < 8) continue;
+//             ComputeProd8 comp8(sfeature);
+//             attrs1.compute_prod8.emplace_back(comp8);
+//             attrs1.feature_ids8.emplace_back(f_id);
+//
+//             //ComputeProd8 dcomp8(dfeature);
+//             //attrs1._compute_prod8.emplace_back(dcomp8);
+//         }
+//     }
+//     return 0;
+// }
 
 void Features::compute_features(
     const vector1dc& anlmtp,
@@ -287,67 +289,81 @@ void Features::compute_features_deriv(
     vector2d& dn_dfz,
     vector2d& dn_ds
 ){
-    // TODO: Use faster algorithm.
     auto& maps = mapping.get_maps();
     const auto& d_features1 = maps.maps_type[type1].d_features;
-
-    const size_t n_features = d_features1.size();
-    const size_t n_col = anlmtp_dfx[0].size();
+    const int n_features = d_features1.size();
+    const int n_col = anlmtp_dfx[0].size();
 
     dn_dfx.resize(n_features);
     dn_dfy.resize(n_features);
     dn_dfz.resize(n_features);
     dn_ds.resize(n_features);
 
-    for (size_t i = 0; i < n_features; ++i){
-        const auto& dfeat = d_features1[i];
-        if (dfeat.order > 2)
-            continue;
-        vector1d dvals_x(n_col, 0.0);
-        vector1d dvals_y(n_col, 0.0);
-        vector1d dvals_z(n_col, 0.0);
-        vector1d dvals_s(6, 0.0);
-        // TODO: Opposite order is faster?
-        for (const auto& sterm: dfeat.terms){
-            dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
-            dc val = sterm.coeff * prod;
+    const size_t n_head = anlmtp_dfx.size();
+    vector1dc lc_buf(n_head);
+    std::vector<uint8_t> is_active(n_head, 0);
+    vector1i active_heads;
+    active_heads.reserve(n_head);
 
-            const auto& adx = anlmtp_dfx[sterm.head_id];
-            const auto& ady = anlmtp_dfy[sterm.head_id];
-            const auto& adz = anlmtp_dfz[sterm.head_id];
-            const auto& ads = anlmtp_ds[sterm.head_id];
-            for (size_t j = 0; j < n_col; ++j){
-                dvals_x[j] += prod_real(val, adx[j]);
-                dvals_y[j] += prod_real(val, ady[j]);
-                dvals_z[j] += prod_real(val, adz[j]);
-            }
-            for (size_t j = 0; j < 6; ++j){
-                dvals_s[j] += prod_real(val, ads[j]);
+    for (size_t i = 0; i < n_features; ++i) {
+        const auto& dfeat = d_features1[i];
+        for (const auto& sterm : dfeat.terms) {
+            const dc prod = compute_product<dc>(sterm.nlmtp_ids, anlmtp);
+            const dc val = sterm.coeff * prod;
+            const int h = sterm.head_id;
+            if (!is_active[h]) {
+                is_active[h] = 1;
+                lc_buf[h] = val;
+                active_heads.push_back(h);
+            } else {
+                lc_buf[h] += val;
             }
         }
-        dn_dfx[i] = dvals_x;
-        dn_dfy[i] = dvals_y;
-        dn_dfz[i] = dvals_z;
-        dn_ds[i] = dvals_s;
-    }
-    if (max_order < 3) return;
-    auto& attrs1 = attrs[type1];
 
-    auto& compute_prod3 = attrs1.d_compute_prod3;
-    auto& feature_ids3 = attrs1.feature_ids3;
-    vector1d dvals_x, dvals_y, dvals_z, dvals_s;
-    for (int i = 0; i < compute_prod3.size(); ++i){
-        auto& prod_obj = compute_prod3[i];
-        prod_obj.compute_real(
-            anlmtp, anlmtp_dfx, anlmtp_dfy, anlmtp_dfz, anlmtp_ds,
-            dvals_x, dvals_y, dvals_z, dvals_s);
+        auto& dvals_x = dn_dfx[i];
+        auto& dvals_y = dn_dfy[i];
+        auto& dvals_z = dn_dfz[i];
+        dvals_x.assign(n_col, 0.0);
+        dvals_y.assign(n_col, 0.0);
+        dvals_z.assign(n_col, 0.0);
+        double ds_buf[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 
-        const int f_id = feature_ids3[i];
-        dn_dfx[f_id] = dvals_x;
-        dn_dfy[f_id] = dvals_y;
-        dn_dfz[f_id] = dvals_z;
-        dn_ds[f_id] = dvals_s;
+        for (const int head_id : active_heads) {
+            const dc val = lc_buf[head_id];
+            is_active[head_id] = 0;
+            if (val.real() == 0.0 && val.imag() == 0.0) continue;
+
+            const auto& adx = anlmtp_dfx[head_id];
+            const auto& ady = anlmtp_dfy[head_id];
+            const auto& adz = anlmtp_dfz[head_id];
+            const auto& ads = anlmtp_ds[head_id];
+            for (int c = 0; c < n_col; ++c) dvals_x[c] += prod_real(adx[c], val);
+            for (int c = 0; c < n_col; ++c) dvals_y[c] += prod_real(ady[c], val);
+            for (int c = 0; c < n_col; ++c) dvals_z[c] += prod_real(adz[c], val);
+            for (int c = 0; c < 6; ++c)     ds_buf[c] += prod_real(ads[c], val);
+        }
+        dn_ds[i].assign(ds_buf, ds_buf + 6);
+        active_heads.clear();
     }
+
+    // if (max_order < 3) return;
+    // auto& attrs1 = attrs[type1];
+
+    // auto& compute_prod3 = attrs1.d_compute_prod3;
+    // auto& feature_ids3 = attrs1.feature_ids3;
+    // vector1d dvals_x, dvals_y, dvals_z, dvals_s;
+    // for (int i = 0; i < compute_prod3.size(); ++i){
+    //     auto& prod_obj = compute_prod3[i];
+    //     prod_obj.compute_real(
+    //         anlmtp, anlmtp_dfx, anlmtp_dfy, anlmtp_dfz, anlmtp_ds,
+    //         dvals_x, dvals_y, dvals_z, dvals_s);
+
+    //     const int f_id = feature_ids3[i];
+    //     dn_dfx[f_id] = dvals_x;
+    //     dn_dfy[f_id] = dvals_y;
+    //     dn_dfz[f_id] = dvals_z;
+    //     dn_ds[f_id] = dvals_s;
+    // }
 }
 
 void Features::release_memory(){
