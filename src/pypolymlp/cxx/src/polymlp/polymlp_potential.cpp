@@ -48,7 +48,6 @@ int Potential::set_potential_attrs(const vector1d& pot){
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
         const int n_head_ids = maps_type.nlmtp_attrs_noconj.size();
-
         MultipleFeatures accum_target(n_head_ids);
         for (const auto& d_feature: maps_type.d_features){
             const double pot_coeff = pot[d_feature.global_id];
@@ -61,6 +60,12 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 SingleTerm single = {pot_coeff * term.coeff, term.nlmtp_ids};
                 accum_target[head_id_noconj].terms.emplace_back(single);
             }
+        }
+
+        const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
+        for (int nlmtp_id = 0; nlmtp_id < n_head_ids; ++nlmtp_id){
+            int n_id = nlmtp_attrs_noconj[nlmtp_id].n_id;
+            accum_target[nlmtp_id].n_id = n_id;
         }
         compute_prod[t1] = ComputeProd(accum_target);
 
@@ -77,7 +82,8 @@ int Potential::set_potential_attrs(const vector1d& pot){
                 d_feature.order,
                 d_feature.global_id,
                 d_feature.use_polynomial,
-                feature_id
+                feature_id,
+                d_feature.n_id,
             };
             for (auto& term: d_feature.terms){
                 const int head_id = term.head_id;

@@ -106,6 +106,7 @@ struct SingleFeature {
     int global_id;
     bool use_polynomial = false;
     int local_id = 0;
+    int n_id = 0;
 };
 
 struct DSingleFeature {
@@ -114,6 +115,7 @@ struct DSingleFeature {
     int global_id;
     bool use_polynomial = false;
     int local_id = 0;
+    int n_id = 0;
 };
 
 typedef std::vector<SingleFeature> MultipleFeatures;

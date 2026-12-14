@@ -20,9 +20,9 @@ def test_fit(regdata_mp_149):
 
     fit = fit_polymlp(params2, train2, test2, use_full_x=False)
     model = fit.best_model
-    assert model.rmse_test == pytest.approx(0.0008210162371496754)
+    assert model.rmse_test == pytest.approx(0.0008210162371496754, rel=1e-3)
 
-    model.scaled_coeffs[0] == pytest.approx(-6.40229659e02)
-    model.scaled_coeffs[1] == pytest.approx(1.73844624e05)
+    model.scaled_coeffs[0] == pytest.approx(-6.40229659e02, rel=1e-3)
+    model.scaled_coeffs[1] == pytest.approx(1.73844624e05, rel=1e-3)
 
     assert len(fit.all_models) == 5

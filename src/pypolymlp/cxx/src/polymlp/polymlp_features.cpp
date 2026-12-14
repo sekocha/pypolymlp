@@ -58,8 +58,6 @@ void Features::set_single_term(
     SingleFeature& sfeature,
     DSingleFeature& d_sfeature)
 {
-    //auto global_ids = maps.nlmtp_vec_to_global(linear.n, lm, tp_comb);
-    //std::sort(global_ids.begin(), global_ids.end());
     const auto local_ids = maps.nlmtp_global_vec_to_iloc(global_ids, t1);
     SingleTerm single = {coeff, local_ids};
     sfeature.terms.emplace_back(single);
@@ -103,6 +101,9 @@ int Features::set_linear_features(const feature_params& fp){
             d_sfeature_c.order = order;
             d_sfeature_c.global_id = global_feature_id;
 
+            auto& maps_type = maps.maps_type[t];
+            const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
+
             for (size_t i = 0; i < lm_list.size(); ++i){
                 double coeff = coeff_list[i];
                 const auto lm = lm_list[i];
@@ -113,12 +114,12 @@ int Features::set_linear_features(const feature_params& fp){
                 auto global_ids_c = get_canonical_rep(maps, global_ids);
                 set_single_term(maps, t, coeff, global_ids_c, sfeature_c, d_sfeature_c);
             }
+
             unique(sfeature);
             unique(sfeature_c);
             unique(d_sfeature);
             unique(d_sfeature_c);
 
-            auto& maps_type = maps.maps_type[t];
             maps_type.features.emplace_back(sfeature);
             maps_type.features_for_calc.emplace_back(sfeature_c);
             maps_type.d_features.emplace_back(d_sfeature);

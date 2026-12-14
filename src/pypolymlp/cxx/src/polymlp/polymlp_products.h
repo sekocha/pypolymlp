@@ -60,7 +60,6 @@ class ComputeProdSingleFeature {
     SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7, coeff8;
 
     void set_coeff_mats(const SingleFeature& feature);
-
     void set_spmat_from_triplets(
         const std::vector<Triplet>& triplets,
         const int size1,
@@ -120,7 +119,6 @@ class ComputeProdSingleFeature {
 class ComputeProd {
 
     std::vector<ComputeProdSingleFeature> compute_prod;
-
     vector2i comb2, comb3, comb4;
 
     vector2i map_to_each_prod3_i;

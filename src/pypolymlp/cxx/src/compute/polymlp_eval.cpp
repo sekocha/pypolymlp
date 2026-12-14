@@ -199,13 +199,8 @@ void PolymlpEval::eval_gtinv(
     vector2d& forces,
     vector1d& stress){
 
-    auto start2 = std::chrono::high_resolution_clock::now();
     vector2dc prod_sum_e, prod_sum_f;
     compute_sum_of_prod_anlmtp(types, neigh, prod_sum_e, prod_sum_f);
-    auto end2 = std::chrono::high_resolution_clock::now();
-    // auto elapsed2 =
-    //     std::chrono::duration_cast<std::chrono::microseconds>(end2 - start2);
-    // std::cout << "Elapsed time: " << elapsed2.count() << " micro s" << std::endl;
 
     const auto& fp = polymlp_api.get_fp();
     const auto& maps = polymlp_api.get_maps();
@@ -221,7 +216,6 @@ void PolymlpEval::eval_gtinv(
         fz_array[i].resize(jsize);
     }
 
-    auto start3 = std::chrono::high_resolution_clock::now();
     #ifdef _OPENMP
     #pragma omp parallel for schedule(guided) if (use_openmp)
     #endif
@@ -292,11 +286,6 @@ void PolymlpEval::eval_gtinv(
             fz_array[i][jj] = fz;
         }
     }
-    auto end3 = std::chrono::high_resolution_clock::now();
-    //auto elapsed3 =
-    //    std::chrono::duration_cast<std::chrono::microseconds>(end3 - start3);
-    //std::cout << "Elapsed time: " << elapsed3.count() << " micro s" << std::endl;
-
     collect_properties(
         e_array, fx_array, fy_array, fz_array, neigh,
         energy, forces, stress
