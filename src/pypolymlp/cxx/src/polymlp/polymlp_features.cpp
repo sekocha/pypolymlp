@@ -45,7 +45,7 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 
     if (use_potential) set_use_polynomial();
 
-    if (!use_potential) set_prod_functions();
+    // if (!use_potential) set_prod_functions();
 }
 
 Features::~Features(){}
@@ -160,7 +160,7 @@ void Features::set_use_polynomial(){
     }
 }
 
-
+/*
 int Features::set_prod_functions(){
 
     attrs.resize(n_type);
@@ -174,19 +174,19 @@ int Features::set_prod_functions(){
             const auto& sfeature = features[f_id];
             const auto& dfeature = d_features[f_id];
 
-            if (max_order < 3 or sfeature.order < 3) continue;
-            DComputeProd3 dcomp3(dfeature);
-            attrs1.d_compute_prod3.emplace_back(dcomp3);
-            attrs1.feature_ids3.emplace_back(f_id);
+            //if (max_order < 3 or sfeature.order < 3) continue;
+            //DComputeProd3 dcomp3(dfeature);
+            //attrs1.d_compute_prod3.emplace_back(dcomp3);
+            //attrs1.feature_ids3.emplace_back(f_id);
 
-            if (max_order < 4 or sfeature.order < 4) continue;
+            //if (max_order < 4 or sfeature.order < 4) continue;
             //ComputeProd4 comp4(sfeature);
             //attrs1.compute_prod4.emplace_back(comp4);
             //attrs1.feature_ids4.emplace_back(f_id);
 
-            DComputeProd4 dcomp4(dfeature);
-            attrs1.d_compute_prod4.emplace_back(dcomp4);
-            attrs1.feature_ids4.emplace_back(f_id);
+            //DComputeProd4 dcomp4(dfeature);
+            //attrs1.d_compute_prod4.emplace_back(dcomp4);
+            //attrs1.feature_ids4.emplace_back(f_id);
 
             // if (max_order < 5 or sfeature.order < 5) continue;
             // ComputeProd5 comp5(sfeature);
@@ -223,6 +223,7 @@ int Features::set_prod_functions(){
     }
     return 0;
 }
+*/
 
 void Features::compute_features(
     const vector1dc& anlmtp,
@@ -244,17 +245,6 @@ void Features::compute_features(
     }
 
     /*
-    if (max_order < 4) return;
-    auto& attrs1 = attrs[type1];
-
-    auto& compute_prod4 = attrs1.compute_prod4;
-    auto& feature_ids4 = attrs1.feature_ids4;
-    for (int i = 0; i < compute_prod4.size(); ++i){
-        auto& prod_obj = compute_prod4[i];
-        double val = prod_obj.compute_real(anlmtp);
-        const int f_id = feature_ids4[i];
-        feature_values[f_id] = val;
-    }
     if (max_order < 5) return;
     auto& compute_prod5 = attrs1.compute_prod5;
     auto& feature_ids5 = attrs1.feature_ids5;
@@ -338,6 +328,12 @@ void Features::compute_features_deriv(
                 lc_buf[h] += val;
             }
         }
+        dc sum(0.0);
+        for (const int head_id : active_heads) {
+            const dc val = lc_buf[head_id];
+            sum += val;
+        }
+        std::cout << sum << std::endl;
 
         auto& dvals_x = dn_dfx[i];
         auto& dvals_y = dn_dfy[i];
