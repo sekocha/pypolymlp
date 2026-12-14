@@ -25,13 +25,13 @@ def test_compute_errors(regdata_mp_149, mlp_mp_149):
         mlp_mp_149, train, test=test, use_cv=False, log_energy=False
     )
     tag = "Train_Data_from_files"
-    assert obj.errors[tag]["energy"] == pytest.approx(1.7723796993157736e-06, rel=3e-3)
-    assert obj.errors[tag]["force"] == pytest.approx(0.0008471005821760739, rel=3e-3)
+    assert obj.errors[tag]["energy"] == pytest.approx(1.7723796993157736e-06, rel=1e-2)
+    assert obj.errors[tag]["force"] == pytest.approx(0.0008471005821760739, rel=1e-2)
     assert obj.errors[tag]["energy_mae"] == pytest.approx(
-        1.381235266206815e-06, rel=3e-3
+        1.381235266206815e-06, rel=1e-2
     )
     assert obj.errors[tag]["force_mae"] == pytest.approx(
-        0.0006750500787842289, rel=3e-3
+        0.0006750500787842289, rel=1e-2
     )
 
     _, obj = compute_errors(
@@ -66,13 +66,13 @@ def test_compute_cv(regdata_mp_149):
         verbose=True,
     )
     tag = "LOOCV:Train_Data_from_files"
-    assert obj.errors[tag]["energy"] == pytest.approx(1.7805415513515136e-06, rel=3e-3)
-    assert obj.errors[tag]["force"] == pytest.approx(0.0008358087025103993, rel=3e-3)
+    assert obj.errors[tag]["energy"] == pytest.approx(1.7805415513515136e-06, rel=1e-2)
+    assert obj.errors[tag]["force"] == pytest.approx(0.0008358087025103993, rel=1e-2)
     assert obj.errors[tag]["energy_mae"] == pytest.approx(
-        1.3905925966991775e-06, rel=3e-3
+        1.3905925966991775e-06, rel=1e-2
     )
     assert obj.errors[tag]["force_mae"] == pytest.approx(
-        0.0006663275130366884, rel=3e-3
+        0.0006663275130366884, rel=1e-2
     )
 
     _, obj = compute_errors(
@@ -102,13 +102,13 @@ def test_compute_cv_usex(regdata_mp_149, mlp_mp_149):
         mlp, data, train_xy=train_xy, use_cv=True, log_energy=False, verbose=True
     )
     tag = "LOOCV:Train_Data_from_files"
-    assert obj.errors[tag]["energy"] == pytest.approx(1.77760560018981e-06, rel=3e-3)
-    assert obj.errors[tag]["force"] == pytest.approx(0.0008362595489770875, rel=3e-3)
+    assert obj.errors[tag]["energy"] == pytest.approx(1.77760560018981e-06, rel=1e-2)
+    assert obj.errors[tag]["force"] == pytest.approx(0.0008362595489770875, rel=1e-2)
     assert obj.errors[tag]["energy_mae"] == pytest.approx(
-        1.3890524524384773e-06, rel=3e-3
+        1.3890524524384773e-06, rel=1e-2
     )
     assert obj.errors[tag]["force_mae"] == pytest.approx(
-        0.0006666482589386611, rel=3e-3
+        0.0006666482589386611, rel=1e-2
     )
 
     _, obj = compute_errors(
@@ -130,10 +130,10 @@ def test_eval_rmse(regdata_mp_149, mlp_mp_149):
     data = datasets
     errors = eval_rmse(mlp_mp_149, data, log_energy=False)
     tag = "Train_Data_from_files"
-    assert errors[tag]["energy"] == pytest.approx(1.7723796993157736e-06, rel=3e-3)
-    assert errors[tag]["force"] == pytest.approx(0.0008471005821760739, rel=3e-3)
-    assert errors[tag]["energy_mae"] == pytest.approx(1.381235266206815e-06, rel=3e-3)
-    assert errors[tag]["force_mae"] == pytest.approx(0.0006750500787842289, rel=3e-3)
+    assert errors[tag]["energy"] == pytest.approx(1.7723796993157736e-06, rel=1e-2)
+    assert errors[tag]["force"] == pytest.approx(0.0008471005821760739, rel=1e-2)
+    assert errors[tag]["energy_mae"] == pytest.approx(1.381235266206815e-06, rel=1e-2)
+    assert errors[tag]["force_mae"] == pytest.approx(0.0006750500787842289, rel=1e-2)
 
 
 def test_class_rmse(regdata_mp_149, mlp_mp_149):

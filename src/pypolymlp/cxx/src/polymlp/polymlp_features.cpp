@@ -95,14 +95,9 @@ int Features::set_linear_features(const feature_params& fp){
             sfeature_c.order = order;
             sfeature_c.global_id = global_feature_id;
 
-            DSingleFeature d_sfeature, d_sfeature_c;
+            DSingleFeature d_sfeature;
             d_sfeature.order = order;
             d_sfeature.global_id = global_feature_id;
-            d_sfeature_c.order = order;
-            d_sfeature_c.global_id = global_feature_id;
-
-            auto& maps_type = maps.maps_type[t];
-            const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
 
             for (size_t i = 0; i < lm_list.size(); ++i){
                 double coeff = coeff_list[i];
@@ -112,18 +107,18 @@ int Features::set_linear_features(const feature_params& fp){
                 set_single_term(maps, t, coeff, global_ids, sfeature, d_sfeature);
 
                 auto global_ids_c = get_canonical_rep(maps, global_ids);
-                set_single_term(maps, t, coeff, global_ids_c, sfeature_c, d_sfeature_c);
+                auto local_ids_c = maps.nlmtp_global_vec_to_iloc(global_ids_c, t);
+                SingleTerm single = {coeff, local_ids_c};
+                sfeature_c.terms.emplace_back(single);
             }
-
             unique(sfeature);
             unique(sfeature_c);
             unique(d_sfeature);
-            unique(d_sfeature_c);
 
+            auto& maps_type = maps.maps_type[t];
             maps_type.features.emplace_back(sfeature);
             maps_type.features_for_calc.emplace_back(sfeature_c);
             maps_type.d_features.emplace_back(d_sfeature);
-            maps_type.d_features_for_calc.emplace_back(d_sfeature_c);
         }
         ++global_feature_id;
     }
@@ -154,7 +149,6 @@ void Features::set_use_polynomial(){
                 maps_type.features[id].use_polynomial = true;
                 maps_type.features_for_calc[id].use_polynomial = true;
                 maps_type.d_features[id].use_polynomial = true;
-                maps_type.d_features_for_calc[id].use_polynomial = true;
             }
         }
     }
@@ -297,7 +291,7 @@ void Features::compute_features_deriv(
     vector2d& dn_ds
 ){
     auto& maps = mapping.get_maps();
-    const auto& d_features1 = maps.maps_type[type1].d_features_for_calc;
+    const auto& d_features1 = maps.maps_type[type1].d_features;
     const int n_features = d_features1.size();
     const int n_col = anlmtp_dfx[0].size();
 
@@ -312,7 +306,6 @@ void Features::compute_features_deriv(
     vector1b is_active(n_head, false);
     active_heads.reserve(n_head);
 
-    dc sum(0.0);
     for (size_t i = 0; i < n_features; ++i) {
         const auto& dfeat = d_features1[i];
         // if (dfeat.order > 3) continue;
@@ -328,10 +321,6 @@ void Features::compute_features_deriv(
             } else {
                 lc_buf[h] += val;
             }
-        }
-        for (const int head_id : active_heads) {
-            const dc val = lc_buf[head_id];
-            sum += val;
         }
 
         auto& dvals_x = dn_dfx[i];
@@ -359,7 +348,6 @@ void Features::compute_features_deriv(
         dn_ds[i].assign(ds_buf, ds_buf + 6);
         active_heads.clear();
     }
-    std::cout << sum << std::endl;
     // if (max_order < 4) return;
     // auto& attrs1 = attrs[type1];
 

@@ -159,7 +159,6 @@ struct MapsType {
     MultipleFeatures features_for_calc;
 
     DMultipleFeatures d_features;
-    DMultipleFeatures d_features_for_calc;
     DMultipleFeatures d_features_noconj;
 
     PolynomialModel polynomial;
