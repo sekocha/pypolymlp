@@ -312,6 +312,7 @@ void Features::compute_features_deriv(
     vector1b is_active(n_head, false);
     active_heads.reserve(n_head);
 
+    dc sum(0.0);
     for (size_t i = 0; i < n_features; ++i) {
         const auto& dfeat = d_features1[i];
         // if (dfeat.order > 3) continue;
@@ -328,12 +329,10 @@ void Features::compute_features_deriv(
                 lc_buf[h] += val;
             }
         }
-        dc sum(0.0);
         for (const int head_id : active_heads) {
             const dc val = lc_buf[head_id];
             sum += val;
         }
-        std::cout << sum << std::endl;
 
         auto& dvals_x = dn_dfx[i];
         auto& dvals_y = dn_dfy[i];
@@ -360,7 +359,7 @@ void Features::compute_features_deriv(
         dn_ds[i].assign(ds_buf, ds_buf + 6);
         active_heads.clear();
     }
-
+    std::cout << sum << std::endl;
     // if (max_order < 4) return;
     // auto& attrs1 = attrs[type1];
 
