@@ -399,10 +399,17 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
                 anlmtp_i[idx_i] += val.imag();
             }
         }
+        vector1d anlmtp;
+        polymlp_api.combine_anlmtp(anlmtp_r, anlmtp_i, types[i], anlmtp);
+        polymlp_api.compute_sum_of_prod_anlmtp(
+            anlmtp, types[i], prod_sum_e[i], prod_sum_f[i]
+        );
+        /*
         vector1dc anlmtp;
         polymlp_api.compute_anlmtp_conjugate(anlmtp_r, anlmtp_i, types[i], anlmtp);
         polymlp_api.compute_sum_of_prod_anlmtp(
             anlmtp, types[i], prod_sum_e[i], prod_sum_f[i]
         );
+        */
     }
 }

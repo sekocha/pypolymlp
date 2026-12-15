@@ -71,12 +71,19 @@ class Features {
 
     // int set_prod_functions();
 
+    void set_features_real();
+    void set_terms_real(
+        const nlmtpAttrRealArray& nlmtp_attrs_real,
+        const std::vector<SingleTerm>& terms,
+        std::vector<SingleTerm>& terms_real);
+
     public:
 
     Features();
     Features(const feature_params& fp, const bool set_deriv);
     ~Features();
 
+    void compute_features(const vector1d& anlmtp, const int t1, vector1d& vals);
     void compute_features(const vector1dc& anlmtp, const int t1, vector1d& vals);
 
     void compute_features_deriv(

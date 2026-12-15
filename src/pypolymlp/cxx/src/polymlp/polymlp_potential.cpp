@@ -109,6 +109,53 @@ int Potential::set_potential_attrs(const vector1d& pot){
     return 0;
 }
 
+void Potential::compute_sum(
+    const vector1d& anlmtp,
+    const int type1,
+    vector1dc& prod_sum_e,
+    vector1dc& prod_sum_f
+){
+    auto& maps = f_obj.get_maps();
+    auto& maps_type = maps.maps_type[type1];
+    const int nlmtp_size = maps_type.nlmtp_attrs_noconj.size();
+    prod_sum_e = vector1dc(nlmtp_size, 0.0);
+    prod_sum_f = vector1dc(nlmtp_size, 0.0);
+
+    //auto t1 = std::chrono::high_resolution_clock::now();
+
+    auto& compute_prod_t = compute_prod[type1];
+    compute_prod_t.compute(anlmtp, prod_sum_e, prod_sum_f);
+
+    auto t2 = std::chrono::high_resolution_clock::now();
+
+    vector1d feature_vals;
+    f_obj.compute_features(anlmtp, type1, feature_vals);
+
+    auto t3 = std::chrono::high_resolution_clock::now();
+
+    const auto& d_features = maps_type.d_features_noconj;
+    /*
+    accumulate_polynomial_sums(
+        d_features,
+        force_terms2[type1],
+        force_terms3[type1],
+        feature_vals,
+        anlmtp,
+        prod_sum_e,
+        prod_sum_f);
+    */
+
+    //auto t4 = std::chrono::high_resolution_clock::now();
+
+    //auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+    auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
+    //auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
+    //std::cout << dur1.count() << " " << dur2.count() << " "
+    //    << dur3.count() << std::endl;
+    std::cout << dur2.count() << " " << std::endl;
+
+}
+
 
 void Potential::compute_sum(
     const vector1dc& anlmtp,

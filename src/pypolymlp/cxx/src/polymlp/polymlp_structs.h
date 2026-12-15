@@ -170,6 +170,8 @@ struct MapsType {
     DMultipleFeatures d_features;
     DMultipleFeatures d_features_noconj;
 
+    MultipleFeatures features_real;
+
     PolynomialModel polynomial;
 
     bool is_conj(const int local_id){

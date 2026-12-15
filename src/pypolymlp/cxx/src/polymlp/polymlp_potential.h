@@ -45,6 +45,13 @@ class Potential {
     ~Potential();
 
     void compute_sum(
+        const vector1d& anlmtp,
+        const int type1,
+        vector1dc& prod_sum_e,
+        vector1dc& prod_sum_f
+    );
+
+    void compute_sum(
         const vector1dc& anlmtp,
         const int type1,
         vector1dc& prod_sum_e,

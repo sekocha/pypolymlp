@@ -52,6 +52,13 @@ class PolymlpAPI {
     int set_features(const feature_params& fp);
     int set_model_parameters(const feature_params& fp);
 
+    int combine_anlmtp(
+        const vector1d& anlmtp_r,
+        const vector1d& anlmtp_i,
+        const int type1,
+        vector1d& anlmtp
+    );
+
     int compute_anlmtp_conjugate(
         const vector1d& anlmtp_r,
         const vector1d& anlmtp_i,
@@ -96,6 +103,13 @@ class PolymlpAPI {
         const int type1,
         vector1d& prod_sum_e,
         vector1d& prod_sum_f
+    );
+
+    int compute_sum_of_prod_anlmtp(
+        const vector1d& anlmtp,
+        const int type1,
+        vector1dc& prod_sum_e,
+        vector1dc& prod_sum_f
     );
 
     int compute_sum_of_prod_anlmtp(

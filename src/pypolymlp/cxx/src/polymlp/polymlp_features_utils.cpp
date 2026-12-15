@@ -83,6 +83,8 @@ void unique(SingleFeature& sfeature){
 
     std::unordered_map<int, double> smap;
     for (const auto& term: sfeature.terms){
+        if (fabs(term.coeff) < 1e-15) continue;
+
         const int prod_id = map[term.nlmtp_ids];
         if (smap.count(prod_id) == 0)
             smap[prod_id] = term.coeff;

@@ -76,6 +76,28 @@ int PolymlpAPI::set_model_parameters(const feature_params& fp_){
 }
 
 
+int PolymlpAPI::combine_anlmtp(
+    const vector1d& anlmtp_r,
+    const vector1d& anlmtp_i,
+    const int type1,
+    vector1d& anlmtp
+){
+
+    const auto& maps = get_maps();
+    const auto& maps_type = maps.maps_type[type1];
+    const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
+    const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
+
+    anlmtp = vector1d(nlmtp_attrs.size(), 0.0);
+    int idx(0);
+    for (const auto& nlmtp: nlmtp_attrs_noconj){
+        anlmtp[nlmtp.ilocal_id] = anlmtp_r[idx];
+        anlmtp[nlmtp.ilocal_conj_id] = anlmtp_i[idx];
+        ++idx;
+    }
+    return 0;
+}
+
 int PolymlpAPI::compute_anlmtp_conjugate(
     const vector1d& anlmtp_r,
     const vector1d& anlmtp_i,
@@ -198,6 +220,22 @@ int PolymlpAPI::compute_sum(
         throw std::runtime_error("Only pair features are available.");
 
     pmodel_pair.compute_sum(antp, type1, prod_sum_e, prod_sum_f);
+    return 0;
+}
+
+
+int PolymlpAPI::compute_sum_of_prod_anlmtp(
+    const vector1d& anlmtp,
+    const int type1,
+    vector1dc& prod_sum_e,
+    vector1dc& prod_sum_f
+){
+    if (!use_potential)
+        throw std::runtime_error("Potential class instance not defined.");
+    if (use_pair)
+        throw std::runtime_error("Pair features are not available.");
+
+    pmodel.compute_sum(anlmtp, type1, prod_sum_e, prod_sum_f);
     return 0;
 }
 
