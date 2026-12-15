@@ -74,6 +74,13 @@ struct nlmtpAttrCompact {
     int jlocal_noconj_id;
 };
 
+struct nlmtpAttrReal {
+    int real_id;
+    int imag_id;
+    int sign_real;
+    int sign_imag;
+};
+
 struct LinearTerm {
     int n;
     int lm_comb_id;
@@ -84,6 +91,7 @@ struct LinearTerm {
 
 typedef std::vector<ntpAttr> ntpAttrArray;
 typedef std::vector<nlmtpAttr> nlmtpAttrArray;
+typedef std::vector<nlmtpAttrReal> nlmtpAttrRealArray;
 typedef std::vector<lmAttr> lmAttrArray;
 typedef std::unordered_map<vector1i,int,HashVI> MapFromVec;
 
@@ -149,6 +157,7 @@ struct MapsType {
     ntpAttrArray ntp_attrs;
     nlmtpAttrArray nlmtp_attrs;
     nlmtpAttrArray nlmtp_attrs_noconj;
+    nlmtpAttrRealArray nlmtp_attrs_real;
 
     std::vector<std::vector<ntpAttrCompact>> ntp_attrs_tp;
     std::vector<std::vector<nlmtpAttrCompact>> nlmtp_attrs_noconj_tp;

@@ -28,6 +28,7 @@ Mapping::Mapping(const struct feature_params& fp){
         set_nlmtp_local_attrs();
         set_nlmtp_local_conj_ids();
         set_nlmtp_local_attrs_compact();
+        set_nlmtp_local_real();
     }
 }
 
@@ -240,6 +241,33 @@ void Mapping::set_nlmtp_local_conj_ids(){
         for (auto& nlmtp: maps_type.nlmtp_attrs_noconj){
             vector1i key = {nlmtp.global_conj_id, t};
             nlmtp.ilocal_conj_id = maps.nlmtp_global_to_iloc[key];
+        }
+    }
+}
+
+void Mapping::set_nlmtp_local_real(){
+
+    for (int t = 0; t < n_type; ++t){
+        auto& maps_type = maps.maps_type[t];
+        int nlmtp_id = 0;
+        for (auto& nlmtp: maps_type.nlmtp_attrs){
+            int real_id, imag_id, sign_real(1), sign_imag(1);
+            if (nlmtp.lm.conj){
+                real_id = nlmtp.ilocal_conj_id;
+                imag_id = nlmtp.ilocal_id;
+                if (nlmtp.lm.m % 2 == 0) sign_imag = -1;
+                else sign_real = -1;
+            }
+            else {
+                real_id = nlmtp.ilocal_id;
+                imag_id = nlmtp.ilocal_conj_id;
+            }
+            if (real_id == imag_id){
+                sign_imag = 0;
+            }
+            nlmtpAttrReal attr = {real_id, imag_id, sign_real, sign_imag};
+            maps_type.nlmtp_attrs_real.emplace_back(attr);
+            ++nlmtp_id;
         }
     }
 }

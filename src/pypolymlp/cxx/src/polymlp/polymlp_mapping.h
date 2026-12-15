@@ -32,6 +32,7 @@ class Mapping {
     void set_nlmtp_local_attrs();
     void set_nlmtp_local_conj_ids();
     void set_nlmtp_local_attrs_compact();
+    void set_nlmtp_local_real();
 
     public:
 
