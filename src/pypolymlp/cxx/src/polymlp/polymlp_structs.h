@@ -171,6 +171,7 @@ struct MapsType {
     DMultipleFeatures d_features_noconj;
 
     MultipleFeatures features_real;
+    DMultipleFeatures d_features_real;
 
     PolynomialModel polynomial;
 

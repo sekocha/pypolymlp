@@ -49,7 +49,7 @@ int Potential::set_potential_attrs(const vector1d& pot){
         auto& maps_type = maps.maps_type[t1];
         const int n_head_ids = maps_type.nlmtp_attrs_noconj.size();
         MultipleFeatures accum_target(n_head_ids);
-        for (const auto& d_feature: maps_type.d_features){
+        for (const auto& d_feature: maps_type.d_features_real){
             const double pot_coeff = pot[d_feature.global_id];
             for (const auto& term: d_feature.terms){
                 const int head_id = term.head_id;
@@ -57,18 +57,13 @@ int Potential::set_potential_attrs(const vector1d& pot){
                     continue;
 
                 const int head_id_noconj = maps_type.get_noconj_id(head_id);
+
                 SingleTerm single = {pot_coeff * term.coeff, term.nlmtp_ids};
                 accum_target[head_id_noconj].terms.emplace_back(single);
             }
         }
-
-        const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
-        for (int nlmtp_id = 0; nlmtp_id < n_head_ids; ++nlmtp_id){
-            int n_id = nlmtp_attrs_noconj[nlmtp_id].n_id;
-            accum_target[nlmtp_id].n_id = n_id;
-        }
         compute_prod[t1] = ComputeProd(accum_target);
-
+/*
         int feature_id = 0;
         std::vector<std::vector<Term2>> fterms_rev2;
         std::vector<std::vector<Term3>> fterms_rev3;
@@ -105,6 +100,7 @@ int Potential::set_potential_attrs(const vector1d& pot){
         }
         force_terms2[t1] = fterms_rev2;
         force_terms3[t1] = fterms_rev3;
+    */
     }
     return 0;
 }
@@ -121,10 +117,15 @@ void Potential::compute_sum(
     prod_sum_e = vector1dc(nlmtp_size, 0.0);
     prod_sum_f = vector1dc(nlmtp_size, 0.0);
 
-    //auto t1 = std::chrono::high_resolution_clock::now();
+    auto t1 = std::chrono::high_resolution_clock::now();
 
     auto& compute_prod_t = compute_prod[type1];
-    compute_prod_t.compute(anlmtp, prod_sum_e, prod_sum_f);
+    vector1d sum_e, sum_f;
+    compute_prod_t.compute(anlmtp, sum_e, sum_f);
+    //for (int i = 0; i < sum_e.size(); ++i){
+    //    std::cout << sum_e[i] << std::endl;
+    //}
+    // TODO: real-> complex
 
     auto t2 = std::chrono::high_resolution_clock::now();
 
@@ -145,14 +146,14 @@ void Potential::compute_sum(
         prod_sum_f);
     */
 
-    //auto t4 = std::chrono::high_resolution_clock::now();
+    auto t4 = std::chrono::high_resolution_clock::now();
 
-    //auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+    auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
     auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
-    //auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
-    //std::cout << dur1.count() << " " << dur2.count() << " "
+   // //auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
+    std::cout << dur1.count() << " " << dur2.count() << " " << std::endl;
     //    << dur3.count() << std::endl;
-    std::cout << dur2.count() << " " << std::endl;
+//    std::cout << dur2.count() << " " << std::endl;
 
 }
 
@@ -163,6 +164,7 @@ void Potential::compute_sum(
     vector1dc& prod_sum_e,
     vector1dc& prod_sum_f
 ){
+/*
     auto& maps = f_obj.get_maps();
     auto& maps_type = maps.maps_type[type1];
     const int nlmtp_size = maps_type.nlmtp_attrs_noconj.size();
@@ -198,7 +200,7 @@ void Potential::compute_sum(
     //auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
     //std::cout << dur1.count() << " " << dur2.count() << " "
     //    << dur3.count() << std::endl;
-
+*/
 }
 
 void Potential::accumulate_polynomial_sums(

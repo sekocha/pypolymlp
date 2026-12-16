@@ -77,6 +77,11 @@ class Features {
         const std::vector<SingleTerm>& terms,
         std::vector<SingleTerm>& terms_real);
 
+    void set_terms_real_deriv(
+        const nlmtpAttrRealArray& nlmtp_attrs_real,
+        const std::vector<DSingleTerm>& terms,
+        std::vector<DSingleTerm>& terms_real);
+
     public:
 
     Features();

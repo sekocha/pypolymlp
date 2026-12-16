@@ -116,6 +116,8 @@ void unique(DSingleFeature& sfeature){
 
     std::unordered_map<vector1i, double, HashVI> smap;
     for (const auto& term: sfeature.terms){
+        if (fabs(term.coeff) < 1e-10) continue;
+
         const int prod_id = map[term.nlmtp_ids];
         vector1i key = {term.head_id, prod_id};
         if (smap.count(key) == 0)

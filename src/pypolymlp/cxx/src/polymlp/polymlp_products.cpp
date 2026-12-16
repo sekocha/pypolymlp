@@ -227,37 +227,39 @@ void ComputeProdSingleFeature::set_spmat_from_triplets(
     coeff.makeCompressed();
 }
 
-void ComputeProdSingleFeature::compute0(dc& val_e, dc& val_f){
+void ComputeProdSingleFeature::compute0(double& val_e, double& val_f){
     val_f = coeff0;
     val_e = coeff0;
 }
 
 void ComputeProdSingleFeature::compute1(
-    const Eigen::VectorXcd& prod,
-    dc& val_e, dc& val_f)
+    const Eigen::VectorXd& prod,
+    double& val_e, double& val_f)
 {
     val_f = coeff1.dot(prod);
     val_e = val_f / 2.0;
 }
 
 void ComputeProdSingleFeature::compute2(
-    const Eigen::VectorXcd& prod_i,
-    const Eigen::VectorXcd& prod_j,
-    dc& val_e, dc& val_f)
+    const Eigen::VectorXd& prod_i,
+    const Eigen::VectorXd& prod_j,
+    double& val_e, double& val_f)
 {
-    val_f = sandwich(coeff2, prod_i, prod_j);
+    //val_f = sandwich_real(coeff2, prod_i, prod_j);
+    val_f = prod_i.transpose() * (coeff2 * prod_j);
     val_e = val_f / 3.0;
 }
 
 void ComputeProdSingleFeature::compute3(
-    const Eigen::VectorXcd& prod_i,
-    const Eigen::VectorXcd& prod_j,
-    dc& val_e, dc& val_f)
+    const Eigen::VectorXd& prod_i,
+    const Eigen::VectorXd& prod_j,
+    double& val_e, double& val_f)
 {
-    val_f = sandwich(coeff3, prod_i, prod_j);
+    //val_f = sandwich_real(coeff3, prod_i, prod_j);
+    val_f = prod_i.transpose() * (coeff3 * prod_j);
     val_e = val_f / 4.0;
 }
-
+/*
 void ComputeProdSingleFeature::compute4(
     const Eigen::VectorXcd& prod_i,
     const Eigen::VectorXcd& prod_j,
@@ -302,6 +304,7 @@ void ComputeProdSingleFeature::compute8(
     val_f = sandwich(coeff8, prod_i, prod_j);
     val_e = val_f / 9.0;
 }
+*/
 
 Indices& ComputeProdSingleFeature::get_indices() {
     return indices;
@@ -399,23 +402,23 @@ void ComputeProd::set_maps(const MultipleFeatures& features){
 }
 
 void ComputeProd::compute(
-    const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f)
+    const vector1d& anlmtp, vector1d& res_e, vector1d& res_f)
 {
     res_e.resize(compute_prod.size());
     res_f.resize(compute_prod.size());
 
-    vector1dc tmp2, tmp3, tmp4;
-    for (auto& map: comb2) tmp2.emplace_back(compute_product<dc>(map, anlmtp));
-    for (auto& map: comb3) tmp3.emplace_back(compute_product<dc>(map, anlmtp));
-    for (auto& map: comb4) tmp4.emplace_back(compute_product<dc>(map, anlmtp));
+    vector1d tmp2, tmp3, tmp4;
+    for (auto& map: comb2) tmp2.emplace_back(compute_product<double>(map, anlmtp));
+    for (auto& map: comb3) tmp3.emplace_back(compute_product<double>(map, anlmtp));
+    for (auto& map: comb4) tmp4.emplace_back(compute_product<double>(map, anlmtp));
 
-    Eigen::VectorXcd prod_i, prod_j;
-    dc val_e, val_f;
+    Eigen::VectorXd prod_i, prod_j;
+    double val_e, val_f;
     for (size_t i = 0; i < compute_prod.size(); ++i) {
         auto& comp_obj = compute_prod[i];
         auto& indices = comp_obj.get_indices();
 
-        dc sum_e, sum_f;
+        double sum_e, sum_f;
         comp_obj.compute0(sum_e, sum_f);
 
         if (indices.size1() == 0) {
@@ -450,7 +453,7 @@ void ComputeProd::compute(
         comp_obj.compute3(prod_i, prod_j, val_e, val_f);
         sum_e += val_e;
         sum_f += val_f;
-
+/*
         if (indices.size4() == 0) {
             res_e[i] = sum_e;
             res_f[i] = sum_f;
@@ -515,11 +518,12 @@ void ComputeProd::compute(
         comp_obj.compute8(prod_i, prod_j, val_e, val_f);
         sum_e += val_e;
         sum_f += val_f;
+        */
     }
 }
 
 void ComputeProd::set_prod(
-    const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod)
+    const vector1i& map, const vector1d& tmp, Eigen::VectorXd& prod)
 {
     /**********************************************
     // Orinigal simple code.
@@ -535,8 +539,8 @@ void ComputeProd::set_prod(
     }
 
     const int* __restrict m = map.data();
-    const dc*  __restrict t = tmp.data();
-    dc*        __restrict p = prod.data();
+    const double*  __restrict t = tmp.data();
+    double*        __restrict p = prod.data();
 
     for (Eigen::Index j = 0; j < n; ++j) {
         p[j] = t[m[j]];

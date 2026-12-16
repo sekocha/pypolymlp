@@ -74,21 +74,22 @@ class ComputeProdSingleFeature {
 
     Indices& get_indices();
 
-    void compute0(dc& val_e, dc& val_f);
+    void compute0(double& val_e, double& val_f);
     void compute1(
-        const Eigen::VectorXcd& prod_i,
-        dc& val_e,
-        dc& val_f);
+        const Eigen::VectorXd& prod_i,
+        double& val_e,
+        double& val_f);
     void compute2(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
+        const Eigen::VectorXd& prod_i,
+        const Eigen::VectorXd& prod_j,
+        double& val_e,
+        double& val_f);
     void compute3(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
+        const Eigen::VectorXd& prod_i,
+        const Eigen::VectorXd& prod_j,
+        double& val_e,
+        double& val_f);
+        /*
     void compute4(
         const Eigen::VectorXcd& prod_i,
         const Eigen::VectorXcd& prod_j,
@@ -114,6 +115,7 @@ class ComputeProdSingleFeature {
         const Eigen::VectorXcd& prod_j,
         dc& val_e,
         dc& val_f);
+        */
 };
 
 class ComputeProd {
@@ -135,7 +137,7 @@ class ComputeProd {
     vector2i map_to_each_prod8_j;
 
     void set_maps(const MultipleFeatures& feature);
-    void set_prod(const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
+    void set_prod(const vector1i& map, const vector1d& tmp, Eigen::VectorXd& prod);
 
     public:
 
@@ -143,7 +145,7 @@ class ComputeProd {
     ComputeProd(const MultipleFeatures& features);
     ~ComputeProd();
 
-    void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);
+    void compute(const vector1d& anlmtp, vector1d& res_e, vector1d& res_f);
 
 };
 

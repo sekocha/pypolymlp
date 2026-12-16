@@ -138,6 +138,7 @@ int Features::set_linear_features(const feature_params& fp){
 }
 
 void Features::set_features_real(){
+
     auto& maps = mapping.get_maps();
     for (int t1 = 0; t1 < n_type; ++t1){
         auto& maps_type = maps.maps_type[t1];
@@ -150,6 +151,16 @@ void Features::set_features_real(){
             feat.terms = terms_real;
             unique(feat);
             maps_type.features_real.emplace_back(feat);
+        }
+
+        const auto& d_features1 = maps_type.d_features;
+        for (size_t i = 0; i < d_features1.size(); ++i){
+            auto d_feat = d_features1[i];
+            std::vector<DSingleTerm> terms_real;
+            set_terms_real_deriv(nlmtp_attrs_real, d_feat.terms, terms_real);
+            d_feat.terms = terms_real;
+            unique(d_feat);
+            maps_type.d_features_real.emplace_back(d_feat);
         }
     }
 }
@@ -284,6 +295,139 @@ void Features::set_terms_real(
     }
     // TODO: Implement features_real_for_calc
 }
+
+void Features::set_terms_real_deriv(
+    const nlmtpAttrRealArray& nlmtp_attrs_real,
+    const std::vector<DSingleTerm>& terms,
+    std::vector<DSingleTerm>& terms_real)
+{
+
+    int sign;
+    DSingleTerm single;
+    vector1i ids;
+    for (auto& t: terms){
+        double coeff = t.coeff;
+        const int head_id = t.head_id;
+        const auto& complex_ids = t.nlmtp_ids;
+        switch (complex_ids.size()){
+            case 1: {
+                single = {coeff, head_id, complex_ids};
+                terms_real.emplace_back(single);
+                break;
+            }
+            case 2: {
+                const auto& attr1 = nlmtp_attrs_real[complex_ids[0]];
+                const auto& attr2 = nlmtp_attrs_real[complex_ids[1]];
+                ids = {attr1.real_id, attr2.real_id};
+                std::sort(ids.begin(), ids.end());
+                sign = attr1.sign_real * attr2.sign_real;
+                single = {coeff * sign, head_id, ids};
+                terms_real.emplace_back(single);
+
+                ids = {attr1.imag_id, attr2.imag_id};
+                std::sort(ids.begin(), ids.end());
+                sign = - attr1.sign_imag * attr2.sign_imag;
+                single = {coeff * sign, head_id, ids};
+                terms_real.emplace_back(single);
+                break;
+            }
+            case 3: {
+                const auto& attr1 = nlmtp_attrs_real[complex_ids[0]];
+                const auto& attr2 = nlmtp_attrs_real[complex_ids[1]];
+                const auto& attr3 = nlmtp_attrs_real[complex_ids[2]];
+                ids = {attr1.real_id, attr2.real_id, attr3.real_id};
+                std::sort(ids.begin(), ids.end());
+                sign = attr1.sign_real * attr2.sign_real * attr3.sign_real;
+                single = {coeff * sign, head_id, ids};
+                terms_real.emplace_back(single);
+
+                ids = {attr1.real_id, attr2.imag_id, attr3.imag_id};
+                std::sort(ids.begin(), ids.end());
+                sign = - attr1.sign_real * attr2.sign_imag * attr3.sign_imag;
+                single = {coeff * sign, head_id, ids};
+                terms_real.emplace_back(single);
+
+                ids = {attr1.imag_id, attr2.real_id, attr3.imag_id};
+                std::sort(ids.begin(), ids.end());
+                sign = - attr1.sign_imag * attr2.sign_real * attr3.sign_imag;
+                single = {coeff * sign, head_id, ids};
+                terms_real.emplace_back(single);
+
+                ids = {attr1.imag_id, attr2.imag_id, attr3.real_id};
+                std::sort(ids.begin(), ids.end());
+                sign = - attr1.sign_imag * attr2.sign_imag * attr3.sign_real;
+                single = {coeff * sign, head_id, ids};
+                terms_real.emplace_back(single);
+                break;
+            }
+            //case 4: {
+            //    const auto& attr1 = nlmtp_attrs_real[complex_ids[0]];
+            //    const auto& attr2 = nlmtp_attrs_real[complex_ids[1]];
+            //    const auto& attr3 = nlmtp_attrs_real[complex_ids[2]];
+            //    const auto& attr4 = nlmtp_attrs_real[complex_ids[3]];
+
+            //    ids = {attr1.real_id, attr2.real_id, attr3.real_id, attr4.real_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = attr1.sign_real * attr2.sign_real
+            //         * attr3.sign_real * attr4.sign_real;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+
+            //    ids = {attr1.real_id, attr2.real_id, attr3.imag_id, attr4.imag_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = - attr1.sign_real * attr2.sign_real
+            //         * attr3.sign_imag * attr4.sign_imag;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+
+            //    ids = {attr1.real_id, attr2.imag_id, attr3.real_id, attr4.imag_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = - attr1.sign_real * attr2.sign_imag
+            //         * attr3.sign_real * attr4.sign_imag;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+
+            //    ids = {attr1.real_id, attr2.imag_id, attr3.imag_id, attr4.real_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = - attr1.sign_real * attr2.sign_imag
+            //         * attr3.sign_imag * attr4.sign_real;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+
+            //    ids = {attr1.imag_id, attr2.real_id, attr3.real_id, attr4.imag_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = - attr1.sign_imag * attr2.sign_real
+            //         * attr3.sign_real * attr4.sign_imag;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+
+            //    ids = {attr1.imag_id, attr2.real_id, attr3.imag_id, attr4.real_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = - attr1.sign_imag * attr2.sign_real
+            //         * attr3.sign_imag * attr4.sign_real;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+
+            //    ids = {attr1.imag_id, attr2.imag_id, attr3.real_id, attr4.real_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = - attr1.sign_imag * attr2.sign_imag
+            //         * attr3.sign_real * attr4.sign_real;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+
+            //    ids = {attr1.imag_id, attr2.imag_id, attr3.imag_id, attr4.imag_id};
+            //    std::sort(ids.begin(), ids.end());
+            //    sign = attr1.sign_imag * attr2.sign_imag
+            //         * attr3.sign_imag * attr4.sign_imag;
+            //    single = {coeff * sign, ids};
+            //    terms_real.emplace_back(single);
+            //    break;
+            //}
+        }
+    }
+    // TODO: Implement features_real_for_calc
+}
+
 
 void Features::set_use_polynomial(){
 
