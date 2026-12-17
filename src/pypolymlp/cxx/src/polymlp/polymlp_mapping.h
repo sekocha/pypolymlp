@@ -17,6 +17,8 @@ class Mapping {
     int n_type, n_fn, maxl;
     Maps maps;
 
+    lmAttrArray lm_attrs;
+
     vector2i n_to_tp;       // n --> type_pairs
     vector2i tpn_to_n_id;   // (type_pair, n) -> n_id for type_pair
 

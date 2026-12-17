@@ -196,7 +196,7 @@ struct Maps {
     MapFromVec ntp_to_global;      // (n, tp) --> ntp_global key
     MapFromVec ntp_global_to_iloc; // (ntp_global, type1) -> ntp_local
 
-    lmAttrArray lm_attrs;
+    //lmAttrArray lm_attrs;
     nlmtpAttrArray nlmtp_attrs;
     MapFromVec nlmtp_to_global;      // (n, lm, tp) --> nlmtp_global key
     MapFromVec nlmtp_global_to_iloc; // (nlmtp_global, type1) -> nlmtp_local
@@ -208,7 +208,7 @@ struct Maps {
 
     int get_n_type(){ return type_pairs.size(); }
     int get_n_type_pairs(){ return tp_to_types.size(); }
-    int get_n_lm(){ return lm_attrs.size(); }
+    //int get_n_lm(){ return lm_attrs.size(); }
 
     int get_feature_size(const int type1, const int local_prod_id){
         return maps_type[type1].get_feature_size(local_prod_id);

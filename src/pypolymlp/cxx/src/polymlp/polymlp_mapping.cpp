@@ -136,11 +136,11 @@ void Mapping::set_ntp_local_attrs_compact(){
 void Mapping::set_nlmtp_global_attrs(){
 
     int global_id(0), global_noconj_id(0), global_conj_id, conj_subtract, n_id;
-    const int n_lm = maps.get_n_lm();
+    const int n_lm = lm_attrs.size();
     for (int n = 0; n < n_fn; ++n){
         const auto& tp_n = n_to_tp[n];
         for (int lm = 0; lm < n_lm; ++lm){
-            const auto& lm_attr = maps.lm_attrs[lm];
+            const auto& lm_attr = lm_attrs[lm];
             conj_subtract = 2 * lm_attr.m * tp_n.size();
             for (const auto& tp: tp_n){
                 global_conj_id = global_id - conj_subtract;
@@ -273,7 +273,7 @@ void Mapping::set_lm_attrs(){
                 conj = true;
             }
             lmAttr lm_attr = {l, m, ylm_key, conj, cc, sign_j};
-            maps.lm_attrs.emplace_back(lm_attr);
+            lm_attrs.emplace_back(lm_attr);
         }
     }
 }
