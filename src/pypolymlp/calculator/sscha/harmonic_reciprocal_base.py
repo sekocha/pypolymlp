@@ -202,6 +202,7 @@ class HarmonicReciprocalBase(ABC):
             path += "/"
             os.makedirs(path, exist_ok=True)
 
+        self._ph.run_mesh(qmesh)
         self._ph.run_total_dos()
         self._ph.write_total_dos(filename=filename)
         if not save_pdos:
