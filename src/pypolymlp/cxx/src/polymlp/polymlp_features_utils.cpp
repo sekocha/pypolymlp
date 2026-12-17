@@ -16,6 +16,7 @@ vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids){
         The sum of {m} must be zero in all invariants,
         so the coefficient (-1)^{m1+m2+..} becomes 1.
     */
+    /*
     auto ids1 = global_ids;
     std::sort(ids1.begin(), ids1.end());
     vector1i ids2;
@@ -27,6 +28,7 @@ vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids){
     sort.insert(ids2);
     const auto& rep = *sort.begin();
     return rep;
+    */
 }
 
 int set_polynomial(Maps& maps, ModelParams& modelp){

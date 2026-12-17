@@ -91,7 +91,7 @@ int PolymlpAPI::compute_anlmtp_conjugate(
     anlmtp = vector1dc(nlmtp_attrs.size(), 0.0);
     int idx(0);
     for (const auto& nlmtp: nlmtp_attrs_noconj){
-        const auto& cc_coeff = nlmtp.lm.cc_coeff;
+        const auto& cc_coeff = nlmtp.lm.cc_coeff();
         anlmtp[nlmtp.ilocal_id] = {anlmtp_r[idx], anlmtp_i[idx]};
         anlmtp[nlmtp.ilocal_conj_id] = {
             cc_coeff * anlmtp_r[idx], - cc_coeff * anlmtp_i[idx]
@@ -119,7 +119,7 @@ int PolymlpAPI::compute_anlmtp_conjugate(
     int idx(0);
     double rval, ival;
     for (const auto& nlmtp: nlmtp_attrs_noconj){
-        const auto& cc_coeff = nlmtp.lm.cc_coeff;
+        const auto& cc_coeff = nlmtp.lm.cc_coeff();
         auto& anlmtp1 = anlmtp[nlmtp.ilocal_id];
         auto& anlmtp2 = anlmtp[nlmtp.ilocal_conj_id];
         for (size_t k = 0; k < n_col; ++k){

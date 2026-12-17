@@ -44,25 +44,36 @@ struct lmAttr {
     int l;
     int m;
     int ylm_key;
-    bool conj;
-    double cc_coeff;
-    double sign_j;
+
+    bool is_conj() const {
+        return m > 0;
+    }
+    double cc_coeff() const {
+        if (m % 2 == 0) return 1.0;
+        return -1.0;
+    }
+    double sign_j() const {
+        if (l % 2 == 0) return 1.0;
+        return -1.0;
+    }
 };
 
 struct nlmtpAttr {
     int n;
     int n_id;
     lmAttr lm;
+    //int ylm_key;
     int tp;
 
-    int global_id;
-    int global_noconj_id;
-    int global_conj_id;
+//    int global_id;
+//    int global_noconj_id;
+//    int global_conj_id;
 
     int ilocal_id;
     int ilocal_noconj_id;
     int jlocal_noconj_id;
     int ilocal_conj_id;
+
 };
 
 struct nlmtpAttrCompact {
@@ -164,15 +175,11 @@ struct MapsType {
     PolynomialModel polynomial;
 
     bool is_conj(const int local_id){
-        return nlmtp_attrs[local_id].lm.conj;
+        return nlmtp_attrs[local_id].lm.is_conj();
     }
 
     int get_noconj_id(const int local_id){
         return nlmtp_attrs[local_id].ilocal_noconj_id;
-    }
-
-    int get_feature_size(const int local_feature_id){
-        return features[local_feature_id].order;
     }
 
     int get_n_features(){
@@ -196,24 +203,38 @@ struct Maps {
     MapFromVec ntp_to_global;      // (n, tp) --> ntp_global key
     MapFromVec ntp_global_to_iloc; // (ntp_global, type1) -> ntp_local
 
-    //lmAttrArray lm_attrs;
-    nlmtpAttrArray nlmtp_attrs;
-    MapFromVec nlmtp_to_global;      // (n, lm, tp) --> nlmtp_global key
-    MapFromVec nlmtp_global_to_iloc; // (nlmtp_global, type1) -> nlmtp_local
+    // nlmtpAttrArray nlmtp_attrs;
+    // MapFromVec nlmtp_to_global;      // (n, lm, tp) --> nlmtp_global key
+    // MapFromVec nlmtp_global_to_iloc; // (nlmtp_global, type1) -> nlmtp_local
 
-    nlmtpAttrArray nlmtp_attrs_noconj;
-    vector1i global_to_global_conj;  // nlmtp_global -> nlmtp_global_conj
+    MapFromVec nlmtp_to_iloc;   // (n, lm, tp, type1) -> nlmtp_local
+
+    // nlmtpAttrArray nlmtp_attrs_noconj;
+    // vector1i global_to_global_conj;  // nlmtp_global -> nlmtp_global_conj
 
     std::vector<MapsType> maps_type;
 
     int get_n_type(){ return type_pairs.size(); }
     int get_n_type_pairs(){ return tp_to_types.size(); }
-    //int get_n_lm(){ return lm_attrs.size(); }
 
-    int get_feature_size(const int type1, const int local_prod_id){
-        return maps_type[type1].get_feature_size(local_prod_id);
+    vector1i nlmtp_vec_to_iloc(
+        const int n, const vector1i& lms, const vector1i& tps, const int t)
+    {
+        vector1i local_keys;
+        local_keys.reserve(lms.size());
+
+        vector1i key(4);
+        key[0] = n;
+        key[3] = t;
+        for (size_t i = 0; i < lms.size(); ++i) {
+            key[1] = lms[i];
+            key[2] = tps[i];
+            local_keys.emplace_back(nlmtp_to_iloc[key]);
+        }
+        return local_keys;
     }
 
+    /*
     vector1i nlmtp_vec_to_global(const int n, const vector1i& lms, const vector1i& tps){
         vector1i global_keys;
         for (size_t i = 0; i < lms.size(); ++i){
@@ -230,14 +251,16 @@ struct Maps {
         }
         return local_keys;
     }
+    */
 
     void clear(){
         for (auto& mt1: maps_type) mt1.clear();
         ntp_to_global = {};
         ntp_global_to_iloc = {};
-        nlmtp_to_global = {};
-        nlmtp_global_to_iloc = {};
-        global_to_global_conj = {};
+        nlmtp_to_iloc = {};
+        // nlmtp_to_global = {};
+        // nlmtp_global_to_iloc = {};
+        // global_to_global_conj = {};
     }
 };
 

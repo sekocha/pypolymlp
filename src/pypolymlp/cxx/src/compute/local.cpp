@@ -126,12 +126,12 @@ void Local::compute_anlmtp_d(
 ){
     const int type1 = types[atom1];
     const auto& fp = polymlp.get_fp();
-    const auto& maps = polymlp.get_maps();
+    auto& maps = polymlp.get_maps();
     const auto& type_pairs = maps.type_pairs;
     const auto& tp_to_params = maps.tp_to_params;
 
-    const auto& maps_type = maps.maps_type[type1];
-    const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
+    auto& maps_type = maps.maps_type[type1];
+    auto& nlmtp_attrs = maps_type.nlmtp_attrs;
     const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
 
     const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_noconj_tp;
@@ -200,9 +200,9 @@ void Local::compute_anlmtp_d(
             ds_i[5] -= valz * dx;
         }
     }
-    for (const auto& nlmtp: nlmtp_attrs){
-        if (nlmtp.lm.conj == true){
-            const auto cc_coeff = nlmtp.lm.cc_coeff;
+    for (auto& nlmtp: nlmtp_attrs){
+        if (nlmtp.lm.is_conj()){
+            const auto cc_coeff = nlmtp.lm.cc_coeff();
             const int id1 = nlmtp.ilocal_id;
             const int id2 = nlmtp.ilocal_conj_id;
 
