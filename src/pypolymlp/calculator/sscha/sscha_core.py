@@ -59,8 +59,9 @@ class SSCHACore(SSCHAParams):
             self._sscha_params.print_unitcell()
             self._sscha_params.print_params()
 
+        # self._symfc_penalty = 1e-7
+        self._symfc_penalty = None
         self._null_space_basis_sup = None
-        self._penalty = None
 
         self._supercell, self._phonopy = self._set_supercell_and_phonopy()
         self._symfc = self._set_symfc()
@@ -107,7 +108,6 @@ class SSCHACore(SSCHAParams):
         self._symfc.compute_basis_set(2)
 
         if self._null_space_basis is not None:
-            self._penalty = 1e-7
             if self._verbose:
                 print("Translationally independent atoms:", flush=True)
                 for i in self._symfc.p2s_map:
@@ -255,7 +255,7 @@ class SSCHACore(SSCHAParams):
             is_compact_fc=False,
             batch_size=self._symfc_batch_size,
             use_gradient_solver=self._symfc_use_gradient_solver,
-            penalty=self._penalty,
+            penalty=self._symfc_penalty,
         )
         return self._symfc.force_constants[2]
 
