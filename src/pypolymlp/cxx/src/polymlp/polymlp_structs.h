@@ -206,10 +206,10 @@ struct Maps {
     int get_n_type(){ return type_pairs.size(); }
     int get_n_type_pairs(){ return tp_to_types.size(); }
 
-    vector1i nlmtp_vec_to_iloc(
-        const int n, const vector1i& lms, const vector1i& tps, const int t)
+    void nlmtp_vec_to_iloc(
+        const int n, const vector1i& lms, const vector1i& tps,
+        const int t, vector1i& local_keys)
     {
-        vector1i local_keys;
         vector1i key(4);
         key[0] = n;
         key[3] = t;
@@ -218,7 +218,7 @@ struct Maps {
             key[2] = tps[i];
             local_keys.emplace_back(nlmtp_to_iloc[key]);
         }
-        return local_keys;
+        std::sort(local_keys.begin(), local_keys.end());
     }
 
     void clear(){

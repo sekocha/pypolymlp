@@ -67,7 +67,7 @@ int set_polynomial(Maps& maps, ModelParams& modelp){
 }
 
 void unique(SingleFeature& sfeature){
-
+    /* Original code.
     std::set<vector1i> uniq;
     MapFromVec map;
     for (const auto& term: sfeature.terms){
@@ -95,10 +95,33 @@ void unique(SingleFeature& sfeature){
         SingleTerm single = {m.second, uniq_vec[m.first]};
         sfeature.terms.emplace_back(single);
     }
+    */
+
+    if (!sfeature.terms.empty()) {
+        std::sort(sfeature.terms.begin(), sfeature.terms.end(),
+                [](const SingleTerm& a, const SingleTerm& b) {
+                return a.nlmtp_ids < b.nlmtp_ids;
+                });
+
+        size_t write_idx = 0;
+        for (size_t read_idx = 1; read_idx < sfeature.terms.size(); ++read_idx) {
+            if (sfeature.terms[read_idx].nlmtp_ids
+                == sfeature.terms[write_idx].nlmtp_ids) {
+                sfeature.terms[write_idx].coeff += sfeature.terms[read_idx].coeff;
+            } else {
+                ++write_idx;
+                if (write_idx != read_idx) {
+                    sfeature.terms[write_idx] = std::move(sfeature.terms[read_idx]);
+                }
+            }
+        }
+        sfeature.terms.resize(write_idx + 1);
+    }
 }
 
 void unique(DSingleFeature& sfeature){
 
+    /* Origninal code
     std::set<vector1i> uniq;
     MapFromVec map;
     for (const auto& term: sfeature.terms){
@@ -126,5 +149,33 @@ void unique(DSingleFeature& sfeature){
     for (auto& m: smap){
         DSingleTerm single = {m.second, m.first[0], uniq_vec[m.first[1]]};
         sfeature.terms.emplace_back(single);
+    }
+    */
+
+    if (!sfeature.terms.empty()) {
+        std::sort(sfeature.terms.begin(), sfeature.terms.end(),
+                [](const DSingleTerm& a, const DSingleTerm& b) {
+                if (a.head_id != b.head_id) {
+                return a.head_id < b.head_id;
+                }
+                return a.nlmtp_ids < b.nlmtp_ids;
+                });
+
+        size_t write_idx = 0;
+        for (size_t read_idx = 1; read_idx < sfeature.terms.size(); ++read_idx) {
+            if (sfeature.terms[read_idx].head_id
+                == sfeature.terms[write_idx].head_id
+                && sfeature.terms[read_idx].nlmtp_ids
+                == sfeature.terms[write_idx].nlmtp_ids) {
+                sfeature.terms[write_idx].coeff += sfeature.terms[read_idx].coeff;
+            }
+            else {
+                ++write_idx;
+                if (write_idx != read_idx) {
+                    sfeature.terms[write_idx] = std::move(sfeature.terms[read_idx]);
+                }
+            }
+        }
+        sfeature.terms.resize(write_idx + 1);
     }
 }

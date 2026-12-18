@@ -24,10 +24,13 @@ Features::Features(){}
 Features::Features(const feature_params& fp, const bool use_potential_i = false)
     :use_potential(use_potential_i)
 {
+    std::cout << "FEATURE START" << std::endl;
     n_type = fp.n_type;
     mapping = Mapping(fp);
     auto& maps = mapping.get_maps();
+    std::cout << "MAP FIN" << std::endl;
     modelp = ModelParams(fp, maps);
+    std::cout << "MODELP FIN" << std::endl;
 
     const int gtinv_order = (*(fp.l_comb.end() - 1)).size();
     if (use_potential){
@@ -41,9 +44,11 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     }
 
     set_linear_features(fp);
+    std::cout << "LINEAR FIMISHE" << std::endl;
     n_variables = set_polynomial(maps, modelp);
 
     if (use_potential) set_use_polynomial();
+    std::cout << "FEATURE FIMISHE" << std::endl;
 
     // if (!use_potential) set_prod_functions();
 }
@@ -80,26 +85,27 @@ int Features::set_linear_features(const feature_params& fp){
 
             auto& maps_type = maps.maps_type[t];
 
-            for (size_t i = 0; i < lm_list.size(); ++i){
-                double coeff = coeff_list[i];
-                const auto lm = lm_list[i];
+            const size_t n_lm = lm_list.size();
+            sfeature.terms.reserve(n_lm);
+            sfeature_c.terms.reserve(n_lm);
+            d_sfeature.terms.reserve(n_lm * lm_list[0].size());
 
-                auto local_ids = maps.nlmtp_vec_to_iloc(linear.n, lm, tp_comb, t);
-                std::sort(local_ids.begin(), local_ids.end());
-                SingleTerm single = {coeff, local_ids};
-                sfeature.terms.emplace_back(single);
+            for (size_t i = 0; i < n_lm; ++i) {
+                const double coeff = coeff_list[i];
+                const auto& lm = lm_list[i];
 
-                auto local_ids_c = get_canonical_rep(maps_type, local_ids);
-                single = {coeff, local_ids_c};
-                sfeature_c.terms.emplace_back(single);
+                vector1i local_ids;
+                maps.nlmtp_vec_to_iloc(linear.n, lm, tp_comb, t, local_ids);
 
-                for (size_t j = 0; j < local_ids.size(); ++j){
-                    const int head_id = local_ids[j];
-                    const auto& remaining = erase_a_key(local_ids, j);
-                    DSingleTerm d_single = {coeff, head_id, remaining};
-                    d_sfeature.terms.emplace_back(d_single);
+                sfeature_c.terms.push_back(
+                    {coeff, get_canonical_rep(maps_type, local_ids)});
+
+                const size_t n_ids = local_ids.size();
+                for (size_t j = 0; j < n_ids; ++j) {
+                    d_sfeature.terms.push_back(
+                        {coeff, local_ids[j], erase_a_key(local_ids, j)});
                 }
-
+                sfeature.terms.push_back({coeff, std::move(local_ids)});
             }
             unique(sfeature);
             unique(sfeature_c);
