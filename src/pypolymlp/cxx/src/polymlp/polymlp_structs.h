@@ -199,14 +199,7 @@ struct Maps {
     MapFromVec ntp_to_global;      // (n, tp) --> ntp_global key
     MapFromVec ntp_global_to_iloc; // (ntp_global, type1) -> ntp_local
 
-    // nlmtpAttrArray nlmtp_attrs;
-    // MapFromVec nlmtp_to_global;      // (n, lm, tp) --> nlmtp_global key
-    // MapFromVec nlmtp_global_to_iloc; // (nlmtp_global, type1) -> nlmtp_local
-
-    MapFromVec nlmtp_to_iloc;   // (n, lm, tp, type1) -> nlmtp_local
-
-    // nlmtpAttrArray nlmtp_attrs_noconj;
-    // vector1i global_to_global_conj;  // nlmtp_global -> nlmtp_global_conj
+    MapFromVec nlmtp_to_iloc;      // (n, lm, tp, type1) -> nlmtp_local
 
     std::vector<MapsType> maps_type;
 
@@ -217,8 +210,6 @@ struct Maps {
         const int n, const vector1i& lms, const vector1i& tps, const int t)
     {
         vector1i local_keys;
-        //local_keys.reserve(lms.size());
-
         vector1i key(4);
         key[0] = n;
         key[3] = t;
@@ -230,33 +221,11 @@ struct Maps {
         return local_keys;
     }
 
-    /*
-    vector1i nlmtp_vec_to_global(const int n, const vector1i& lms, const vector1i& tps){
-        vector1i global_keys;
-        for (size_t i = 0; i < lms.size(); ++i){
-            global_keys.emplace_back(nlmtp_to_global[vector1i({n, lms[i], tps[i]})]);
-        }
-        return global_keys;
-    }
-
-    vector1i nlmtp_global_vec_to_iloc(const vector1i& global_keys, const int& type1){
-        vector1i local_keys;
-        for (const int global: global_keys){
-            vector1i key = {global, type1};
-            local_keys.emplace_back(nlmtp_global_to_iloc[key]);
-        }
-        return local_keys;
-    }
-    */
-
     void clear(){
         for (auto& mt1: maps_type) mt1.clear();
         ntp_to_global = {};
         ntp_global_to_iloc = {};
         nlmtp_to_iloc = {};
-        // nlmtp_to_global = {};
-        // nlmtp_global_to_iloc = {};
-        // global_to_global_conj = {};
     }
 };
 
