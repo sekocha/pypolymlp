@@ -99,6 +99,8 @@ int Features::set_linear_features(const feature_params& fp){
             d_sfeature.order = order;
             d_sfeature.global_id = global_feature_id;
 
+            auto& maps_type = maps.maps_type[t];
+
             for (size_t i = 0; i < lm_list.size(); ++i){
                 double coeff = coeff_list[i];
                 const auto lm = lm_list[i];
@@ -108,6 +110,10 @@ int Features::set_linear_features(const feature_params& fp){
                 SingleTerm single = {coeff, local_ids};
                 sfeature.terms.emplace_back(single);
 
+                auto local_ids_c = get_canonical_rep(maps_type, local_ids);
+                single = {coeff, local_ids_c};
+                sfeature_c.terms.emplace_back(single);
+
                 for (size_t j = 0; j < local_ids.size(); ++j){
                     const int head_id = local_ids[j];
                     const auto& remaining = erase_a_key(local_ids, j);
@@ -115,19 +121,11 @@ int Features::set_linear_features(const feature_params& fp){
                     d_sfeature.terms.emplace_back(d_single);
                 }
 
-                // auto global_ids_c = get_canonical_rep(maps, global_ids);
-                // auto local_ids_c = maps.nlmtp_global_vec_to_iloc(global_ids_c, t);
-                // SingleTerm single = {coeff, local_ids_c};
-                // sfeature_c.terms.emplace_back(single);
-                //auto local_ids_c = maps.nlmtp_global_vec_to_iloc(global_ids, t);
-                //SingleTerm single = {coeff, local_ids_c};
-                sfeature_c.terms.emplace_back(single);
             }
             unique(sfeature);
             unique(sfeature_c);
             unique(d_sfeature);
 
-            auto& maps_type = maps.maps_type[t];
             maps_type.features.emplace_back(sfeature);
             maps_type.features_for_calc.emplace_back(sfeature_c);
             maps_type.d_features.emplace_back(d_sfeature);

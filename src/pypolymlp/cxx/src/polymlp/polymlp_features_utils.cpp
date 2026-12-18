@@ -9,26 +9,24 @@
 #include "polymlp_features_utils.h"
 
 
-vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids){
+vector1i get_canonical_rep(MapsType& maps_type, const vector1i& local_ids){
     /*
         Get canonical representation by using
         real(a_l1m1 * a_l2m2 * ...) = real(a_l1m-1 * a_l2m-2 * ...).
         The sum of {m} must be zero in all invariants,
         so the coefficient (-1)^{m1+m2+..} becomes 1.
     */
-    /*
-    auto ids1 = global_ids;
+    auto ids1 = local_ids;
     std::sort(ids1.begin(), ids1.end());
     vector1i ids2;
     for (const auto& id: ids1)
-         ids2.emplace_back(maps.global_to_global_conj[id]);
+         ids2.emplace_back(maps_type.get_conj_id(id));
     std::sort(ids2.begin(), ids2.end());
     std::set<vector1i> sort;
     sort.insert(ids1);
     sort.insert(ids2);
     const auto& rep = *sort.begin();
     return rep;
-    */
 }
 
 int set_polynomial(Maps& maps, ModelParams& modelp){

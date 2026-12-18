@@ -178,6 +178,9 @@ struct MapsType {
         return nlmtp_attrs[local_id].ilocal_noconj_id;
     }
 
+    int get_conj_id(const int local_id){
+        return nlmtp_attrs[local_id].ilocal_conj_id;
+    }
     int get_n_features(){
         if (features.size() > 0) return features.size();
         return features_pair.size();

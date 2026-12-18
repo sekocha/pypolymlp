@@ -180,6 +180,7 @@ void Mapping::set_nlmtp_attrs(){
         for (int t = 0; t < n_type; ++t){
             auto tp_type = maps.type_pairs[t];
             std::sort(tp_type.begin(), tp_type.end());
+
             vector1i common;
             std::set_intersection(
                 tp_n.begin(), tp_n.end(),

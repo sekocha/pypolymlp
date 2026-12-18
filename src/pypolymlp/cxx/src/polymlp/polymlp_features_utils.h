@@ -12,7 +12,7 @@
 #include "polymlp_structs.h"
 #include "polymlp_model_params.h"
 
-vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids);
+vector1i get_canonical_rep(MapsType& maps_type, const vector1i& local_ids);
 
 int set_polynomial(Maps& maps, ModelParams& modelp);
 
