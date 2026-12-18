@@ -25,10 +25,25 @@ Mapping::Mapping(const struct feature_params& fp){
     else if (fp.feature_type == "gtinv"){
         set_lm_attrs();
         set_nlmtp_attrs();
-        //set_nlmtp_global_attrs();
-        //set_nlmtp_local_attrs();
-        //set_nlmtp_local_conj_ids();
         set_nlmtp_local_attrs_compact();
+    }
+
+    for (int t1 = 0; t1 < n_type; ++t1){
+        auto& maps_type = maps.maps_type[t1];
+        auto& nlmtp_attrs = maps_type.nlmtp_attrs;
+        int i = 0;
+        for (const auto& nlmtp: nlmtp_attrs){
+            std::cout << t1 << " ";
+            std::cout << nlmtp.n << " ";
+            std::cout << nlmtp.n_id << " ";
+            std::cout << nlmtp.tp << " ";
+            std::cout << nlmtp.ilocal_id << " ";
+            std::cout << nlmtp.ilocal_noconj_id << " ";
+            std::cout << nlmtp.jlocal_noconj_id << " ";
+            std::cout << nlmtp.ilocal_conj_id << std::endl;;
+            ++i;
+        }
+
     }
 }
 
@@ -160,7 +175,7 @@ void Mapping::set_nlmtp_attrs(){
     const int n_lm = lm_attrs.size();
     auto& maps_type = maps.maps_type;
 
-    int local_id1(0), local_id2(0), local_noconj_id1(0), local_noconj_id2(0);
+    vector1i local_id(n_type, 0), local_noconj_id(n_type, 0);
     for (int n = 0; n < n_fn; ++n){
         const auto& tp_n = n_to_tp[n];
         for (int lm = 0; lm < n_lm; ++lm){
@@ -171,18 +186,26 @@ void Mapping::set_nlmtp_attrs(){
                 const int type2 = maps.tp_to_types[tp][1];
                 const int n_id = tpn_to_n_id[tp][n];
 
+                const int local_id1 = local_id[type1];
+                const int local_id2 = local_id[type2];
+                const int local_noconj_id1 = local_noconj_id[type1];
+                const int local_noconj_id2 = local_noconj_id[type2];
+
                 vector1i key = {n, lm, tp, type1};
                 maps.nlmtp_to_iloc[key] = local_id1;
 
                 const int local_conj_id1 = local_id1 - conj_subtract;
                 nlmtpAttr nlmtp_type1 = {
                     n, n_id, lm_attr, tp,
-                    local_id1, local_noconj_id1, local_noconj_id2, local_conj_id1};
+                    local_id1,
+                    local_noconj_id1,
+                    local_noconj_id2,
+                    local_conj_id1};
                 maps_type[type1].nlmtp_attrs.emplace_back(nlmtp_type1);
-                ++local_id1;
+                local_id[type1] += 1;
                 if (!lm_attr.is_conj()){
                     maps_type[type1].nlmtp_attrs_noconj.emplace_back(nlmtp_type1);
-                    ++local_noconj_id1;
+                    local_noconj_id[type1] += 1;
                 }
 
                 if (type1 != type2){
@@ -192,12 +215,16 @@ void Mapping::set_nlmtp_attrs(){
                     const int local_conj_id2 = local_id2 - conj_subtract;
                     nlmtpAttr nlmtp_type2 = {
                         n, n_id, lm_attr, tp,
-                        local_id2, local_noconj_id2, local_noconj_id1, local_conj_id2};
+                        local_id2,
+                        local_noconj_id2,
+                        local_noconj_id1,
+                        local_conj_id2};
+
                     maps_type[type2].nlmtp_attrs.emplace_back(nlmtp_type2);
-                    ++local_id2;
+                    local_id[type2] += 1;
                     if (!lm_attr.is_conj()){
                         maps_type[type2].nlmtp_attrs_noconj.emplace_back(nlmtp_type2);
-                        ++local_noconj_id2;
+                        local_noconj_id[type2] += 1;
                     }
                 }
             }

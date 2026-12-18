@@ -62,12 +62,7 @@ struct nlmtpAttr {
     int n;
     int n_id;
     lmAttr lm;
-    //int ylm_key;
     int tp;
-
-//    int global_id;
-//    int global_noconj_id;
-//    int global_conj_id;
 
     int ilocal_id;
     int ilocal_noconj_id;
@@ -157,6 +152,7 @@ struct Term3 {
 
 
 struct MapsType {
+
     ntpAttrArray ntp_attrs;
     nlmtpAttrArray nlmtp_attrs;
     nlmtpAttrArray nlmtp_attrs_noconj;
@@ -221,7 +217,7 @@ struct Maps {
         const int n, const vector1i& lms, const vector1i& tps, const int t)
     {
         vector1i local_keys;
-        local_keys.reserve(lms.size());
+        //local_keys.reserve(lms.size());
 
         vector1i key(4);
         key[0] = n;
