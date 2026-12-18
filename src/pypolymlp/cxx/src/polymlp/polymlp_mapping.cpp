@@ -18,8 +18,7 @@ Mapping::Mapping(const struct feature_params& fp){
     set_type_pairs(fp);
     set_map_n_to_tplist();
     if (fp.feature_type == "pair"){
-        set_ntp_global_attrs();
-        set_ntp_local_attrs();
+        set_ntp_attrs();
         set_ntp_local_attrs_compact();
     }
     else if (fp.feature_type == "gtinv"){
@@ -27,26 +26,6 @@ Mapping::Mapping(const struct feature_params& fp){
         set_nlmtp_attrs();
         set_nlmtp_local_attrs_compact();
     }
-    /*
-    for (int t1 = 0; t1 < n_type; ++t1){
-        auto& maps_type = maps.maps_type[t1];
-        auto& nlmtp_attrs = maps_type.nlmtp_attrs;
-        int i = 0;
-        for (const auto& nlmtp: nlmtp_attrs){
-            std::cout << t1 << " ";
-            std::cout << nlmtp.n << " ";
-            std::cout << nlmtp.n_id << " ";
-            std::cout << nlmtp.lm.l << " ";
-            std::cout << nlmtp.lm.m << " ";
-            std::cout << nlmtp.tp << " ";
-            std::cout << nlmtp.ilocal_id << " ";
-            std::cout << nlmtp.ilocal_noconj_id << " ";
-            std::cout << nlmtp.jlocal_noconj_id << " ";
-            std::cout << nlmtp.ilocal_conj_id << std::endl;;
-            ++i;
-        }
-    }
-    */
 }
 
 Mapping::~Mapping(){}
@@ -91,49 +70,36 @@ void Mapping::set_map_n_to_tplist(){
 
 /**********************************************************************************/
 
-void Mapping::set_ntp_global_attrs(){
-
-    const int n_type_pairs = maps.get_n_type_pairs();
-    int global_id(0);
-    for (int tp = 0; tp < n_type_pairs; ++tp){
-        for (const auto& n: maps.tp_to_n[tp]){
-            const int n_id = tpn_to_n_id[tp][n];
-            ntpAttr ntp = {n, n_id, tp, global_id};
-            maps.ntp_attrs.emplace_back(ntp);
-            maps.ntp_to_global[vector1i({n, tp})] = global_id;
-            ++global_id;
-        }
-    }
-}
-
-void Mapping::set_ntp_local_attrs(){
+void Mapping::set_ntp_attrs(){
 
     auto& maps_type = maps.maps_type;
-    for (const auto& ntp: maps.ntp_attrs){
-        const int tp = ntp.tp;
-        const int type1 = maps.tp_to_types[tp][0];
-        const int type2 = maps.tp_to_types[tp][1];
+    const int n_type_pairs = maps.get_n_type_pairs();
 
-        const int global_id = ntp.global_id;
-        const int local_id1 = maps_type[type1].ntp_attrs.size();
-        const int local_id2 = maps_type[type2].ntp_attrs.size();
+    vector1i local_id(n_type, 0);
+    for (int tp = 0; tp < n_type_pairs; ++tp){
+        for (const auto& n: maps.tp_to_n[tp]){
+            const int type1 = maps.tp_to_types[tp][0];
+            const int type2 = maps.tp_to_types[tp][1];
+            const int n_id = tpn_to_n_id[tp][n];
+            const int local_id1 = local_id[type1];
+            const int local_id2 = local_id[type2];
 
-        auto ntp_type1 = ntp;
-        ntp_type1.ilocal_id = local_id1;
-        ntp_type1.jlocal_id = local_id2;
-        maps_type[type1].ntp_attrs.emplace_back(ntp_type1);
+            vector1i key = {n, tp, type1};
+            maps.ntp_to_iloc[key] = local_id1;
 
-        vector1i key = {global_id, type1};
-        maps.ntp_global_to_iloc[key] = local_id1;
+            ntpAttr ntp1 = {n, n_id, tp, local_id1, local_id2};
+            maps.ntp_attrs.emplace_back(ntp1);
+            maps_type[type1].ntp_attrs.emplace_back(ntp1);
+            local_id[type1] += 1;
 
-        if (type1 != type2){
-            auto ntp_type2 = ntp;
-            ntp_type2.ilocal_id = local_id2;
-            ntp_type2.jlocal_id = local_id1;
-            maps_type[type2].ntp_attrs.emplace_back(ntp_type2);
+            if (type1 != type2){
+                key = {n, tp, type2};
+                maps.ntp_to_iloc[key] = local_id2;
 
-            key = {global_id, type2};
-            maps.ntp_global_to_iloc[key] = local_id2;
+                ntpAttr ntp2 = {n, n_id, tp, local_id2, local_id1};
+                maps_type[type2].ntp_attrs.emplace_back(ntp2);
+                local_id[type2] += 1;
+            }
         }
     }
 }
@@ -186,7 +152,6 @@ void Mapping::set_nlmtp_attrs(){
         }
     }
 
-    int global_id(0), global_noconj_id(0);
     const int n_lm = lm_attrs.size();
     auto& maps_type = maps.maps_type;
 

@@ -49,27 +49,6 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 }
 
 Features::~Features(){}
-/*
-void Features::set_single_term(
-    Maps& maps,
-    const int t1,
-    const double coeff,
-    const vector1i& local_ids,
-    SingleFeature& sfeature,
-    DSingleFeature& d_sfeature)
-{
-    SingleTerm single = {coeff, local_ids};
-    sfeature.terms.emplace_back(single);
-
-    for (size_t j = 0; j < local_ids.size(); ++j){
-        const int head_id = local_ids[j];
-        const auto& remaining = erase_a_key(local_ids, j);
-        DSingleTerm d_single = {coeff, head_id, remaining};
-        d_sfeature.terms.emplace_back(d_single);
-    }
-}
-*/
-
 
 int Features::set_linear_features(const feature_params& fp){
     /*

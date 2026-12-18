@@ -27,8 +27,6 @@ struct ntpAttr {
     int n;
     int n_id;
     int tp;
-    int global_id;
-
     int ilocal_id;
     int jlocal_id;
 };
@@ -199,10 +197,7 @@ struct Maps {
     vector2i tp_to_n;              // type_pair --> conditional n values
     vector3d tp_to_params;         // type_pair -> params
 
-    ntpAttrArray ntp_attrs;
-    MapFromVec ntp_to_global;      // (n, tp) --> ntp_global key
-    MapFromVec ntp_global_to_iloc; // (ntp_global, type1) -> ntp_local
-
+    ntpAttrArray ntp_attrs;        // Used for setting linear terms.
     MapFromVec ntp_to_iloc;        // (n, tp, type1) -> ntp_local
     MapFromVec nlmtp_to_iloc;      // (n, lm, tp, type1) -> nlmtp_local
 
@@ -228,8 +223,7 @@ struct Maps {
 
     void clear(){
         for (auto& mt1: maps_type) mt1.clear();
-        ntp_to_global = {};
-        ntp_global_to_iloc = {};
+        ntp_to_iloc = {};
         nlmtp_to_iloc = {};
     }
 };

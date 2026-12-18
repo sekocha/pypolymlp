@@ -25,8 +25,7 @@ class Mapping {
     void set_type_pairs(const feature_params& fp);
     void set_map_n_to_tplist();
 
-    void set_ntp_global_attrs();
-    void set_ntp_local_attrs();
+    void set_ntp_attrs();
     void set_ntp_local_attrs_compact();
 
     void set_lm_attrs();
