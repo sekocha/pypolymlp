@@ -176,18 +176,13 @@ void Mapping::set_nlmtp_attrs(){
     vector2i tp_size(n_fn, vector1i(n_type));
     for (int n = 0; n < n_fn; ++n){
         auto tp_n = n_to_tp[n];
-        std::sort(tp_n.begin(), tp_n.end());
+        std::unordered_set<int> s(tp_n.begin(), tp_n.end());
         for (int t = 0; t < n_type; ++t){
-            auto tp_type = maps.type_pairs[t];
-            std::sort(tp_type.begin(), tp_type.end());
-
-            vector1i common;
-            std::set_intersection(
-                tp_n.begin(), tp_n.end(),
-                tp_type.begin(), tp_type.end(),
-                std::back_inserter(common)
-            );
-            tp_size[n][t] = common.size();
+            int size = 0;
+            for (const auto& x : maps.type_pairs[t]) {
+                if (s.count(x)) ++size;
+            }
+            tp_size[n][t] = size;
         }
     }
 

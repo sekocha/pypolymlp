@@ -181,6 +181,7 @@ struct MapsType {
     int get_conj_id(const int local_id){
         return nlmtp_attrs[local_id].ilocal_conj_id;
     }
+
     int get_n_features(){
         if (features.size() > 0) return features.size();
         return features_pair.size();
@@ -202,6 +203,7 @@ struct Maps {
     MapFromVec ntp_to_global;      // (n, tp) --> ntp_global key
     MapFromVec ntp_global_to_iloc; // (ntp_global, type1) -> ntp_local
 
+    MapFromVec ntp_to_iloc;        // (n, tp, type1) -> ntp_local
     MapFromVec nlmtp_to_iloc;      // (n, lm, tp, type1) -> nlmtp_local
 
     std::vector<MapsType> maps_type;
