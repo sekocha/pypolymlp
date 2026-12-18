@@ -29,6 +29,28 @@ Mapping::Mapping(const struct feature_params& fp){
         set_nlmtp_local_conj_ids();
         set_nlmtp_local_attrs_compact();
     }
+
+    bool map_print = false;
+
+    if (map_print){
+        for (int t1 = 0; t1 < n_type; ++t1){
+            auto& maps_type = maps.maps_type[t1];
+            auto& nlmtp_attrs = maps_type.nlmtp_attrs;
+            int i = 0;
+            for (const auto& nlmtp: nlmtp_attrs){
+                std::cout << t1 << " ";
+                std::cout << nlmtp.n << " ";
+                std::cout << nlmtp.n_id << " ";
+                std::cout << nlmtp.tp << " ";
+                std::cout << nlmtp.ilocal_id << " ";
+                std::cout << nlmtp.ilocal_noconj_id << " ";
+                std::cout << nlmtp.jlocal_noconj_id << " ";
+                std::cout << nlmtp.ilocal_conj_id << std::endl;;
+                ++i;
+            }
+        }
+    }
+
 }
 
 Mapping::~Mapping(){}
