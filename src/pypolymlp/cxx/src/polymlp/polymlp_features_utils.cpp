@@ -9,18 +9,18 @@
 #include "polymlp_features_utils.h"
 
 
-vector1i get_canonical_rep(Maps& maps, const vector1i& global_ids){
+vector1i get_canonical_rep(MapsType& maps_type, const vector1i& local_ids){
     /*
         Get canonical representation by using
         real(a_l1m1 * a_l2m2 * ...) = real(a_l1m-1 * a_l2m-2 * ...).
         The sum of {m} must be zero in all invariants,
         so the coefficient (-1)^{m1+m2+..} becomes 1.
     */
-    auto ids1 = global_ids;
+    auto ids1 = local_ids;
     std::sort(ids1.begin(), ids1.end());
     vector1i ids2;
     for (const auto& id: ids1)
-         ids2.emplace_back(maps.global_to_global_conj[id]);
+         ids2.emplace_back(maps_type.get_conj_id(id));
     std::sort(ids2.begin(), ids2.end());
     std::set<vector1i> sort;
     sort.insert(ids1);
@@ -67,7 +67,7 @@ int set_polynomial(Maps& maps, ModelParams& modelp){
 }
 
 void unique(SingleFeature& sfeature){
-
+    /* Original code.
     std::set<vector1i> uniq;
     MapFromVec map;
     for (const auto& term: sfeature.terms){
@@ -95,10 +95,33 @@ void unique(SingleFeature& sfeature){
         SingleTerm single = {m.second, uniq_vec[m.first]};
         sfeature.terms.emplace_back(single);
     }
+    */
+
+    if (!sfeature.terms.empty()) {
+        std::sort(sfeature.terms.begin(), sfeature.terms.end(),
+                [](const SingleTerm& a, const SingleTerm& b) {
+                return a.nlmtp_ids < b.nlmtp_ids;
+                });
+
+        size_t write_idx = 0;
+        for (size_t read_idx = 1; read_idx < sfeature.terms.size(); ++read_idx) {
+            if (sfeature.terms[read_idx].nlmtp_ids
+                == sfeature.terms[write_idx].nlmtp_ids) {
+                sfeature.terms[write_idx].coeff += sfeature.terms[read_idx].coeff;
+            } else {
+                ++write_idx;
+                if (write_idx != read_idx) {
+                    sfeature.terms[write_idx] = std::move(sfeature.terms[read_idx]);
+                }
+            }
+        }
+        sfeature.terms.resize(write_idx + 1);
+    }
 }
 
 void unique(DSingleFeature& sfeature){
 
+    /* Origninal code
     std::set<vector1i> uniq;
     MapFromVec map;
     for (const auto& term: sfeature.terms){
@@ -126,5 +149,33 @@ void unique(DSingleFeature& sfeature){
     for (auto& m: smap){
         DSingleTerm single = {m.second, m.first[0], uniq_vec[m.first[1]]};
         sfeature.terms.emplace_back(single);
+    }
+    */
+
+    if (!sfeature.terms.empty()) {
+        std::sort(sfeature.terms.begin(), sfeature.terms.end(),
+                [](const DSingleTerm& a, const DSingleTerm& b) {
+                if (a.head_id != b.head_id) {
+                return a.head_id < b.head_id;
+                }
+                return a.nlmtp_ids < b.nlmtp_ids;
+                });
+
+        size_t write_idx = 0;
+        for (size_t read_idx = 1; read_idx < sfeature.terms.size(); ++read_idx) {
+            if (sfeature.terms[read_idx].head_id
+                == sfeature.terms[write_idx].head_id
+                && sfeature.terms[read_idx].nlmtp_ids
+                == sfeature.terms[write_idx].nlmtp_ids) {
+                sfeature.terms[write_idx].coeff += sfeature.terms[read_idx].coeff;
+            }
+            else {
+                ++write_idx;
+                if (write_idx != read_idx) {
+                    sfeature.terms[write_idx] = std::move(sfeature.terms[read_idx]);
+                }
+            }
+        }
+        sfeature.terms.resize(write_idx + 1);
     }
 }

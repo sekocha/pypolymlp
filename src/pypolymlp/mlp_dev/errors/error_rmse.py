@@ -60,12 +60,7 @@ class PolymlpErrorRMSE(PolymlpErrorBase):
         n_total_atoms = [sum(st.n_atoms) for st in strs]
         energies, forces, stresses = self._eval_properties(strs)
 
-        rmse_e, true_e, pred_e = self._compute_rmse(
-            dataset.energies,
-            energies,
-            normalize=n_total_atoms,
-        )
-        mae_e, _, _ = self._compute_mae(
+        rmse_e, mae_e, true_e, pred_e = self._compute_error_all(
             dataset.energies,
             energies,
             normalize=n_total_atoms,
@@ -76,9 +71,22 @@ class PolymlpErrorRMSE(PolymlpErrorBase):
             mae_f = None
             rmse_percent_f_norm = None
             rmse_f_direction = None
+            rmse_f1, rmse_f2, rmse_f3 = None, None, None
+            mae_f1, mae_f2, mae_f3 = None, None, None
         else:
-            rmse_f, true_f, pred_f = self._compute_rmse(dataset.forces, forces)
-            mae_f, _, _ = self._compute_mae(dataset.forces, forces)
+            rmse_f, mae_f, true_f, pred_f = self._compute_error_all(
+                dataset.forces, forces
+            )
+            rmse_f1, mae_f1 = self._compute_error_threshold(
+                true_f, pred_f, threshold=0.01
+            )
+            rmse_f2, mae_f2 = self._compute_error_threshold(
+                true_f, pred_f, threshold=0.1
+            )
+            rmse_f3, mae_f3 = self._compute_error_threshold(
+                true_f, pred_f, threshold=1.0
+            )
+
             if force_direction:
                 true_f1 = dataset.forces.reshape((-1, 3))
                 pred_f1 = forces.reshape((-1, 3))
@@ -101,12 +109,7 @@ class PolymlpErrorRMSE(PolymlpErrorBase):
             mae_s = None
         else:
             normalize = self._stress_normalize_coeffs(strs, stress_unit)
-            rmse_s, true_s, pred_s = self._compute_rmse(
-                dataset.stresses,
-                stresses,
-                normalize=normalize,
-            )
-            mae_s, _, _ = self._compute_mae(
+            rmse_s, mae_s, true_s, pred_s = self._compute_error_all(
                 dataset.stresses,
                 stresses,
                 normalize=normalize,
@@ -124,6 +127,19 @@ class PolymlpErrorRMSE(PolymlpErrorBase):
         }
         if self._verbose:
             self.print_error(error_dict, key=output_key)
+
+        # error_th_dict = {
+        _ = {
+            "force1": rmse_f1,
+            "force2": rmse_f2,
+            "force3": rmse_f3,
+            "force_mae1": mae_f1,
+            "force_mae2": mae_f2,
+            "force_mae3": mae_f3,
+        }
+        if self._verbose:
+            pass
+            # self.print_error_threshold(error_th_dict, key=output_key)
 
         if log_energy or log_force or log_stress:
             os.makedirs(path_output + "/predictions", exist_ok=True)

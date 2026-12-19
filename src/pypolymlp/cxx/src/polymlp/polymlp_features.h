@@ -57,15 +57,6 @@ class Features {
     vector2i feature_ids;
 
     // std::vector<TypeAttr> attrs;
-
-    void set_single_term(
-        Maps& maps,
-        const int t1,
-        const double coeff,
-        const vector1i& global_ids,
-        SingleFeature& sfeature,
-        DSingleFeature& d_sfeature);
-
     int set_linear_features(const feature_params& fp);
     void set_use_polynomial();
 

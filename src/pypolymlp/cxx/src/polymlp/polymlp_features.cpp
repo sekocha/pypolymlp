@@ -50,27 +50,6 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 
 Features::~Features(){}
 
-void Features::set_single_term(
-    Maps& maps,
-    const int t1,
-    const double coeff,
-    const vector1i& global_ids,
-    SingleFeature& sfeature,
-    DSingleFeature& d_sfeature)
-{
-    const auto local_ids = maps.nlmtp_global_vec_to_iloc(global_ids, t1);
-    SingleTerm single = {coeff, local_ids};
-    sfeature.terms.emplace_back(single);
-
-    for (size_t j = 0; j < local_ids.size(); ++j){
-        const int head_id = local_ids[j];
-        const auto& remaining = erase_a_key(local_ids, j);
-        DSingleTerm d_single = {coeff, head_id, remaining};
-        d_sfeature.terms.emplace_back(d_single);
-    }
-}
-
-
 int Features::set_linear_features(const feature_params& fp){
     /*
         All sets of indices contain conjugate keys.
@@ -99,23 +78,34 @@ int Features::set_linear_features(const feature_params& fp){
             d_sfeature.order = order;
             d_sfeature.global_id = global_feature_id;
 
-            for (size_t i = 0; i < lm_list.size(); ++i){
-                double coeff = coeff_list[i];
-                const auto lm = lm_list[i];
-                auto global_ids = maps.nlmtp_vec_to_global(linear.n, lm, tp_comb);
-                std::sort(global_ids.begin(), global_ids.end());
-                set_single_term(maps, t, coeff, global_ids, sfeature, d_sfeature);
+            auto& maps_type = maps.maps_type[t];
 
-                auto global_ids_c = get_canonical_rep(maps, global_ids);
-                auto local_ids_c = maps.nlmtp_global_vec_to_iloc(global_ids_c, t);
-                SingleTerm single = {coeff, local_ids_c};
-                sfeature_c.terms.emplace_back(single);
+            const size_t n_lm = lm_list.size();
+            sfeature.terms.reserve(n_lm);
+            sfeature_c.terms.reserve(n_lm);
+            d_sfeature.terms.reserve(n_lm * lm_list[0].size());
+
+            for (size_t i = 0; i < n_lm; ++i) {
+                const double coeff = coeff_list[i];
+                const auto& lm = lm_list[i];
+
+                vector1i local_ids;
+                maps.nlmtp_vec_to_iloc(linear.n, lm, tp_comb, t, local_ids);
+
+                sfeature_c.terms.push_back(
+                    {coeff, get_canonical_rep(maps_type, local_ids)});
+
+                const size_t n_ids = local_ids.size();
+                for (size_t j = 0; j < n_ids; ++j) {
+                    d_sfeature.terms.push_back(
+                        {coeff, local_ids[j], erase_a_key(local_ids, j)});
+                }
+                sfeature.terms.push_back({coeff, std::move(local_ids)});
             }
             unique(sfeature);
             unique(sfeature_c);
             unique(d_sfeature);
 
-            auto& maps_type = maps.maps_type[t];
             maps_type.features.emplace_back(sfeature);
             maps_type.features_for_calc.emplace_back(sfeature_c);
             maps_type.d_features.emplace_back(d_sfeature);

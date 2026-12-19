@@ -31,12 +31,12 @@ int FeaturesPair::set_linear_features_pair(){
         const int type1 = types[0];
         const int type2 = types[1];
 
-        vector1i key = {ntp.global_id, type1};
-        int local_id = maps.ntp_global_to_iloc[key];
+        vector1i key = {ntp.n, ntp.tp, type1};
+        int local_id = maps.ntp_to_iloc[key];
         maps.maps_type[type1].features_pair.emplace_back(local_id);
         if (type1 != type2){
-            key = {ntp.global_id, type2};
-            local_id = maps.ntp_global_to_iloc[key];
+            key = {ntp.n, ntp.tp, type2};
+            local_id = maps.ntp_to_iloc[key];
             maps.maps_type[type2].features_pair.emplace_back(local_id);
         }
     }
