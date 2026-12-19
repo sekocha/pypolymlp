@@ -60,26 +60,55 @@ class PolymlpErrorBase(ABC):
         print("prediction:", key, flush=True)
 
         energy = "{0:13.5f}".format(error["energy"] * 1000)
-        print("  rmse_energy:", energy, "(meV/atom)", flush=True)
+        print("  rmse_energy:  ", energy, "(meV/atom)", flush=True)
 
         if error["force"] is not None:
             force = "{0:13.5f}".format(error["force"])
-            print("  rmse_force: ", force, "(eV/ang)", flush=True)
+            print("  rmse_force:   ", force, "(eV/ang)", flush=True)
 
         if error["stress"] is not None:
             stress = "{0:13.5f}".format(error["stress"] * 1000)
-            print("  rmse_stress:", stress, "(meV/atom)", flush=True)
+            print("  rmse_stress:  ", stress, "(meV/atom)", flush=True)
 
         energy = "{0:13.5f}".format(error["energy_mae"] * 1000)
-        print("  mae_energy: ", energy, "(meV/atom)", flush=True)
+        print("  mae_energy:   ", energy, "(meV/atom)", flush=True)
 
         if error["force_mae"] is not None:
             force = "{0:13.5f}".format(error["force_mae"])
-            print("  mae_force:  ", force, "(eV/ang)", flush=True)
+            print("  mae_force:    ", force, "(eV/ang)", flush=True)
 
         if error["stress_mae"] is not None:
             stress = "{0:13.5f}".format(error["stress_mae"] * 1000)
-            print("  mae_stress: ", stress, "(meV/atom)", flush=True)
+            print("  mae_stress:   ", stress, "(meV/atom)", flush=True)
+
+        return self
+
+    def print_error_threshold(self, error: dict, key: str = "train"):
+        """Print prediction errors within threshold."""
+        if error["force1"] is not None:
+            force = "{0:5.5f}".format(error["force1"])
+            print("  rmse_force (< 0.01 eV/ang):", force, "(eV/ang)", flush=True)
+
+        if error["force2"] is not None:
+            force = "{0:5.5f}".format(error["force2"])
+            print("  rmse_force (< 0.1 eV/ang): ", force, "(eV/ang)", flush=True)
+
+        if error["force3"] is not None:
+            force = "{0:5.5f}".format(error["force3"])
+            print("  rmse_force (< 1.0 eV/ang): ", force, "(eV/ang)", flush=True)
+
+        if error["force_mae1"] is not None:
+            force = "{0:5.5f}".format(error["force_mae1"])
+            print("  mae_force  (< 0.01 eV/ang):", force, "(eV/ang)", flush=True)
+
+        if error["force_mae2"] is not None:
+            force = "{0:5.5f}".format(error["force_mae2"])
+            print("  mae_force  (< 0.1 eV/ang): ", force, "(eV/ang)", flush=True)
+
+        if error["force_mae3"] is not None:
+            force = "{0:5.5f}".format(error["force_mae3"])
+            print("  mae_force  (< 1.0 eV/ang): ", force, "(eV/ang)", flush=True)
+
         return self
 
     def write_error_yaml(
@@ -202,6 +231,40 @@ class PolymlpErrorBase(ABC):
 
         mae = np.mean(np.abs(true - pred))
         return (mae, true, pred)
+
+    def _compute_error_all(
+        self,
+        true_values: np.ndarray,
+        pred_values: np.ndarray,
+        normalize: Optional[np.ndarray] = None,
+    ):
+        """Compute RMSE, MAE, and percentage error."""
+        if normalize is None:
+            true = true_values
+            pred = pred_values
+        else:
+            true = true_values / np.array(normalize)
+            pred = pred_values / np.array(normalize)
+
+        rms = rmse(true, pred)
+        mae = np.mean(np.abs(true - pred))
+        return (rms, mae, true, pred)
+
+    def _compute_error_threshold(
+        self,
+        true: np.ndarray,
+        pred: np.ndarray,
+        threshold: float = 0.1,
+    ):
+        """Compute errors for properties within threshold."""
+        match = np.abs(true) < threshold
+        if np.all(match == False):
+            return (None, None)
+
+        tm, pm = true[match], pred[match]
+        rms = rmse(tm, pm)
+        mae = np.mean(np.abs(tm - pm))
+        return (rms, mae)
 
     def _generate_output_key(
         self,

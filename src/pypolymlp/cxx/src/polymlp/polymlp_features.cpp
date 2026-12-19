@@ -24,13 +24,10 @@ Features::Features(){}
 Features::Features(const feature_params& fp, const bool use_potential_i = false)
     :use_potential(use_potential_i)
 {
-    std::cout << "FEATURE START" << std::endl;
     n_type = fp.n_type;
     mapping = Mapping(fp);
     auto& maps = mapping.get_maps();
-    std::cout << "MAP FIN" << std::endl;
     modelp = ModelParams(fp, maps);
-    std::cout << "MODELP FIN" << std::endl;
 
     const int gtinv_order = (*(fp.l_comb.end() - 1)).size();
     if (use_potential){
@@ -44,11 +41,9 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
     }
 
     set_linear_features(fp);
-    std::cout << "LINEAR FIMISHE" << std::endl;
     n_variables = set_polynomial(maps, modelp);
 
     if (use_potential) set_use_polynomial();
-    std::cout << "FEATURE FIMISHE" << std::endl;
 
     // if (!use_potential) set_prod_functions();
 }
