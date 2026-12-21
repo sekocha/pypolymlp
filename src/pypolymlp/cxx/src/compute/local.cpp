@@ -131,16 +131,15 @@ void Local::compute_anlmtp_d(
     const auto& tp_to_params = maps.tp_to_params;
 
     auto& maps_type = maps.maps_type[type1];
-    auto& nlmtp_attrs = maps_type.nlmtp_attrs;
+    const int nlmtp_size = maps_type.nlmtp_size;
+    const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
     const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
 
-//    const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_noconj_tp;
-
-    anlmtp = vector1dc(nlmtp_attrs.size(), 0.0);
-    anlmtp_dfx = vector2dc(nlmtp_attrs.size(), vector1dc(n_atom, 0.0));
-    anlmtp_dfy = vector2dc(nlmtp_attrs.size(), vector1dc(n_atom, 0.0));
-    anlmtp_dfz = vector2dc(nlmtp_attrs.size(), vector1dc(n_atom, 0.0));
-    anlmtp_ds = vector2dc(nlmtp_attrs.size(), vector1dc(6, 0.0));
+    anlmtp = vector1dc(nlmtp_size, 0.0);
+    anlmtp_dfx = vector2dc(nlmtp_size, vector1dc(n_atom, 0.0));
+    anlmtp_dfy = vector2dc(nlmtp_size, vector1dc(n_atom, 0.0));
+    anlmtp_dfz = vector2dc(nlmtp_size, vector1dc(n_atom, 0.0));
+    anlmtp_ds = vector2dc(nlmtp_size, vector1dc(6, 0.0));
 
     int atom2;
     double dx,dy,dz,dis;
@@ -213,8 +212,7 @@ void Local::compute_anlmtp_d(
             for (size_t k = 0; k < n_atom; ++k)
                 anlmtp_dfy[id1][k] = cc_coeff * std::conj(anlmtp_dfy[id2][k]);
             for (size_t k = 0; k < n_atom; ++k)
-                anlmtp_dfz[id1][k] = cc_coeff * std::conj(anlmtp_dfz[id2][k]);
-            for (size_t k = 0; k < 6; ++k)
+                anlmtp_dfz[id1][k] = cc_coeff * std::conj(anlmtp_dfz[id2][k]); for (size_t k = 0; k < 6; ++k)
                 anlmtp_ds[id1][k] = cc_coeff * std::conj(anlmtp_ds[id2][k]);
         }
     }

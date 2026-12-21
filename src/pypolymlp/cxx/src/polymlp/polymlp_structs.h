@@ -154,6 +154,8 @@ struct MapsType {
     ntpAttrArray ntp_attrs;
     nlmtpAttrArray nlmtp_attrs;
     nlmtpAttrArray nlmtp_attrs_noconj;
+    int nlmtp_size;
+    int nlmtp_noconj_size;
 
     std::vector<std::vector<ntpAttrCompact>> ntp_attrs_tp;
     std::vector<std::vector<nlmtpAttrCompact>> nlmtp_attrs_noconj_tp;
@@ -186,7 +188,14 @@ struct MapsType {
     }
 
     void clear(){
-        features = {};
+        //features.clear();
+        //features.shrink_to_fit();
+        //d_features.clear();
+        //d_features.shrink_to_fit();
+        //nlmtp_attrs.clear();
+        //nlmtp_attrs.shrink_to_fit();
+        //polynomial.clear();
+        //polynomial.shrink_to_fit();
     }
 };
 

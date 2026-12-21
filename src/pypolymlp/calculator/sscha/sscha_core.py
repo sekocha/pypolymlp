@@ -59,7 +59,7 @@ class SSCHACore(SSCHAParams):
             self._sscha_params.print_unitcell()
             self._sscha_params.print_params()
 
-        self._symfc_penalty = 1e-7
+        self._symfc_penalty = None if self._symfc_use_gradient_solver else 1e-7
         self._null_space_basis_sup = None
 
         self._supercell, self._phonopy = self._set_supercell_and_phonopy()

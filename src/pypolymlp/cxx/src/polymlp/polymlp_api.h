@@ -59,13 +59,6 @@ class PolymlpAPI {
         vector1dc& anlmtp
     );
 
-    int compute_anlmtp_conjugate(
-        const vector2d& anlmtp_r,
-        const vector2d& anlmtp_i,
-        const int type1,
-        vector2dc& anlmtp
-    );
-
     int compute_features(
         const vector1d& antp,
         const int type1,

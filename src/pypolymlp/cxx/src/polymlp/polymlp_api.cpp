@@ -85,10 +85,9 @@ int PolymlpAPI::compute_anlmtp_conjugate(
 
     const auto& maps = get_maps();
     const auto& maps_type = maps.maps_type[type1];
-    const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
     const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
 
-    anlmtp = vector1dc(nlmtp_attrs.size(), 0.0);
+    anlmtp = vector1dc(maps_type.nlmtp_size, 0.0);
     int idx(0);
     for (const auto& nlmtp: nlmtp_attrs_noconj){
         const auto& cc_coeff = nlmtp.lm.cc_coeff();
@@ -100,41 +99,6 @@ int PolymlpAPI::compute_anlmtp_conjugate(
     }
     return 0;
 }
-
-
-int PolymlpAPI::compute_anlmtp_conjugate(
-    const vector2d& anlmtp_r,
-    const vector2d& anlmtp_i,
-    const int type1,
-    vector2dc& anlmtp
-){
-
-    const auto& maps = get_maps();
-    const auto& maps_type = maps.maps_type[type1];
-    const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
-    const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
-
-    const int n_col = anlmtp_r[0].size();
-    anlmtp = vector2dc(nlmtp_attrs.size(), vector1dc(n_col, 0.0));
-    int idx(0);
-    double rval, ival;
-    for (const auto& nlmtp: nlmtp_attrs_noconj){
-        const auto& cc_coeff = nlmtp.lm.cc_coeff();
-        auto& anlmtp1 = anlmtp[nlmtp.ilocal_id];
-        auto& anlmtp2 = anlmtp[nlmtp.ilocal_conj_id];
-        for (size_t k = 0; k < n_col; ++k){
-            rval = anlmtp_r[idx][k];
-            ival = anlmtp_i[idx][k];
-            anlmtp1[k] = {rval, ival};
-            anlmtp2[k] = {cc_coeff * rval, - cc_coeff * ival};
-            //anlmtp[nlmtp.ilocal_id][k] = {rval, ival};
-            //anlmtp[nlmtp.ilocal_conj_id][k] = {cc_coeff * rval, - cc_coeff * ival};
-        }
-        ++idx;
-    }
-    return 0;
-}
-
 
 int PolymlpAPI::compute_features(
     const vector1d& antp,

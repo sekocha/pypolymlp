@@ -29,6 +29,9 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
 
     set_force_terms(pot);
     set_potential_attrs(pot);
+
+    auto& maps = f_obj.get_maps();
+    maps.clear();
 }
 
 Potential::~Potential(){}
@@ -62,11 +65,13 @@ int Potential::set_potential_attrs(const vector1d& pot){
             }
         }
 
+        /*
         const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
         for (int nlmtp_id = 0; nlmtp_id < n_head_ids; ++nlmtp_id){
             int n_id = nlmtp_attrs_noconj[nlmtp_id].n_id;
             accum_target[nlmtp_id].n_id = n_id;
         }
+        */
         compute_prod[t1] = ComputeProd(accum_target);
 
         int feature_id = 0;
@@ -122,7 +127,7 @@ void Potential::compute_sum(
     prod_sum_e = vector1dc(nlmtp_size, 0.0);
     prod_sum_f = vector1dc(nlmtp_size, 0.0);
 
-    // auto t1 = std::chrono::high_resolution_clock::now();
+    //auto t1 = std::chrono::high_resolution_clock::now();
 
     auto& compute_prod_t = compute_prod[type1];
     compute_prod_t.compute(anlmtp, prod_sum_e, prod_sum_f);
