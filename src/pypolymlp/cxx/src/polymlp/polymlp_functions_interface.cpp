@@ -98,34 +98,7 @@ void get_ylm_(
     );
 }
 
-
-void get_ylm_polar(
-    const double polar,
-    const double azimuthal,
-    const int lmax,
-    vector1dc& ylm){
-
-    /*** deprecated ***/
-    SphericalHarmonicsDep sh(lmax);
-    sh.compute_ylm(cos(polar), azimuthal, ylm);
-}
-
-void get_ylm_polar(
-    const double r,
-    const double polar,
-    const double azimuthal,
-    const int lmax,
-    vector1dc& ylm,
-    vector1dc& ylm_dx,
-    vector1dc& ylm_dy,
-    vector1dc& ylm_dz){
-
-    /*** deprecated ***/
-    SphericalHarmonicsDep sh(lmax);
-    sh.compute_ylm(cos(polar), azimuthal, ylm);
-    sh.compute_ylm_der(cos(polar), azimuthal, r, ylm_dx, ylm_dy, ylm_dz);
-}
-
+/* deprecated */
 vector1d cartesian_to_spherical_(const vector1d& v){
 
     double r, theta, phi;
@@ -135,6 +108,7 @@ vector1d cartesian_to_spherical_(const vector1d& v){
     return vector1d {theta, phi};
 }
 
+/* deprecated */
 vector1d cartesian_to_spherical_(const double x, const double y, const double z){
 
     double r, theta, phi;
