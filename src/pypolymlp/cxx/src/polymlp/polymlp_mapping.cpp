@@ -202,6 +202,7 @@ void Mapping::set_nlmtp_attrs(){
                         local_conj_id2};
 
                     maps_type[type2].nlmtp_attrs.emplace_back(nlmtp_type2);
+                    maps_type[type2].nlmtp_size += 1;
                     local_id[type2] += 1;
                     if (!lm_attr.is_conj()){
                         maps_type[type2].nlmtp_attrs_noconj.emplace_back(nlmtp_type2);
@@ -211,6 +212,11 @@ void Mapping::set_nlmtp_attrs(){
             }
         }
     }
+    for (int type1 = 0; type1 < n_type; ++type1){
+        maps_type[type1].nlmtp_size = local_id[type1];
+    }
+    //    maps_type[type1].nlmtp_size = maps_type[type1].nlmtp_attrs.size();
+    //}
 }
 
 void Mapping::set_nlmtp_local_attrs_compact(){

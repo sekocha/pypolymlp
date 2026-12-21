@@ -154,6 +154,7 @@ struct MapsType {
     ntpAttrArray ntp_attrs;
     nlmtpAttrArray nlmtp_attrs;
     nlmtpAttrArray nlmtp_attrs_noconj;
+    int nlmtp_size;
 
     std::vector<std::vector<ntpAttrCompact>> ntp_attrs_tp;
     std::vector<std::vector<nlmtpAttrCompact>> nlmtp_attrs_noconj_tp;
