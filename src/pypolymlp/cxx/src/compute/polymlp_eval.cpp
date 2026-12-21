@@ -230,7 +230,6 @@ void PolymlpEval::eval_gtinv(
 
         type1 = types[i];
         const auto& maps_type = maps.maps_type[type1];
-        const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_noconj_tp;
 
         auto [begin, end] = neigh.range(i);
         for (int k = begin; k < end; ++k) {
@@ -248,42 +247,158 @@ void PolymlpEval::eval_gtinv(
             get_fn_(dis, fp, params, fn, fn_d);
             get_ylm_(dis, dx, dy, dz, fp.maxl, ylm, ylm_dx, ylm_dy, ylm_dz);
 
-            e_ij = 0.0, fx = 0.0, fy = 0.0, fz = 0.0;
-            const auto& attrs = nlmtp_attrs1[tp];
-            for (const auto& nlmtp : attrs){
-                const int nid = nlmtp.n_id;
-                double fn_val = fn[nid];
-                if (fn_val < 1e-20)
-                    continue;
+            /* Original code.
+            const auto& ylm_groups = maps_type.ylm_groups[tp];
+            const auto& grp_terms  = maps_type.nlmtp_grp_terms[tp];
 
-                const int ylmkey = nlmtp.ylm_key;
-                const int idx_i = nlmtp.ilocal_noconj_id;
-                const int idx_j = nlmtp.jlocal_noconj_id;
-                val = fn_val * ylm[ylmkey];
-                d1 = fn_d[nid] * ylm[ylmkey] / dis;
-                valx = - (d1 * dx + fn_val * ylm_dx[ylmkey]);
-                valy = - (d1 * dy + fn_val * ylm_dy[ylmkey]);
-                valz = - (d1 * dz + fn_val * ylm_dz[ylmkey]);
+            const auto& pe_i = prod_sum_e[i];
+            const auto& pe_j = prod_sum_e[j];
+            const auto& pf_i = prod_sum_f[i];
+            const auto& pf_j = prod_sum_f[j];
 
-                const auto& prod_ei = prod_sum_e[i][idx_i];
-                const auto& prod_ej = prod_sum_e[j][idx_j];
-                const auto& prod_fi = prod_sum_f[i][idx_i];
-                const auto& prod_fj = prod_sum_f[j][idx_j];
-                const dc sum_e = prod_ei + prod_ej * nlmtp.sign_j;
-                const dc sum_f = prod_fi + prod_fj * nlmtp.sign_j;
-                const double factor = (nlmtp.m == 0) ? 0.5 : 1.0;
+            double e_ij  = 0.0;
+            double r_acc = 0.0;
+            double fx    = 0.0;
+            double fy    = 0.0;
+            double fz    = 0.0;
 
-                const dc scaled_sum_e = sum_e * factor;
-                const dc scaled_sum_f = sum_f * factor;
-                e_ij += prod_real(val,  scaled_sum_e);
-                fx   += prod_real(valx, scaled_sum_f);
-                fy   += prod_real(valy, scaled_sum_f);
-                fz   += prod_real(valz, scaled_sum_f);
+            for (const auto& grp : ylm_groups) {
+                const double sign_j = grp.is_l_even ? 1.0 : -1.0;
+
+                dc sum_e(0.0, 0.0);
+                dc sum_f(0.0, 0.0);
+                dc sum_fd(0.0, 0.0);
+
+                for (int gid = grp.begin; gid < grp.end; ++gid) {
+                    const auto& t = grp_terms[gid];
+                    const double fn_val = fn[t.n_id];
+                    if (fn_val < 1e-20) continue;
+
+                    const dc pair_e = pe_i[t.idx_i] + sign_j * pe_j[t.idx_j];
+                    const dc pair_f = pf_i[t.idx_i] + sign_j * pf_j[t.idx_j];
+
+                    sum_e  += fn_val       * pair_e;
+                    sum_f  += fn_val       * pair_f;
+                    sum_fd += fn_d[t.n_id] * pair_f;
+                }
+
+                if (grp.is_m_zero) {
+                    sum_e  *= 0.5;
+                    sum_f  *= 0.5;
+                    sum_fd *= 0.5;
+                }
+
+                const int ylmkey = grp.ylm_key;
+                const dc& y = ylm[ylmkey];
+
+                e_ij  += prod_real(y,              sum_e);
+                r_acc += prod_real(y,              sum_fd);
+                fx    += prod_real(ylm_dx[ylmkey], sum_f);
+                fy    += prod_real(ylm_dy[ylmkey], sum_f);
+                fz    += prod_real(ylm_dz[ylmkey], sum_f);
             }
+
+            if (r_acc != 0.0) {
+                const double r_coeff = r_acc / dis;
+                fx += r_coeff * dx;
+                fy += r_coeff * dy;
+                fz += r_coeff * dz;
+            }
+            */
+            const auto& ylm_groups = maps_type.ylm_groups[tp];
+            const auto& grp_terms = maps_type.nlmtp_grp_terms[tp];
+
+            const auto& pe_i = prod_sum_e[i];
+            const auto& pe_j = prod_sum_e[j];
+            const auto& pf_i = prod_sum_f[i];
+            const auto& pf_j = prod_sum_f[j];
+
+            double e_ij = 0.0;
+            double r_acc = 0.0;
+            double fx    = 0.0;
+            double fy    = 0.0;
+            double fz    = 0.0;
+
+            for (const auto& grp : ylm_groups) {
+                double ae_r  = 0.0, ae_i  = 0.0;
+                double af_r  = 0.0, af_i  = 0.0;
+                double afd_r = 0.0, afd_i = 0.0;
+
+                if (grp.is_l_even) {
+                    for (int gid = grp.begin; gid < grp.end; ++gid) {
+                        const auto& t = grp_terms[gid];
+                        const double fn_val = fn[t.n_id];
+                        if (fn_val < 1e-20) continue;
+                        const double fn_d_val = fn_d[t.n_id];
+
+                        const dc& pei = pe_i[t.idx_i];
+                        const dc& pej = pe_j[t.idx_j];
+                        const dc& pfi = pf_i[t.idx_i];
+                        const dc& pfj = pf_j[t.idx_j];
+
+                        const double se_r = pei.real() + pej.real();
+                        const double se_i = pei.imag() + pej.imag();
+                        const double sf_r = pfi.real() + pfj.real();
+                        const double sf_i = pfi.imag() + pfj.imag();
+
+                        ae_r  += fn_val   * se_r;
+                        ae_i  += fn_val   * se_i;
+                        af_r  += fn_val   * sf_r;
+                        af_i  += fn_val   * sf_i;
+                        afd_r += fn_d_val * sf_r;
+                        afd_i += fn_d_val * sf_i;
+                    }
+                } else {
+                    for (int gid = grp.begin; gid < grp.end; ++gid) {
+                        const auto& t = grp_terms[gid];
+                        const double fn_val = fn[t.n_id];
+                        if (fn_val < 1e-20) continue;
+                        const double fn_d_val = fn_d[t.n_id];
+
+                        const dc& pei = pe_i[t.idx_i];
+                        const dc& pej = pe_j[t.idx_j];
+                        const dc& pfi = pf_i[t.idx_i];
+                        const dc& pfj = pf_j[t.idx_j];
+
+                        const double se_r = pei.real() - pej.real();
+                        const double se_i = pei.imag() - pej.imag();
+                        const double sf_r = pfi.real() - pfj.real();
+                        const double sf_i = pfi.imag() - pfj.imag();
+
+                        ae_r  += fn_val   * se_r;
+                        ae_i  += fn_val   * se_i;
+                        af_r  += fn_val   * sf_r;
+                        af_i  += fn_val   * sf_i;
+                        afd_r += fn_d_val * sf_r;
+                        afd_i += fn_d_val * sf_i;
+                    }
+                }
+
+                const int ylmkey = grp.ylm_key;
+                const double c = grp.is_m_zero ? 0.5 : 1.0;
+                const dc ae(ae_r, ae_i);
+                const dc af(af_r, af_i);
+                const dc afd(afd_r, afd_i);
+                const dc& y = ylm[ylmkey];
+
+                e_ij  += c * prod_real(y,              ae);
+                r_acc += c * prod_real(y,              afd);
+                fx    += c * prod_real(ylm_dx[ylmkey], af);
+                fy    += c * prod_real(ylm_dy[ylmkey], af);
+                fz    += c * prod_real(ylm_dz[ylmkey], af);
+            }
+
+            if (fabs(r_acc) > 1e-20) {
+                const double r_coeff = r_acc / dis;
+                fx += r_coeff * dx;
+                fy += r_coeff * dy;
+                fz += r_coeff * dz;
+            }
+
             e_array[i][jj] = e_ij;
-            fx_array[i][jj] = fx;
-            fy_array[i][jj] = fy;
-            fz_array[i][jj] = fz;
+            fx_array[i][jj] = - fx;
+            fy_array[i][jj] = - fy;
+            fz_array[i][jj] = - fz;
         }
     }
     collect_properties(

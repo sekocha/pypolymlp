@@ -220,22 +220,59 @@ void Mapping::set_nlmtp_attrs(){
 
 void Mapping::set_nlmtp_local_attrs_compact(){
 
+    const int n_lm = lm_attrs.size();
     auto& maps_type = maps.maps_type;
     const int n_type_pairs = maps.get_n_type_pairs();
     for (int type1 = 0; type1 < n_type; ++type1){
         maps_type[type1].nlmtp_attrs_noconj_tp.resize(n_type_pairs);
+
+        std::vector<std::vector<std::vector<NlmtpTerm>>> terms(n_type_pairs);
+        for (int tp = 0; tp < n_type_pairs; ++tp) terms[tp].resize(n_lm);
+        maps_type[type1].ylm_groups.resize(n_type_pairs);
+
         const auto& nlmtp_attrs1 = maps_type[type1].nlmtp_attrs_noconj;
         for (const auto& nlmtp: nlmtp_attrs1){
             const int tp = nlmtp.tp;
             nlmtpAttrCompact nlmtp_compact = {
-                nlmtp.n_id,
-                nlmtp.lm.ylm_key,
-                nlmtp.lm.m,
-                nlmtp.lm.sign_j(),
+                static_cast<uint8_t>(nlmtp.n_id),
+                static_cast<uint16_t>(nlmtp.lm.ylm_key),
+                nlmtp.lm.m == 0,
+                nlmtp.lm.l % 2 == 0,
                 nlmtp.ilocal_noconj_id,
                 nlmtp.jlocal_noconj_id
             };
             maps_type[type1].nlmtp_attrs_noconj_tp[tp].emplace_back(nlmtp_compact);
+
+            NlmtpTerm nlterm = {
+                nlmtp.n_id, nlmtp.ilocal_noconj_id, nlmtp.jlocal_noconj_id};
+            terms[tp][nlmtp.lm.ylm_key].emplace_back(nlterm);
+
+            if (terms[tp][nlmtp.lm.ylm_key].size() == 1){
+                YlmGroup group = {
+                    nlmtp.lm.ylm_key, nlmtp.lm.m == 0, nlmtp.lm.l % 2 == 0};
+                maps_type[type1].ylm_groups[tp].emplace_back(group);
+            }
+        }
+
+        maps_type[type1].nlmtp_grp_terms.resize(n_type_pairs);
+        for (int tp = 0; tp < n_type_pairs; ++tp) {
+            auto& groups_tp = maps_type[type1].ylm_groups[tp];
+            int ylm = 0;
+            int begin = 0;
+            int end;
+            for (const auto& t1: terms[tp]){
+                int size = t1.size();
+                if (size == 0) continue;
+
+                for (const auto& t2: t1){
+                    maps_type[type1].nlmtp_grp_terms[tp].emplace_back(t2);
+                }
+                end = begin + size;
+                groups_tp[ylm].begin = begin;
+                groups_tp[ylm].end = end;
+                begin = end;
+                ++ylm;
+            }
         }
     }
 }
