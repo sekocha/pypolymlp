@@ -29,6 +29,9 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
 
     set_force_terms(pot);
     set_potential_attrs(pot);
+
+    auto& maps = f_obj.get_maps();
+    maps.clear();
 }
 
 Potential::~Potential(){}
@@ -127,12 +130,12 @@ void Potential::compute_sum(
     auto& compute_prod_t = compute_prod[type1];
     compute_prod_t.compute(anlmtp, prod_sum_e, prod_sum_f);
 
-    //auto t2 = std::chrono::high_resolution_clock::now();
+    // auto t2 = std::chrono::high_resolution_clock::now();
 
     vector1d feature_vals;
     f_obj.compute_features(anlmtp, type1, feature_vals);
 
-    //auto t3 = std::chrono::high_resolution_clock::now();
+    // auto t3 = std::chrono::high_resolution_clock::now();
 
     const auto& d_features = maps_type.d_features_noconj;
     accumulate_polynomial_sums(

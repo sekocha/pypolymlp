@@ -187,6 +187,7 @@ struct MapsType {
 
     void clear(){
         features = {};
+        d_features = {};
     }
 };
 
