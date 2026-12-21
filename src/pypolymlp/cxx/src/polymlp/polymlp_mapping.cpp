@@ -214,9 +214,8 @@ void Mapping::set_nlmtp_attrs(){
     }
     for (int type1 = 0; type1 < n_type; ++type1){
         maps_type[type1].nlmtp_size = local_id[type1];
+        maps_type[type1].nlmtp_noconj_size = local_noconj_id[type1];
     }
-    //    maps_type[type1].nlmtp_size = maps_type[type1].nlmtp_attrs.size();
-    //}
 }
 
 void Mapping::set_nlmtp_local_attrs_compact(){

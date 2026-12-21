@@ -85,7 +85,6 @@ int PolymlpAPI::compute_anlmtp_conjugate(
 
     const auto& maps = get_maps();
     const auto& maps_type = maps.maps_type[type1];
-    //const auto& nlmtp_attrs = maps_type.nlmtp_attrs;
     const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
 
     anlmtp = vector1dc(maps_type.nlmtp_size, 0.0);
