@@ -200,14 +200,16 @@ void PolymlpEval::eval_gtinv(
     vector1d& stress){
 
     vector2dc prod_sum_e, prod_sum_f;
-    //auto t1 = std::chrono::high_resolution_clock::now();
+    auto t1 = std::chrono::high_resolution_clock::now();
     compute_sum_of_prod_anlmtp(types, neigh, prod_sum_e, prod_sum_f);
-    //auto t2 = std::chrono::high_resolution_clock::now();
+    auto t2 = std::chrono::high_resolution_clock::now();
 
     const auto& fp = polymlp_api.get_fp();
     const auto& maps = polymlp_api.get_maps();
     const auto& type_pairs = maps.type_pairs;
     const auto& tp_to_params = maps.tp_to_params;
+    const int n_fn = fp.params.size();
+    const int n_lm_half_ = (fp.maxl + 1) * (fp.maxl + 2) / 2;
 
     vector2d e_array(n_atom),fx_array(n_atom),fy_array(n_atom),fz_array(n_atom);
     for (int i = 0; i < n_atom; ++i) {
@@ -218,7 +220,7 @@ void PolymlpEval::eval_gtinv(
         fz_array[i].resize(jsize);
     }
 
-    //auto t3 = std::chrono::high_resolution_clock::now();
+    auto t3 = std::chrono::high_resolution_clock::now();
 
     #ifdef _OPENMP
     #pragma omp parallel for schedule(guided) if (use_openmp)
@@ -228,9 +230,9 @@ void PolymlpEval::eval_gtinv(
         double dx, dy, dz, dis;
         double e_ij, fx, fy, fz;
         dc val, valx, valy, valz, d1;
-        vector1d fn(fp.params.size());
-        vector1d fn_d(fp.params.size());
-        vector1dc ylm, ylm_dx, ylm_dy, ylm_dz;
+        vector1d fn(n_fn), fn_d(n_fn);
+        vector1dc ylm(n_lm_half_), ylm_dx(n_lm_half_),
+                  ylm_dy(n_lm_half_), ylm_dz(n_lm_half_);
 
         type1 = types[i];
         const auto& maps_type = maps.maps_type[type1];
@@ -405,17 +407,17 @@ void PolymlpEval::eval_gtinv(
             fz_array[i][jj] = - fz;
         }
     }
-    //auto t4 = std::chrono::high_resolution_clock::now();
+    auto t4 = std::chrono::high_resolution_clock::now();
     collect_properties(
         e_array, fx_array, fy_array, fz_array, neigh,
         energy, forces, stress
     );
-    //auto t5 = std::chrono::high_resolution_clock::now();
-    //auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
-    //auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
-    //auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t5 - t4);
-    //std::cout << dur1.count() << " " << dur2.count() << " "
-    //    << dur3.count() << std::endl;
+    auto t5 = std::chrono::high_resolution_clock::now();
+    auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+    auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
+    auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t5 - t4);
+    std::cout << dur1.count() << " " << dur2.count() << " "
+        << dur3.count() << std::endl;
 }
 
 
@@ -476,6 +478,7 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
     const auto& maps = polymlp_api.get_maps();
     const auto& type_pairs = maps.type_pairs;
     const auto& tp_to_params = maps.tp_to_params;
+    const int n_lm_half_ = (fp.maxl + 1) * (fp.maxl + 2) / 2;
 
     vector1i offset_full, neighbor_full;
     vector1d dx_full, dy_full, dz_full;
@@ -487,9 +490,8 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
     for (int i = 0; i < n_atom; ++i) {
         auto t1 = std::chrono::high_resolution_clock::now();
         int type1, type2, tp;
-        double dx, dy, dz, dis;
         vector1d fn(fp.params.size());
-        vector1dc ylm; dc val;
+        vector1dc ylm(n_lm_half_);
 
         type1 = types[i];
         const auto& maps_type = maps.maps_type[type1];
@@ -501,11 +503,11 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
         vector1d anlmtp_r(nlmtp_noconj_size, 0.0);
         vector1d anlmtp_i(nlmtp_noconj_size, 0.0);
         for (int k = offset_full[i]; k < offset_full[i + 1]; ++k){
-            int j = neighbor_full[k];
-            dx = - dx_full[k];
-            dy = - dy_full[k];
-            dz = - dz_full[k];
-            dis = sqrt(dx*dx + dy*dy + dz*dz);
+            const int j = neighbor_full[k];
+            const double dx = - dx_full[k];
+            const double dy = - dy_full[k];
+            const double dz = - dz_full[k];
+            const double dis = sqrt(dx*dx + dy*dy + dz*dz);
             if (dis >= fp.cutoff)
                 continue;
 
@@ -518,16 +520,17 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
             const auto& grps = n_groups1[tp];
             const auto& attrs = nlmtp_attrs1[tp];
             for (const auto& g : grps){
-                double val_fn = fn[g.n_id];
+                const double val_fn = fn[g.n_id];
                 if (val_fn < 1e-20) continue;
 
                 for (int nlmtp_id = g.begin; nlmtp_id < g.end; ++nlmtp_id){
                     const auto& nlmtp = attrs[nlmtp_id];
                     const int idx_i = nlmtp.idx_i;
-                    dc& val_ylm = ylm[nlmtp.ylm_key];
-                    val = val_fn * val_ylm;
-                    anlmtp_r[idx_i] += val.real();
-                    anlmtp_i[idx_i] += val.imag();
+                    const dc& val_ylm = ylm[nlmtp.ylm_key];
+                    const double val_r = val_fn * val_ylm.real();
+                    const double val_i = val_fn * val_ylm.imag();
+                    anlmtp_r[idx_i] += val_r;
+                    anlmtp_i[idx_i] += val_i;
                 }
             }
         }
