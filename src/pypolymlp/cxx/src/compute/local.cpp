@@ -72,18 +72,21 @@ void Local::compute_anlmtp(
     const auto& maps = polymlp.get_maps();
     const auto& type_pairs = maps.type_pairs;
     const auto& tp_to_params = maps.tp_to_params;
+    const int n_lm_half_ = (fp.maxl + 1) * (fp.maxl + 2) / 2;
 
     const auto& maps_type = maps.maps_type[type1];
-    const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
+    const auto& n_groups1 = maps_type.n_groups;
+    const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_calc_a;
+    const int nlmtp_noconj_size = maps_type.nlmtp_noconj_size;
 
-    vector1d anlmtp_r(nlmtp_attrs_noconj.size(), 0.0);
-    vector1d anlmtp_i(nlmtp_attrs_noconj.size(), 0.0);
+    vector1d anlmtp_r(nlmtp_noconj_size, 0.0);
+    vector1d anlmtp_i(nlmtp_noconj_size, 0.0);
 
     int ylmkey;
     double dis, dx, dy, dz;
     dc val;
     vector1d fn(fp.params.size());
-    vector1dc ylm;
+    vector1dc ylm(n_lm_half_);
 
     auto [begin, end] = neigh.range(atom1);
     for (int k = begin; k < end; ++k) {
@@ -99,11 +102,18 @@ void Local::compute_anlmtp(
         const auto& params = tp_to_params[tp];
         get_fn_(dis, fp, params, fn);
         get_ylm_(dx, dy, dz, fp.maxl, ylm);
-        for (const auto& nlmtp: nlmtp_attrs_noconj){
-            if (tp == nlmtp.tp and fabs(fn[nlmtp.n_id]) > tol){
-                const auto& lm_attr = nlmtp.lm;
-                const int idx_i = nlmtp.ilocal_noconj_id;
-                val = fn[nlmtp.n_id] * ylm[lm_attr.ylm_key];
+
+        const auto& grps = n_groups1[tp];
+        const auto& attrs = nlmtp_attrs1[tp];
+        for (const auto& g : grps){
+            const double val_fn = fn[g.n_id];
+            if (val_fn < 1e-20) continue;
+
+            for (int nlmtp_id = g.begin; nlmtp_id < g.end; ++nlmtp_id){
+                const auto& nlmtp = attrs[nlmtp_id];
+                const int idx_i = nlmtp.idx_i;
+                const dc& val_ylm = ylm[nlmtp.ylm_key];
+                const dc val = val_fn * val_ylm;
                 anlmtp_r[idx_i] += val.real();
                 anlmtp_i[idx_i] += val.imag();
             }
@@ -129,6 +139,7 @@ void Local::compute_anlmtp_d(
     auto& maps = polymlp.get_maps();
     const auto& type_pairs = maps.type_pairs;
     const auto& tp_to_params = maps.tp_to_params;
+    const int n_lm_half_ = (fp.maxl + 1) * (fp.maxl + 2) / 2;
 
     auto& maps_type = maps.maps_type[type1];
     const int nlmtp_size = maps_type.nlmtp_size;
@@ -144,9 +155,9 @@ void Local::compute_anlmtp_d(
     int atom2;
     double dx,dy,dz,dis;
     dc d1,val,valx,valy,valz;
-    vector1d fn(fp.params.size());
-    vector1d fn_d(fp.params.size());
-    vector1dc ylm,ylm_dx,ylm_dy,ylm_dz;
+    vector1d fn(fp.params.size()), fn_d(fp.params.size());
+    vector1dc ylm(n_lm_half_), ylm_dx(n_lm_half_),
+              ylm_dy(n_lm_half_), ylm_dz(n_lm_half_);
 
     auto [begin, end] = neigh.range(atom1);
     for (int k = begin; k < end; ++k) {

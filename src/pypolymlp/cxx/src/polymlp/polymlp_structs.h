@@ -89,7 +89,6 @@ struct nlmtpTermCalcA {
     int idx_i;
 };
 
-
 struct nlmtpTerm {
     int n_id;
     int idx_i;
@@ -103,8 +102,6 @@ struct YlmGroup {
     int begin;
     int end;
 };
-
-
 
 struct LinearTerm {
     int n;

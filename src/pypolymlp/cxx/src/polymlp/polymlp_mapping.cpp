@@ -256,7 +256,8 @@ void Mapping::set_nlmtp_calc_a(){
 
         for (const auto& nlmtp: maps_type.nlmtp_attrs_noconj){
             const int tp = nlmtp.tp;
-            nlmtpTermCalcA nlmtp_a = {nlmtp.lm.ylm_key, nlmtp.ilocal_noconj_id};
+            nlmtpTermCalcA nlmtp_a = {
+                nlmtp.lm.ylm_key, nlmtp.ilocal_noconj_id};
             terms[tp][nlmtp.n_id].emplace_back(nlmtp_a);
             if (terms[tp][nlmtp.n_id].size() == 1){
                 nGroup n_grp = {nlmtp.n_id};
