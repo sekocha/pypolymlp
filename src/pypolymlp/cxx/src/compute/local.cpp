@@ -212,7 +212,8 @@ void Local::compute_anlmtp_d(
             for (size_t k = 0; k < n_atom; ++k)
                 anlmtp_dfy[id1][k] = cc_coeff * std::conj(anlmtp_dfy[id2][k]);
             for (size_t k = 0; k < n_atom; ++k)
-                anlmtp_dfz[id1][k] = cc_coeff * std::conj(anlmtp_dfz[id2][k]); for (size_t k = 0; k < 6; ++k)
+                anlmtp_dfz[id1][k] = cc_coeff * std::conj(anlmtp_dfz[id2][k]);
+            for (size_t k = 0; k < 6; ++k)
                 anlmtp_ds[id1][k] = cc_coeff * std::conj(anlmtp_ds[id2][k]);
         }
     }
