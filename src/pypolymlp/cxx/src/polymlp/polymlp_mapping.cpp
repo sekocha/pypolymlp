@@ -25,6 +25,8 @@ Mapping::Mapping(const struct feature_params& fp){
         set_lm_attrs();
         set_nlmtp_attrs();
         set_nlmtp_local_attrs_compact();
+        set_nlmtp_calc_a();
+        set_nlmtp_calc_sum_prod();
     }
 }
 
@@ -225,11 +227,6 @@ void Mapping::set_nlmtp_local_attrs_compact(){
     const int n_type_pairs = maps.get_n_type_pairs();
     for (int type1 = 0; type1 < n_type; ++type1){
         maps_type[type1].nlmtp_attrs_noconj_tp.resize(n_type_pairs);
-
-        std::vector<std::vector<std::vector<NlmtpTerm>>> terms(n_type_pairs);
-        for (int tp = 0; tp < n_type_pairs; ++tp) terms[tp].resize(n_lm);
-        maps_type[type1].ylm_groups.resize(n_type_pairs);
-
         const auto& nlmtp_attrs1 = maps_type[type1].nlmtp_attrs_noconj;
         for (const auto& nlmtp: nlmtp_attrs1){
             const int tp = nlmtp.tp;
@@ -242,40 +239,94 @@ void Mapping::set_nlmtp_local_attrs_compact(){
                 nlmtp.jlocal_noconj_id
             };
             maps_type[type1].nlmtp_attrs_noconj_tp[tp].emplace_back(nlmtp_compact);
+        }
+    }
+}
 
-            NlmtpTerm nlterm = {
+
+void Mapping::set_nlmtp_calc_a(){
+
+    const int n_type_pairs = maps.get_n_type_pairs();
+    for (int type1 = 0; type1 < n_type; ++type1){
+        auto& maps_type = maps.maps_type[type1];
+
+        TermArray3 terms(n_type_pairs, TermArray2(n_fn));
+        maps_type.n_groups.resize(n_type_pairs);
+        maps_type.nlmtp_attrs_calc_a.resize(n_type_pairs);
+
+        for (const auto& nlmtp: maps_type.nlmtp_attrs_noconj){
+            const int tp = nlmtp.tp;
+            nlmtpTermCalcA nlmtp_a = {nlmtp.lm.ylm_key, nlmtp.ilocal_noconj_id};
+            terms[tp][nlmtp.n_id].emplace_back(nlmtp_a);
+            if (terms[tp][nlmtp.n_id].size() == 1){
+                nGroup n_grp = {nlmtp.n_id};
+                maps_type.n_groups[tp].emplace_back(n_grp);
+            }
+        }
+
+        for (int tp = 0; tp < n_type_pairs; ++tp) {
+            auto& groups_tp = maps_type.n_groups[tp];
+            int g_id(0), begin(0), end;
+            for (const auto& t1: terms[tp]){
+                int size = t1.size();
+                if (size == 0) continue;
+
+                for (const auto& t2: t1){
+                    maps_type.nlmtp_attrs_calc_a[tp].emplace_back(t2);
+                }
+                end = begin + size;
+                groups_tp[g_id].begin = begin;
+                groups_tp[g_id].end = end;
+                begin = end;
+                ++g_id;
+            }
+        }
+    }
+}
+
+void Mapping::set_nlmtp_calc_sum_prod(){
+
+    const int n_lm = lm_attrs.size();
+    const int n_type_pairs = maps.get_n_type_pairs();
+    for (int type1 = 0; type1 < n_type; ++type1){
+        auto& maps_type = maps.maps_type[type1];
+
+        nlmtpTermArray3 terms(n_type_pairs, nlmtpTermArray2(n_lm));
+        maps_type.ylm_groups.resize(n_type_pairs);
+        maps_type.nlmtp_grp_terms.resize(n_type_pairs);
+
+        for (const auto& nlmtp: maps_type.nlmtp_attrs_noconj){
+            const int tp = nlmtp.tp;
+            nlmtpTerm nlterm = {
                 nlmtp.n_id, nlmtp.ilocal_noconj_id, nlmtp.jlocal_noconj_id};
             terms[tp][nlmtp.lm.ylm_key].emplace_back(nlterm);
 
             if (terms[tp][nlmtp.lm.ylm_key].size() == 1){
                 YlmGroup group = {
                     nlmtp.lm.ylm_key, nlmtp.lm.m == 0, nlmtp.lm.l % 2 == 0};
-                maps_type[type1].ylm_groups[tp].emplace_back(group);
+                maps_type.ylm_groups[tp].emplace_back(group);
             }
         }
 
-        maps_type[type1].nlmtp_grp_terms.resize(n_type_pairs);
         for (int tp = 0; tp < n_type_pairs; ++tp) {
-            auto& groups_tp = maps_type[type1].ylm_groups[tp];
-            int ylm = 0;
-            int begin = 0;
-            int end;
+            auto& groups_tp = maps_type.ylm_groups[tp];
+            int g_id(0), begin(0), end;
             for (const auto& t1: terms[tp]){
                 int size = t1.size();
                 if (size == 0) continue;
 
                 for (const auto& t2: t1){
-                    maps_type[type1].nlmtp_grp_terms[tp].emplace_back(t2);
+                    maps_type.nlmtp_grp_terms[tp].emplace_back(t2);
                 }
                 end = begin + size;
-                groups_tp[ylm].begin = begin;
-                groups_tp[ylm].end = end;
+                groups_tp[g_id].begin = begin;
+                groups_tp[g_id].end = end;
                 begin = end;
-                ++ylm;
+                ++g_id;
             }
         }
     }
-}
 
+}
 
 Maps& Mapping::get_maps() { return maps; }

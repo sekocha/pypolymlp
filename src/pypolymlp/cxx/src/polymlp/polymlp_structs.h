@@ -78,11 +78,24 @@ struct nlmtpAttrCompact {
     int jlocal_noconj_id;
 };
 
-struct NlmtpTerm {
+struct nGroup {
+    int n_id;
+    int begin;
+    int end;
+};
+
+struct nlmtpTermCalcA {
+    int ylm_key;
+    int idx_i;
+};
+
+
+struct nlmtpTerm {
     int n_id;
     int idx_i;
     int idx_j;
 };
+
 struct YlmGroup {
     int ylm_key;
     bool is_m_zero;
@@ -90,6 +103,8 @@ struct YlmGroup {
     int begin;
     int end;
 };
+
+
 
 struct LinearTerm {
     int n;
@@ -173,8 +188,11 @@ struct MapsType {
     std::vector<std::vector<ntpAttrCompact>> ntp_attrs_tp;
     std::vector<std::vector<nlmtpAttrCompact>> nlmtp_attrs_noconj_tp;
 
+    std::vector<std::vector<nGroup>> n_groups;
+    std::vector<std::vector<nlmtpTermCalcA>> nlmtp_attrs_calc_a;
+
     std::vector<std::vector<YlmGroup>> ylm_groups;
-    std::vector<std::vector<NlmtpTerm>> nlmtp_grp_terms;
+    std::vector<std::vector<nlmtpTerm>> nlmtp_grp_terms;
 
     vector1i features_pair;
 

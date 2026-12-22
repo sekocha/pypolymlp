@@ -200,7 +200,9 @@ void PolymlpEval::eval_gtinv(
     vector1d& stress){
 
     vector2dc prod_sum_e, prod_sum_f;
+    //auto t1 = std::chrono::high_resolution_clock::now();
     compute_sum_of_prod_anlmtp(types, neigh, prod_sum_e, prod_sum_f);
+    //auto t2 = std::chrono::high_resolution_clock::now();
 
     const auto& fp = polymlp_api.get_fp();
     const auto& maps = polymlp_api.get_maps();
@@ -215,6 +217,8 @@ void PolymlpEval::eval_gtinv(
         fy_array[i].resize(jsize);
         fz_array[i].resize(jsize);
     }
+
+    //auto t3 = std::chrono::high_resolution_clock::now();
 
     #ifdef _OPENMP
     #pragma omp parallel for schedule(guided) if (use_openmp)
@@ -401,10 +405,17 @@ void PolymlpEval::eval_gtinv(
             fz_array[i][jj] = - fz;
         }
     }
+    //auto t4 = std::chrono::high_resolution_clock::now();
     collect_properties(
         e_array, fx_array, fy_array, fz_array, neigh,
         energy, forces, stress
     );
+    //auto t5 = std::chrono::high_resolution_clock::now();
+    //auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+    //auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
+    //auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t5 - t4);
+    //std::cout << dur1.count() << " " << dur2.count() << " "
+    //    << dur3.count() << std::endl;
 }
 
 
@@ -474,6 +485,7 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
     #pragma omp parallel for schedule(guided) if (use_openmp)
     #endif
     for (int i = 0; i < n_atom; ++i) {
+        auto t1 = std::chrono::high_resolution_clock::now();
         int type1, type2, tp;
         double dx, dy, dz, dis;
         vector1d fn(fp.params.size());
@@ -481,11 +493,13 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
 
         type1 = types[i];
         const auto& maps_type = maps.maps_type[type1];
-        const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
-        const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_noconj_tp;
 
-        vector1d anlmtp_r(nlmtp_attrs_noconj.size(), 0.0);
-        vector1d anlmtp_i(nlmtp_attrs_noconj.size(), 0.0);
+        const auto& n_groups1 = maps_type.n_groups;
+        const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_calc_a;
+        const int nlmtp_noconj_size = maps_type.nlmtp_noconj_size;
+
+        vector1d anlmtp_r(nlmtp_noconj_size, 0.0);
+        vector1d anlmtp_i(nlmtp_noconj_size, 0.0);
         for (int k = offset_full[i]; k < offset_full[i + 1]; ++k){
             int j = neighbor_full[k];
             dx = - dx_full[k];
@@ -501,23 +515,34 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
             get_fn_(dis, fp, params, fn);
             get_ylm_(dx, dy, dz, fp.maxl, ylm);
 
+            const auto& grps = n_groups1[tp];
             const auto& attrs = nlmtp_attrs1[tp];
-            for (const auto& nlmtp : attrs){
-                double val_fn = fn[nlmtp.n_id];
-                if (val_fn < 1e-20)
-                    continue;
+            for (const auto& g : grps){
+                double val_fn = fn[g.n_id];
+                if (val_fn < 1e-20) continue;
 
-                const int idx_i = nlmtp.ilocal_noconj_id;
-                dc& val_ylm = ylm[nlmtp.ylm_key];
-                val = val_fn * val_ylm;
-                anlmtp_r[idx_i] += val.real();
-                anlmtp_i[idx_i] += val.imag();
+                for (int nlmtp_id = g.begin; nlmtp_id < g.end; ++nlmtp_id){
+                    const auto& nlmtp = attrs[nlmtp_id];
+                    const int idx_i = nlmtp.idx_i;
+                    dc& val_ylm = ylm[nlmtp.ylm_key];
+                    val = val_fn * val_ylm;
+                    anlmtp_r[idx_i] += val.real();
+                    anlmtp_i[idx_i] += val.imag();
+                }
             }
         }
+        auto t2 = std::chrono::high_resolution_clock::now();
         vector1dc anlmtp;
         polymlp_api.compute_anlmtp_conjugate(anlmtp_r, anlmtp_i, types[i], anlmtp);
+        auto t3 = std::chrono::high_resolution_clock::now();
         polymlp_api.compute_sum_of_prod_anlmtp(
             anlmtp, types[i], prod_sum_e[i], prod_sum_f[i]
         );
+        auto t4 = std::chrono::high_resolution_clock::now();
+        auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+        auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
+        auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
+        std::cout << dur1.count() << " " << dur2.count() << " "
+            << dur3.count() << std::endl;
     }
 }
