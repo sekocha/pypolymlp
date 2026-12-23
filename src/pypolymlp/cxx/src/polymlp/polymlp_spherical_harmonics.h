@@ -16,6 +16,7 @@
 #ifndef POLYMLP_SPHERICAL_HARMONICS
 #define POLYMLP_SPHERICAL_HARMONICS
 
+#include <cmath>
 #include "polymlp_mlpcpp.h"
 
 

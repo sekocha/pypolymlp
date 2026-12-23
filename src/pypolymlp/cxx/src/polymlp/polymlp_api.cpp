@@ -91,10 +91,10 @@ int PolymlpAPI::compute_anlmtp_conjugate(
     int idx(0);
     for (const auto& nlmtp: nlmtp_attrs_noconj){
         const auto& cc_coeff = nlmtp.lm.cc_coeff();
-        anlmtp[nlmtp.ilocal_id] = {anlmtp_r[idx], anlmtp_i[idx]};
-        anlmtp[nlmtp.ilocal_conj_id] = {
-            cc_coeff * anlmtp_r[idx], - cc_coeff * anlmtp_i[idx]
-        };
+        double ar = anlmtp_r[idx];
+        double ai = anlmtp_i[idx];
+        anlmtp[nlmtp.ilocal_id] = {ar, ai};
+        anlmtp[nlmtp.ilocal_conj_id] = {cc_coeff * ar, - cc_coeff * ai};
         ++idx;
     }
     return 0;

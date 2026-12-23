@@ -15,9 +15,6 @@
 
 #include "polymlp_spherical_harmonics.h"
 
-#include <cmath>
-#include <vector>
-
 namespace {
 
 constexpr double kP00       = 0.39894228040143267794; // sqrt(0.5 / M_PI)
@@ -107,7 +104,8 @@ void SphericalHarmonics::compute_ylm(
 {
     /// List Spherical harmonics with m <= 0.
     /// The order of (l, m) is (0, 0), (1, -1), (1, 0), (2, -2), ...
-    ylm.resize(n_lm_half_);
+
+    if (ylm.size() != n_lm_half_) ylm.resize(n_lm_half_);
 
     ylm[lm2i_negm(0, 0)] = dc(kP00 * kInvSqrt2, 0.0);
     if (lmax_ == 0) return;
@@ -209,10 +207,10 @@ void SphericalHarmonics::compute_ylm_der(
     vector1dc& ylm_dy,
     vector1dc& ylm_dz) const
 {
-    ylm.resize(n_lm_half_);
-    ylm_dx.resize(n_lm_half_);
-    ylm_dy.resize(n_lm_half_);
-    ylm_dz.resize(n_lm_half_);
+    if (ylm.size() != n_lm_half_) ylm.resize(n_lm_half_);
+    if (ylm_dx.size() != n_lm_half_) ylm_dx.resize(n_lm_half_);
+    if (ylm_dy.size() != n_lm_half_) ylm_dy.resize(n_lm_half_);
+    if (ylm_dz.size() != n_lm_half_) ylm_dz.resize(n_lm_half_);
 
     // l = 0
     const int idx00 = lm2i_negm(0, 0);

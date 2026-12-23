@@ -12,6 +12,12 @@
 #include "polymlp_structs.h"
 
 
+typedef std::vector<std::vector<nlmtpTermCalcA>> TermArray2;
+typedef std::vector<TermArray2> TermArray3;
+
+typedef std::vector<std::vector<nlmtpTerm>> nlmtpTermArray2;
+typedef std::vector<nlmtpTermArray2> nlmtpTermArray3;
+
 class Mapping {
 
     int n_type, n_fn, maxl;
@@ -31,6 +37,8 @@ class Mapping {
     void set_lm_attrs();
     void set_nlmtp_attrs();
     void set_nlmtp_local_attrs_compact();
+    void set_nlmtp_calc_a();
+    void set_nlmtp_calc_sum_prod();
 
     public:
 
