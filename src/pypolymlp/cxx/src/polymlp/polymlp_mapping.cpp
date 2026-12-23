@@ -251,20 +251,27 @@ void Mapping::set_nlmtp_calc_a(){
         auto& maps_type = maps.maps_type[type1];
 
         TermArray3 terms(n_type_pairs, TermArray2(n_fn));
+        TermArray3 terms_d(n_type_pairs, TermArray2(n_fn));
         maps_type.n_groups.resize(n_type_pairs);
-        maps_type.nlmtp_attrs_calc_a.resize(n_type_pairs);
 
         for (const auto& nlmtp: maps_type.nlmtp_attrs_noconj){
             const int tp = nlmtp.tp;
             nlmtpTermCalcA nlmtp_a = {
                 nlmtp.lm.ylm_key, nlmtp.ilocal_noconj_id};
             terms[tp][nlmtp.n_id].emplace_back(nlmtp_a);
+
+            nlmtpTermCalcA nlmtp_ad = {
+                nlmtp.lm.ylm_key, nlmtp.ilocal_id};
+            terms_d[tp][nlmtp.n_id].emplace_back(nlmtp_ad);
+
             if (terms[tp][nlmtp.n_id].size() == 1){
                 nGroup n_grp = {nlmtp.n_id};
                 maps_type.n_groups[tp].emplace_back(n_grp);
             }
         }
 
+        maps_type.nlmtp_attrs_calc_a.resize(n_type_pairs);
+        maps_type.nlmtp_attrs_calc_ad.resize(n_type_pairs);
         for (int tp = 0; tp < n_type_pairs; ++tp) {
             auto& groups_tp = maps_type.n_groups[tp];
             int g_id(0), begin(0), end;
@@ -280,6 +287,13 @@ void Mapping::set_nlmtp_calc_a(){
                 groups_tp[g_id].end = end;
                 begin = end;
                 ++g_id;
+            }
+            for (const auto& t1: terms_d[tp]){
+                int size = t1.size();
+                if (size == 0) continue;
+                for (const auto& t2: t1){
+                    maps_type.nlmtp_attrs_calc_ad[tp].emplace_back(t2);
+                }
             }
         }
     }

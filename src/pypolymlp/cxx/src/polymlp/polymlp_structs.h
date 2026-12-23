@@ -187,6 +187,7 @@ struct MapsType {
 
     std::vector<std::vector<nGroup>> n_groups;
     std::vector<std::vector<nlmtpTermCalcA>> nlmtp_attrs_calc_a;
+    std::vector<std::vector<nlmtpTermCalcA>> nlmtp_attrs_calc_ad;
 
     std::vector<std::vector<YlmGroup>> ylm_groups;
     std::vector<std::vector<nlmtpTerm>> nlmtp_grp_terms;
