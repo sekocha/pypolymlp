@@ -7,6 +7,8 @@
 
 #include "polymlp_eval.h"
 
+const double tol = 1e-20;
+
 PolymlpEval::PolymlpEval(){}
 
 PolymlpEval::PolymlpEval(const feature_params& fp, const vector1d& coeffs){
@@ -328,7 +330,7 @@ void PolymlpEval::eval_gtinv(
                     for (int gid = grp.begin; gid < grp.end; ++gid) {
                         const auto& t = grp_terms[gid];
                         const double fn_val = fn[t.n_id];
-                        if (fn_val < 1e-20) continue;
+                        if (fn_val < tol) continue;
                         const double fn_d_val = fn_d[t.n_id];
 
                         const dc& pei = pe_i[t.idx_i];
@@ -352,7 +354,7 @@ void PolymlpEval::eval_gtinv(
                     for (int gid = grp.begin; gid < grp.end; ++gid) {
                         const auto& t = grp_terms[gid];
                         const double fn_val = fn[t.n_id];
-                        if (fn_val < 1e-20) continue;
+                        if (fn_val < tol) continue;
                         const double fn_d_val = fn_d[t.n_id];
 
                         const dc& pei = pe_i[t.idx_i];
@@ -388,7 +390,7 @@ void PolymlpEval::eval_gtinv(
                 fz    += c * prod_real(ylm_dz[ylmkey], af);
             }
 
-            if (fabs(r_acc) > 1e-20) {
+            if (fabs(r_acc) > tol) {
                 const double r_coeff = r_acc / dis;
                 fx += r_coeff * dx;
                 fy += r_coeff * dy;
@@ -507,7 +509,7 @@ void PolymlpEval::compute_sum_of_prod_anlmtp(
             const auto& attrs = nlmtp_attrs1[tp];
             for (const auto& g : grps){
                 const double val_fn = fn[g.n_id];
-                if (val_fn < 1e-20) continue;
+                if (val_fn < tol) continue;
 
                 for (int nlmtp_id = g.begin; nlmtp_id < g.end; ++nlmtp_id){
                     const auto& nlmtp = attrs[nlmtp_id];
