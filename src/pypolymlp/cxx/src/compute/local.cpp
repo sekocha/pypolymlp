@@ -222,27 +222,30 @@ void Local::compute_anlmtp_d(
             }
         }
     }
-
     for (auto& nlmtp: nlmtp_attrs_noconj){
         const int id1 = nlmtp.ilocal_id;
         const int id2 = nlmtp.ilocal_conj_id;
-        auto& ax1 = anlmtp_dfx[id1];
-        auto& ax2 = anlmtp_dfx[id2];
-        auto& ay1 = anlmtp_dfy[id1];
-        auto& ay2 = anlmtp_dfy[id2];
-        auto& az1 = anlmtp_dfz[id1];
-        auto& az2 = anlmtp_dfz[id2];
-        auto& as1 = anlmtp_ds[id1];
-        auto& as2 = anlmtp_ds[id2];
-
+        if (id1 == id2) continue;
         const double cc_coeff = nlmtp.lm.cc_coeff();
         anlmtp[id2] = cc_coeff * std::conj(anlmtp[id1]);
+
+        auto& ax1 = anlmtp_dfx[id1];
+        auto& ax2 = anlmtp_dfx[id2];
         for (size_t k = 0; k < n_atom; ++k)
             ax2[k] = cc_coeff * std::conj(ax1[k]);
+
+        auto& ay1 = anlmtp_dfy[id1];
+        auto& ay2 = anlmtp_dfy[id2];
         for (size_t k = 0; k < n_atom; ++k)
             ay2[k] = cc_coeff * std::conj(ay1[k]);
+
+        auto& az1 = anlmtp_dfz[id1];
+        auto& az2 = anlmtp_dfz[id2];
         for (size_t k = 0; k < n_atom; ++k)
             az2[k] = cc_coeff * std::conj(az1[k]);
+
+        auto& as1 = anlmtp_ds[id1];
+        auto& as2 = anlmtp_ds[id2];
         for (size_t k = 0; k < 6; ++k)
             as2[k] = cc_coeff * std::conj(as1[k]);
     }
