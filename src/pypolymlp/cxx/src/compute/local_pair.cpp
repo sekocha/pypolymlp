@@ -29,10 +29,10 @@ void LocalPair::pair(
     const auto& tp_to_params = maps.tp_to_params;
 
     const auto& maps_type = maps.maps_type[type1];
-    const auto& ntp_attrs = maps_type.ntp_attrs;
-    const auto& ntp_attrs1 = maps_type.ntp_attrs_tp;
+    const auto& ntp_attrs1 = maps_type.ntp_attrs_calc_a;
+    const int ntp_size = maps_type.ntp_size;
 
-    dn = vector1d(ntp_attrs.size(), 0.0);
+    dn = vector1d(ntp_size, 0.0);
     double dx, dy, dz;
     vector1d fn(fp.params.size());
 
@@ -76,12 +76,12 @@ void LocalPair::pair_d(
     const auto& tp_to_params = maps.tp_to_params;
 
     const auto& maps_type = maps.maps_type[type1];
-    const auto& ntp_attrs = maps_type.ntp_attrs;
-    const auto& ntp_attrs1 = maps_type.ntp_attrs_tp;
+    const auto& ntp_attrs1 = maps_type.ntp_attrs_calc_a;
+    const int ntp_size = maps_type.ntp_size;
 
-    dn = vector1d(ntp_attrs.size(), 0.0);
-    dn_dfx = dn_dfy = dn_dfz = vector2d(ntp_attrs.size(), vector1d(n_atom, 0.0));
-    dn_ds = vector2d(ntp_attrs.size(), vector1d(6, 0.0));
+    dn = vector1d(ntp_size, 0.0);
+    dn_dfx = dn_dfy = dn_dfz = vector2d(ntp_size, vector1d(n_atom, 0.0));
+    dn_ds = vector2d(ntp_size, vector1d(6, 0.0));
 
     int atom2, tp;
     double dis,dx,dy,dz,valx,valy,valz;

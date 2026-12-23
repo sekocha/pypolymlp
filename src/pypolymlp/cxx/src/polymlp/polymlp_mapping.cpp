@@ -24,7 +24,7 @@ Mapping::Mapping(const struct feature_params& fp){
     else if (fp.feature_type == "gtinv"){
         set_lm_attrs();
         set_nlmtp_attrs();
-        set_nlmtp_local_attrs_compact();
+        // set_nlmtp_local_attrs_compact();
         set_nlmtp_calc_a();
         set_nlmtp_calc_sum_prod();
     }
@@ -104,6 +104,9 @@ void Mapping::set_ntp_attrs(){
             }
         }
     }
+    for (int type1 = 0; type1 < n_type; ++type1){
+        maps_type[type1].ntp_size = local_id[type1];
+    }
 }
 
 void Mapping::set_ntp_local_attrs_compact(){
@@ -112,9 +115,13 @@ void Mapping::set_ntp_local_attrs_compact(){
     const int n_type_pairs = maps.get_n_type_pairs();
     for (int type1 = 0; type1 < n_type; ++type1){
         maps_type[type1].ntp_attrs_tp.resize(n_type_pairs);
+        maps_type[type1].ntp_attrs_calc_a.resize(n_type_pairs);
         for (const auto& ntp: maps_type[type1].ntp_attrs){
-            ntpAttrCompact ntp_compact = {ntp.n_id, ntp.ilocal_id, ntp.jlocal_id};
-            maps_type[type1].ntp_attrs_tp[ntp.tp].emplace_back(ntp_compact);
+            ntpAttrPairLoop ntp_loop = {ntp.n_id, ntp.ilocal_id, ntp.jlocal_id};
+            maps_type[type1].ntp_attrs_tp[ntp.tp].emplace_back(ntp_loop);
+
+            ntpAttrCalcA ntp_calc_a = {ntp.n_id, ntp.ilocal_id};
+            maps_type[type1].ntp_attrs_calc_a[ntp.tp].emplace_back(ntp_calc_a);
         }
     }
 }
@@ -219,7 +226,7 @@ void Mapping::set_nlmtp_attrs(){
         maps_type[type1].nlmtp_noconj_size = local_noconj_id[type1];
     }
 }
-
+/*
 void Mapping::set_nlmtp_local_attrs_compact(){
 
     const int n_lm = lm_attrs.size();
@@ -242,6 +249,7 @@ void Mapping::set_nlmtp_local_attrs_compact(){
         }
     }
 }
+*/
 
 
 void Mapping::set_nlmtp_calc_a(){
@@ -250,17 +258,17 @@ void Mapping::set_nlmtp_calc_a(){
     for (int type1 = 0; type1 < n_type; ++type1){
         auto& maps_type = maps.maps_type[type1];
 
-        TermArray3 terms(n_type_pairs, TermArray2(n_fn));
-        TermArray3 terms_d(n_type_pairs, TermArray2(n_fn));
+        AttrCalcArray3 terms(n_type_pairs, AttrCalcArray2(n_fn));
+        AttrCalcArray3 terms_d(n_type_pairs, AttrCalcArray2(n_fn));
         maps_type.n_groups.resize(n_type_pairs);
 
         for (const auto& nlmtp: maps_type.nlmtp_attrs_noconj){
             const int tp = nlmtp.tp;
-            nlmtpTermCalcA nlmtp_a = {
+            nlmtpAttrCalcA nlmtp_a = {
                 nlmtp.lm.ylm_key, nlmtp.ilocal_noconj_id};
             terms[tp][nlmtp.n_id].emplace_back(nlmtp_a);
 
-            nlmtpTermCalcA nlmtp_ad = {
+            nlmtpAttrCalcA nlmtp_ad = {
                 nlmtp.lm.ylm_key, nlmtp.ilocal_id};
             terms_d[tp][nlmtp.n_id].emplace_back(nlmtp_ad);
 
@@ -306,13 +314,13 @@ void Mapping::set_nlmtp_calc_sum_prod(){
     for (int type1 = 0; type1 < n_type; ++type1){
         auto& maps_type = maps.maps_type[type1];
 
-        nlmtpTermArray3 terms(n_type_pairs, nlmtpTermArray2(n_lm));
+        AttrLoopArray3 terms(n_type_pairs, AttrLoopArray2(n_lm));
         maps_type.ylm_groups.resize(n_type_pairs);
         maps_type.nlmtp_grp_terms.resize(n_type_pairs);
 
         for (const auto& nlmtp: maps_type.nlmtp_attrs_noconj){
             const int tp = nlmtp.tp;
-            nlmtpTerm nlterm = {
+            nlmtpAttrPairLoop nlterm = {
                 nlmtp.n_id, nlmtp.ilocal_noconj_id, nlmtp.jlocal_noconj_id};
             terms[tp][nlmtp.lm.ylm_key].emplace_back(nlterm);
 

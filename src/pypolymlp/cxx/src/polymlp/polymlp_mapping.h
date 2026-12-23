@@ -12,11 +12,11 @@
 #include "polymlp_structs.h"
 
 
-typedef std::vector<std::vector<nlmtpTermCalcA>> TermArray2;
-typedef std::vector<TermArray2> TermArray3;
+typedef std::vector<std::vector<nlmtpAttrCalcA>> AttrCalcArray2;
+typedef std::vector<AttrCalcArray2> AttrCalcArray3;
 
-typedef std::vector<std::vector<nlmtpTerm>> nlmtpTermArray2;
-typedef std::vector<nlmtpTermArray2> nlmtpTermArray3;
+typedef std::vector<std::vector<nlmtpAttrPairLoop>> AttrLoopArray2;
+typedef std::vector<AttrLoopArray2> AttrLoopArray3;
 
 class Mapping {
 

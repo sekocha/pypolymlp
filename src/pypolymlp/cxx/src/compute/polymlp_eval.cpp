@@ -80,8 +80,7 @@ void PolymlpEval::eval_pair(
     for (int i = 0; i < n_atom; ++i) {
         int type1, type2, tp;
         double dx, dy, dz, dis, e_ij, f_ij, fx, fy, fz;
-        vector1d fn(fp.params.size());
-        vector1d fn_d(fp.params.size());
+        vector1d fn(fp.params.size()), fn_d(fp.params.size());
 
         type1 = types[i];
         const auto& maps_type = maps.maps_type[type1];
@@ -104,6 +103,8 @@ void PolymlpEval::eval_pair(
             e_ij = 0.0, f_ij = 0.0;
             const auto& attrs = ntp_attrs1[tp];
             for (const auto& ntp: attrs){
+                if (fn[ntp.n_id] < tol) continue;
+
                 const int idx_i = ntp.ilocal_id;
                 const int idx_j = ntp.jlocal_id;
                 const auto& prod_ei = prod_sum_e[i][idx_i];
@@ -163,11 +164,11 @@ void PolymlpEval::compute_sum(
     for (int i = 0; i < n_atom; ++i) {
         const int type1 = types[i];
         const auto& maps_type = maps.maps_type[type1];
-        const auto& ntp_attrs = maps_type.ntp_attrs;
-        const auto& ntp_attrs1 = maps_type.ntp_attrs_tp;
+        const auto& ntp_attrs1 = maps_type.ntp_attrs_calc_a;
+        const int ntp_size = maps_type.ntp_size;
 
         vector1d fn(fp.params.size());
-        vector1d antp(ntp_attrs.size(), 0.0);
+        vector1d antp(ntp_size, 0.0);
         for (int k = offset_full[i]; k < offset_full[i + 1]; ++k){
             const int j = neighbor_full[k];
             double dx = - dx_full[k];

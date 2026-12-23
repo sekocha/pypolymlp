@@ -31,12 +31,16 @@ struct ntpAttr {
     int jlocal_id;
 };
 
-struct ntpAttrCompact {
+struct ntpAttrCalcA {
+    int n_id;
+    int ilocal_id;
+};
+
+struct ntpAttrPairLoop {
     int n_id;
     int ilocal_id;
     int jlocal_id;
 };
-
 
 struct lmAttr {
     int l;
@@ -69,30 +73,15 @@ struct nlmtpAttr {
 
 };
 
-struct nlmtpAttrCompact {
-    uint8_t n_id;
-    uint16_t ylm_key;
-    bool is_m_zero;
-    bool is_l_even;
-    int ilocal_noconj_id;
-    int jlocal_noconj_id;
-};
-
 struct nGroup {
     int n_id;
     int begin;
     int end;
 };
 
-struct nlmtpTermCalcA {
+struct nlmtpAttrCalcA {
     int ylm_key;
     int idx_i;
-};
-
-struct nlmtpTerm {
-    int n_id;
-    int idx_i;
-    int idx_j;
 };
 
 struct YlmGroup {
@@ -101,6 +90,12 @@ struct YlmGroup {
     bool is_l_even;
     int begin;
     int end;
+};
+
+struct nlmtpAttrPairLoop {
+    int n_id;
+    int idx_i;
+    int idx_j;
 };
 
 struct LinearTerm {
@@ -176,21 +171,25 @@ struct Term3 {
 
 struct MapsType {
 
+    // For pair calculation.
+    int ntp_size;
     ntpAttrArray ntp_attrs;
-    nlmtpAttrArray nlmtp_attrs;
-    nlmtpAttrArray nlmtp_attrs_noconj;
+    std::vector<std::vector<ntpAttrPairLoop>> ntp_attrs_tp;
+    std::vector<std::vector<ntpAttrCalcA>> ntp_attrs_calc_a;
+
+    // For polynomial invariant calculations
     int nlmtp_size;
     int nlmtp_noconj_size;
-
-    std::vector<std::vector<ntpAttrCompact>> ntp_attrs_tp;
-    std::vector<std::vector<nlmtpAttrCompact>> nlmtp_attrs_noconj_tp;
+    nlmtpAttrArray nlmtp_attrs;
+    nlmtpAttrArray nlmtp_attrs_noconj;
 
     std::vector<std::vector<nGroup>> n_groups;
-    std::vector<std::vector<nlmtpTermCalcA>> nlmtp_attrs_calc_a;
-    std::vector<std::vector<nlmtpTermCalcA>> nlmtp_attrs_calc_ad;
+    std::vector<std::vector<nlmtpAttrCalcA>> nlmtp_attrs_calc_a;
+    std::vector<std::vector<nlmtpAttrCalcA>> nlmtp_attrs_calc_ad;
 
+    // For polynomial invariant calculations (pair loop)
     std::vector<std::vector<YlmGroup>> ylm_groups;
-    std::vector<std::vector<nlmtpTerm>> nlmtp_grp_terms;
+    std::vector<std::vector<nlmtpAttrPairLoop>> nlmtp_grp_terms;
 
     vector1i features_pair;
 
@@ -220,6 +219,8 @@ struct MapsType {
     }
 
     void clear(){
+        ntp_attrs.clear();
+        ntp_attrs.shrink_to_fit();
         //features.clear();
         //features.shrink_to_fit();
         //d_features.clear();
