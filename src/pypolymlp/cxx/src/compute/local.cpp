@@ -143,7 +143,7 @@ void Local::compute_anlmtp_d(
 
     auto& maps_type = maps.maps_type[type1];
     const auto& n_groups1 = maps_type.n_groups;
-    const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_calc_ad;
+    const auto& nlmtp_attrs1 = maps_type.nlmtp_attrs_calc_a_der;
 
     const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
     const int nlmtp_size = maps_type.nlmtp_size;

@@ -183,9 +183,10 @@ struct MapsType {
     nlmtpAttrArray nlmtp_attrs;
     nlmtpAttrArray nlmtp_attrs_noconj;
 
+    // For polynomial invariant calculations (For order parameter calculations)
     std::vector<std::vector<nGroup>> n_groups;
     std::vector<std::vector<nlmtpAttrCalcA>> nlmtp_attrs_calc_a;
-    std::vector<std::vector<nlmtpAttrCalcA>> nlmtp_attrs_calc_ad;
+    std::vector<std::vector<nlmtpAttrCalcA>> nlmtp_attrs_calc_a_der;
 
     // For polynomial invariant calculations (pair loop)
     std::vector<std::vector<YlmGroup>> ylm_groups;
@@ -221,14 +222,6 @@ struct MapsType {
     void clear(){
         ntp_attrs.clear();
         ntp_attrs.shrink_to_fit();
-        //features.clear();
-        //features.shrink_to_fit();
-        //d_features.clear();
-        //d_features.shrink_to_fit();
-        //nlmtp_attrs.clear();
-        //nlmtp_attrs.shrink_to_fit();
-        //polynomial.clear();
-        //polynomial.shrink_to_fit();
     }
 };
 

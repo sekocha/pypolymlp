@@ -36,7 +36,6 @@ class Mapping {
 
     void set_lm_attrs();
     void set_nlmtp_attrs();
-    void set_nlmtp_local_attrs_compact();
     void set_nlmtp_calc_a();
     void set_nlmtp_calc_sum_prod();
 
