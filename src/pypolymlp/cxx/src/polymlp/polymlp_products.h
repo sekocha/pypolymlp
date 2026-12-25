@@ -60,8 +60,6 @@ struct Indices {
 class ComputeProdSingleFeature {
 
     Indices indices;
-    int n_id;
-
     double coeff0;
     Eigen::VectorXd coeff1;
     SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7, coeff8;
@@ -80,7 +78,6 @@ class ComputeProdSingleFeature {
     ~ComputeProdSingleFeature();
 
     Indices& get_indices();
-    const int get_n_id() const;
 
     void compute0(dc& val_e, dc& val_f);
 
