@@ -138,5 +138,13 @@ inline void make_index_map_vec1i(const std::set<vector1i>& unique_ids, MapFromVe
     }
 }
 
+inline void make_index_map_vec1i(
+    const std::unordered_set<vector1i, HashVI>& unique_ids, MapFromVec& map)
+{
+    int seq = 0;
+    for (const auto& ids : unique_ids) {
+        map[ids] = seq++;
+    }
+}
 
 #endif
