@@ -107,7 +107,13 @@ class ComputeProdSingleFeature {
     void compute3(
         const Eigen::VectorXcd& prod_i,
         const vector1i& map3_j,
+        const vector1dc& tmp_prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute3(
         const vector1dc& anlmtp,
+        const vector1i& map3_j,
+        const vector1dc& tmp_prod_j,
         dc& val_e,
         dc& val_f);
 
