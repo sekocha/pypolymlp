@@ -214,6 +214,8 @@ void Features::compute_features(
     const int type1,
     vector1d& feature_values
 ){
+    if (feature_ids[type1].size() == 0) return;
+
     auto& maps = mapping.get_maps();
     const auto& features1 = maps.maps_type[type1].features_for_calc;
     feature_values = vector1d(features1.size(), 0.0);

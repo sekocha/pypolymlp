@@ -54,6 +54,7 @@ struct Indices {
 class ComputeProdSingleFeature {
 
     Indices indices;
+    int n_id;
 
     double coeff0;
     Eigen::VectorXd coeff1;
@@ -73,6 +74,7 @@ class ComputeProdSingleFeature {
     ~ComputeProdSingleFeature();
 
     Indices& get_indices();
+    const int get_n_id() const;
 
     void compute0(dc& val_e, dc& val_f);
     void compute1(
@@ -87,6 +89,12 @@ class ComputeProdSingleFeature {
     void compute3(
         const Eigen::VectorXcd& prod_i,
         const Eigen::VectorXcd& prod_j,
+        dc& val_e,
+        dc& val_f);
+    void compute3(
+        const Eigen::VectorXcd& prod_i,
+        const Eigen::VectorXcd& prod_j,
+        const Eigen::VectorXcd& prod_k,
         dc& val_e,
         dc& val_f);
     void compute4(
@@ -119,6 +127,8 @@ class ComputeProdSingleFeature {
 class ComputeProd {
 
     std::vector<ComputeProdSingleFeature> compute_prod;
+    int n_size, nlmtp_size;
+
     vector2i comb2, comb3, comb4;
 
     vector2i map_to_each_prod3_i;
