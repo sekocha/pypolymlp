@@ -17,7 +17,6 @@
 *****************************************************************************/
 
 #include "polymlp_potential.h"
-#include <chrono>
 
 
 Potential::Potential(){}
@@ -65,13 +64,11 @@ int Potential::set_potential_attrs(const vector1d& pot){
             }
         }
 
-        /*
-        const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
-        for (int nlmtp_id = 0; nlmtp_id < n_head_ids; ++nlmtp_id){
-            int n_id = nlmtp_attrs_noconj[nlmtp_id].n_id;
-            accum_target[nlmtp_id].n_id = n_id;
-        }
-        */
+        //const auto& nlmtp_attrs_noconj = maps_type.nlmtp_attrs_noconj;
+        //for (int nlmtp_id = 0; nlmtp_id < n_head_ids; ++nlmtp_id){
+        //    int n_id = nlmtp_attrs_noconj[nlmtp_id].n_id;
+        //    accum_target[nlmtp_id].n_id = n_id;
+        //}
         compute_prod[t1] = ComputeProd(accum_target);
 
         int feature_id = 0;
@@ -127,17 +124,11 @@ void Potential::compute_sum(
     prod_sum_e = vector1dc(nlmtp_size, 0.0);
     prod_sum_f = vector1dc(nlmtp_size, 0.0);
 
-    //auto t1 = std::chrono::high_resolution_clock::now();
-
     auto& compute_prod_t = compute_prod[type1];
     compute_prod_t.compute(anlmtp, prod_sum_e, prod_sum_f);
 
-    //auto t2 = std::chrono::high_resolution_clock::now();
-
     vector1d feature_vals;
     f_obj.compute_features(anlmtp, type1, feature_vals);
-
-    //auto t3 = std::chrono::high_resolution_clock::now();
 
     const auto& d_features = maps_type.d_features_noconj;
     accumulate_polynomial_sums(
@@ -148,15 +139,6 @@ void Potential::compute_sum(
         anlmtp,
         prod_sum_e,
         prod_sum_f);
-
-    // auto t4 = std::chrono::high_resolution_clock::now();
-
-    // auto dur1 = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
-    // auto dur2 = std::chrono::duration_cast<std::chrono::nanoseconds>(t3 - t2);
-    // auto dur3 = std::chrono::duration_cast<std::chrono::nanoseconds>(t4 - t3);
-    // std::cout << dur1.count() << " " << dur2.count() << " "
-    //     << dur3.count() << std::endl;
-
 }
 
 void Potential::accumulate_polynomial_sums(
@@ -219,6 +201,7 @@ void Potential::accumulate_polynomial_sums(
 }
 
 int Potential::convert_unit(const double energy_conv){
+    // TODO: Apply unit to ComputeProd.
     convert_unit_(force_terms1, force_terms2, force_terms3, energy_conv);
     return 0;
 }

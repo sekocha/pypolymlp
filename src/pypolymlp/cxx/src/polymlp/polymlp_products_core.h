@@ -138,5 +138,4 @@ inline void make_index_map_vec1i(const std::set<vector1i>& unique_ids, MapFromVe
     }
 }
 
-
 #endif
