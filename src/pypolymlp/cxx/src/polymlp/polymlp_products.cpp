@@ -272,8 +272,10 @@ void ComputeProdSingleFeature::compute2(
     const vector1dc& anlmtp,
     dc& val_e, dc& val_f)
 {
+    const auto& combs_i = indices.combs2_i;
+    const auto& combs_j = indices.combs2_j;
     constexpr double kInv3 = 1.0 / 3.0;
-    val_f = sandwich(coeff2, indices.combs2_i, indices.combs2_j, anlmtp, anlmtp);
+    val_f = sandwich(coeff2, combs_i, combs_j, anlmtp, anlmtp);
     val_e = dc(val_f.real() * kInv3, val_f.imag() * kInv3);
 }
 
@@ -572,11 +574,13 @@ void ComputeProd::compute(
         return fallback;
     };
 
-    //using Clock = std::chrono::steady_clock;
-    //std::chrono::duration<double, std::nano> total_time2{0};
-    //std::chrono::duration<double, std::nano> total_time3{0};
-    //std::chrono::duration<double, std::nano> total_time4{0};
-    //std::chrono::duration<double, std::nano> total_time5{0};
+    using Clock = std::chrono::steady_clock;
+    std::chrono::duration<double, std::nano> total_time2{0};
+    std::chrono::duration<double, std::nano> total_time_gather3{0};
+    std::chrono::duration<double, std::nano> total_time_comp3{0};
+    std::chrono::duration<double, std::nano> total_time_gather4{0};
+    std::chrono::duration<double, std::nano> total_time_comp4{0};
+    std::chrono::duration<double, std::nano> total_time5{0};
 
     dc val_e, val_f;
     for (size_t i = 0; i < n_prod; ++i) {
@@ -597,44 +601,48 @@ void ComputeProd::compute(
 
             if (indices.size2() == 0) break;
             {
-                //auto t1 = Clock::now();
+                auto t1 = Clock::now();
                 comp_obj.compute2(anlmtp, val_e, val_f);
                 sum_e += val_e;
                 sum_f += val_f;
-                //auto t2 = Clock::now();
-                //total_time2 += std::chrono::duration<double, std::nano>(t2 - t1);
+                auto t2 = Clock::now();
+                total_time2 += std::chrono::duration<double, std::nano>(t2 - t1);
             }
 
             if (indices.size3() == 0) break;
             {
-                //auto t1 = Clock::now();
+                auto t1 = Clock::now();
                 const auto& map3_j = map_to_each_prod3_j[i];
                 auto& prod_i = get_buf(pool_i, fallback_i, indices.combs3_i.size());
                 gather_prod(indices.combs3_i, anlmtp, prod_i);
+                auto t2 = Clock::now();
                 comp_obj.compute3(prod_i, map3_j, tmp2, val_e, val_f);
                 sum_e += val_e;
                 sum_f += val_f;
-                //auto t2 = Clock::now();
-                //total_time3 += std::chrono::duration<double, std::nano>(t2 - t1);
+                auto t3 = Clock::now();
+                total_time_gather3 += std::chrono::duration<double, std::nano>(t2 - t1);
+                total_time_comp3 += std::chrono::duration<double, std::nano>(t3 - t2);
             }
 
             if (indices.size4() == 0) break;
             {
-                //auto t1 = Clock::now();
+                auto t1 = Clock::now();
                 const auto& map4_i = map_to_each_prod4_i[i];
                 const auto& map4_j = map_to_each_prod4_j[i];
                 auto& prod_i = get_buf(pool_i, fallback_i, map4_i.size());
                 gather_prod(map4_i, tmp2, prod_i);
+                auto t2 = Clock::now();
                 comp_obj.compute4(prod_i, map4_j, tmp2, val_e, val_f);
                 sum_e += val_e;
                 sum_f += val_f;
-                //auto t2 = Clock::now();
-                //total_time4 += std::chrono::duration<double, std::nano>(t2 - t1);
+                auto t3 = Clock::now();
+                total_time_gather4 += std::chrono::duration<double, std::nano>(t2 - t1);
+                total_time_comp4 += std::chrono::duration<double, std::nano>(t3 - t2);
             }
 
             if (indices.size5() == 0) break;
             {
-                //auto t1 = Clock::now();
+                auto t1 = Clock::now();
                 const auto& map5_i = map_to_each_prod5_i[i];
                 const auto& map5_j = map_to_each_prod5_j[i];
                 auto& prod_i = get_buf(pool_i, fallback_i, map5_i.size());
@@ -642,8 +650,8 @@ void ComputeProd::compute(
                 comp_obj.compute5(prod_i, map5_j, tmp3, val_e, val_f);
                 sum_e += val_e;
                 sum_f += val_f;
-                //auto t2 = Clock::now();
-                //total_time5 += std::chrono::duration<double, std::nano>(t2 - t1);
+                auto t2 = Clock::now();
+                total_time5 += std::chrono::duration<double, std::nano>(t2 - t1);
             }
 
             if (indices.size6() == 0) break;
@@ -689,10 +697,12 @@ void ComputeProd::compute(
         res_e[i] = sum_e;
         res_f[i] = sum_f;
     }
-    //std::cout << "Order 2: " << total_time2.count() << " ns" << std::endl;
-    //std::cout << "Order 3: " << total_time3.count() << " ns" << std::endl;
-    //std::cout << "Order 4: " << total_time4.count() << " ns" << std::endl;
-    //std::cout << "Order 5: " << total_time5.count() << " ns" << std::endl;
+    std::cout << "Order 2: " << total_time2.count() << " ns" << std::endl;
+    std::cout << "Order 3: " << total_time_gather3.count() << " ns" << std::endl;
+    std::cout << "Order 3: " << total_time_comp3.count() << " ns" << std::endl;
+    std::cout << "Order 4: " << total_time_gather4.count() << " ns" << std::endl;
+    std::cout << "Order 4: " << total_time_comp4.count() << " ns" << std::endl;
+    std::cout << "Order 5: " << total_time5.count() << " ns" << std::endl;
 }
 
 void ComputeProd::gather_prod(

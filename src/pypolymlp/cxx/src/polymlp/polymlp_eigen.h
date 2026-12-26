@@ -290,5 +290,4 @@ inline dc sandwich(
     });
 }
 
-
 #endif
