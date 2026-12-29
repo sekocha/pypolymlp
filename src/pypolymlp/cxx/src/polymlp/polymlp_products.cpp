@@ -222,7 +222,7 @@ void ComputeProdSingleFeature::set_spmat_from_triplets(
     coeff.resize(size1, size2);
     coeff.setFromTriplets(triplets.begin(), triplets.end());
     coeff.prune([](int, int, double value) {
-        return std::abs(value) > 1e-10;
+        return std::abs(value) > 1e-20;
     });
     coeff.makeCompressed();
 }

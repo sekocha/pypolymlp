@@ -148,6 +148,7 @@ inline dc sandwich(
     const auto*   __restrict inner_ptr = mat.innerIndexPtr();
     const double* __restrict val_ptr   = mat.valuePtr();
     const dc*     __restrict pi        = prod_i.data();
+    const dc*     __restrict vj        = map_target_values_j.data();
 
     double sum_re = 0.0;
     double sum_im = 0.0;
@@ -165,7 +166,9 @@ inline dc sandwich(
             acc_re += v * p.real();
             acc_im += v * p.imag();
         }
-        const dc& q = map_target_values_j[map_j[c]];
+        const int loc_j = map_j[c];
+        //const dc& q = map_target_values_j[loc_j];
+        const dc& q = vj[loc_j];
         sum_re += acc_re * q.real() - acc_im * q.imag();
         sum_im += acc_re * q.imag() + acc_im * q.real();
     }
@@ -289,5 +292,6 @@ inline dc sandwich(
         return val_i_ptr[map_i_ptr[idx]];
     });
 }
+
 
 #endif

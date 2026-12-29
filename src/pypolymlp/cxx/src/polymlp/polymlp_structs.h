@@ -202,6 +202,10 @@ struct MapsType {
 
     PolynomialModel polynomial;
 
+    bool m(const int local_id){
+        return nlmtp_attrs[local_id].lm.m;
+    }
+
     bool is_conj(const int local_id){
         return nlmtp_attrs[local_id].lm.is_conj();
     }
@@ -212,6 +216,16 @@ struct MapsType {
 
     int get_conj_id(const int local_id){
         return nlmtp_attrs[local_id].ilocal_conj_id;
+    }
+
+    bool is_rep(const int local_id){
+        return !is_conj(local_id);
+    }
+
+    int get_rep_id(const int local_id){
+        if (is_conj(local_id))
+            return get_conj_id(local_id);
+        return local_id;
     }
 
     int get_n_features(){
