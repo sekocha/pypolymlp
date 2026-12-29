@@ -61,10 +61,13 @@ class ComputeProdSingleFeature {
 
     Indices indices;
     double coeff0;
-    Eigen::VectorXd coeff1;
-    SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7, coeff8;
+    //Eigen::VectorXd coeff1;
 
-    void set_coeff_mats(const SingleFeature& feature);
+    SpVec coeff1;
+    SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7, coeff8;
+    bool is_m_zero;
+
+    void set_coeff_mats(const SingleFeature& feature, MapsType& maps_type);
     void set_spmat_from_triplets(
         const std::vector<Triplet>& triplets,
         const int size1,
@@ -74,7 +77,7 @@ class ComputeProdSingleFeature {
     public:
 
     ComputeProdSingleFeature();
-    ComputeProdSingleFeature(const SingleFeature& feature);
+    ComputeProdSingleFeature(const SingleFeature& feature, MapsType& maps_type);
     ~ComputeProdSingleFeature();
 
     Indices& get_indices();
@@ -198,13 +201,13 @@ class ComputeProd {
     vector2i map_to_each_prod7_j;
     vector2i map_to_each_prod8_j;
 
-    void set_maps(const MultipleFeatures& feature);
+    void set_maps(const MultipleFeatures& feature, MapsType& maps_type);
     void gather_prod(const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
 
     public:
 
     ComputeProd();
-    ComputeProd(const MultipleFeatures& features);
+    ComputeProd(const MultipleFeatures& features, MapsType& maps_type);
     ~ComputeProd();
 
     void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);

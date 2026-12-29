@@ -206,6 +206,10 @@ struct MapsType {
         return nlmtp_attrs[local_id].lm.m;
     }
 
+    bool m_noconj(const int local_noconj_id){
+        return nlmtp_attrs_noconj[local_noconj_id].lm.m;
+    }
+
     bool is_conj(const int local_id){
         return nlmtp_attrs[local_id].lm.is_conj();
     }
