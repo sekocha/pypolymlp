@@ -28,31 +28,31 @@ struct Indices {
     vector2i combs5_i;
     vector2i combs5_j;
 
-    vector2i combs6_i;
-    vector2i combs6_j;
+    // vector2i combs6_i;
+    // vector2i combs6_j;
 
-    vector2i combs7_i;
-    vector2i combs7_j;
+    // vector2i combs7_i;
+    // vector2i combs7_j;
 
-    vector2i combs8_i;
-    vector2i combs8_j;
+    // vector2i combs8_i;
+    // vector2i combs8_j;
 
     int size1(){ return combs1.size(); };
     int size2(){ return combs2_i.size(); };
     int size3(){ return combs3_i.size(); };
     int size4(){ return combs4_i.size(); };
     int size5(){ return combs5_i.size(); };
-    int size6(){ return combs6_i.size(); };
-    int size7(){ return combs7_i.size(); };
-    int size8(){ return combs8_i.size(); };
+    // int size6(){ return combs6_i.size(); };
+    // int size7(){ return combs7_i.size(); };
+    // int size8(){ return combs8_i.size(); };
 
     int size_j2(){ return combs2_j.size(); };
     int size_j3(){ return combs3_j.size(); };
     int size_j4(){ return combs4_j.size(); };
     int size_j5(){ return combs5_j.size(); };
-    int size_j6(){ return combs6_j.size(); };
-    int size_j7(){ return combs7_j.size(); };
-    int size_j8(){ return combs8_j.size(); };
+    // int size_j6(){ return combs6_j.size(); };
+    // int size_j7(){ return combs7_j.size(); };
+    // int size_j8(){ return combs8_j.size(); };
 
 };
 
@@ -62,7 +62,8 @@ class ComputeProdSingleFeature {
     Indices indices;
     double coeff0;
     SpVec coeff1;
-    SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7, coeff8;
+    SpMat coeff2, coeff3, coeff4, coeff5;
+    // SpMat coeff6, coeff7, coeff8;
     bool is_m_zero;
 
     void set_coeff_mats(const SingleFeature& feature, MapsType& maps_type);
@@ -120,41 +121,41 @@ class ComputeProdSingleFeature {
         dc& val_e,
         dc& val_f);
 
-    void compute6(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
-    void compute6(
-        const Eigen::VectorXcd& prod_i,
-        const vector1i& map6_j,
-        const vector1dc& tmp_prod_j,
-        dc& val_e,
-        dc& val_f);
+    // void compute6(
+    //     const Eigen::VectorXcd& prod_i,
+    //     const Eigen::VectorXcd& prod_j,
+    //     dc& val_e,
+    //     dc& val_f);
+    // void compute6(
+    //     const Eigen::VectorXcd& prod_i,
+    //     const vector1i& map6_j,
+    //     const vector1dc& tmp_prod_j,
+    //     dc& val_e,
+    //     dc& val_f);
 
-    void compute7(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
-    void compute7(
-        const Eigen::VectorXcd& prod_i,
-        const vector1i& map7_j,
-        const vector1dc& tmp_prod_j,
-        dc& val_e,
-        dc& val_f);
+    // void compute7(
+    //     const Eigen::VectorXcd& prod_i,
+    //     const Eigen::VectorXcd& prod_j,
+    //     dc& val_e,
+    //     dc& val_f);
+    // void compute7(
+    //     const Eigen::VectorXcd& prod_i,
+    //     const vector1i& map7_j,
+    //     const vector1dc& tmp_prod_j,
+    //     dc& val_e,
+    //     dc& val_f);
 
-    void compute8(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
-    void compute8(
-        const Eigen::VectorXcd& prod_i,
-        const vector1i& map8_j,
-        const vector1dc& tmp_prod_j,
-        dc& val_e,
-        dc& val_f);
+    // void compute8(
+    //     const Eigen::VectorXcd& prod_i,
+    //     const Eigen::VectorXcd& prod_j,
+    //     dc& val_e,
+    //     dc& val_f);
+    // void compute8(
+    //     const Eigen::VectorXcd& prod_i,
+    //     const vector1i& map8_j,
+    //     const vector1dc& tmp_prod_j,
+    //     dc& val_e,
+    //     dc& val_f);
 };
 
 class ComputeProd {
