@@ -61,8 +61,6 @@ class ComputeProdSingleFeature {
 
     Indices indices;
     double coeff0;
-    //Eigen::VectorXd coeff1;
-
     SpVec coeff1;
     SpMat coeff2, coeff3, coeff4, coeff5, coeff6, coeff7, coeff8;
     bool is_m_zero;
@@ -83,24 +81,8 @@ class ComputeProdSingleFeature {
     Indices& get_indices();
 
     void compute0(dc& val_e, dc& val_f);
-
-    void compute1(const Eigen::VectorXcd& prod_i, dc& val_e, dc& val_f);
     void compute1(const vector1dc& anlmtp, dc& val_e, dc& val_f);
-
-    void compute2(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
-    void compute2(
-        const Eigen::VectorXcd& prod_i,
-        const vector1dc& anlmtp,
-        dc& val_e,
-        dc& val_f);
-    void compute2(
-        const vector1dc& anlmtp,
-        dc& val_e,
-        dc& val_f);
+    void compute2(const vector1dc& anlmtp, dc& val_e, dc& val_f);
 
     void compute3(
         const Eigen::VectorXcd& prod_i,
@@ -109,12 +91,6 @@ class ComputeProdSingleFeature {
         dc& val_f);
     void compute3(
         const Eigen::VectorXcd& prod_i,
-        const vector1i& map3_j,
-        const vector1dc& tmp_prod_j,
-        dc& val_e,
-        dc& val_f);
-    void compute3(
-        const vector1dc& anlmtp,
         const vector1i& map3_j,
         const vector1dc& tmp_prod_j,
         dc& val_e,

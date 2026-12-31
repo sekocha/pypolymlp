@@ -20,44 +20,6 @@ using SpMat = Eigen::SparseMatrix<double>;
 using SpMatRow = Eigen::SparseMatrix<double, Eigen::RowMajor>;
 using Triplet = Eigen::Triplet<double>;
 
-/*
-inline dc dot_product(const Eigen::VectorXd& vec1, const Eigen::VectorXcd& vec2){
-
-    const Eigen::Index n = vec1.size();
-    const double* __restrict c = vec1.data();
-    const dc*     __restrict p = vec2.data();
-
-    double re = 0.0;
-    double im = 0.0;
-    for (Eigen::Index k = 0; k < n; ++k) {
-        const double ck = c[k];
-        re += ck * p[k].real();
-        im += ck * p[k].imag();
-    }
-    return dc(re, im);
-}
-
-inline dc dot_product(
-    const Eigen::VectorXd& vec1,
-    const vector1i& map,
-    const vector1dc& map_target_values)
-{
-
-    const Eigen::Index n = vec1.size();
-    const double* __restrict c = vec1.data();
-    const dc*     __restrict p = map_target_values.data();
-
-    double re = 0.0;
-    double im = 0.0;
-    for (Eigen::Index k = 0; k < n; ++k) {
-        const double ck = c[k];
-        const auto& pk = map_target_values[map[k]];
-        re += ck * pk.real();
-        im += ck * pk.imag();
-    }
-    return dc(re, im);
-}
-*/
 
 inline dc dot_product(const SpVec& vec1, const Eigen::VectorXcd& vec2){
 

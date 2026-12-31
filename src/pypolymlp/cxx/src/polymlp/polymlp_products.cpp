@@ -48,18 +48,15 @@ void ComputeProdSingleFeature::set_coeff_mats(
                 terms.emplace_back(ids);
                 break;
             case 2:
-                if (unique_ids2_i.find(ids[0]) != unique_ids2_i.end()) {
-                    unique_ids2_i.insert(ids[0]);
-                    unique_ids2_j.insert(ids[1]);
-                    terms.emplace_back(ids);
-                }
-                else if (unique_ids2_i.find(ids[1]) != unique_ids2_i.end()) {
+                if (unique_ids2_j.find(ids[0]) != unique_ids2_j.end()){
                     unique_ids2_i.insert(ids[1]);
-                    unique_ids2_j.insert(ids[0]);
                     terms.emplace_back(vector1i{ids[1], ids[0]});
                 }
-                else if (unique_ids2_j.find(ids[0]) != unique_ids2_j.end()) {
-                    unique_ids2_i.insert(ids[1]);
+                else if (unique_ids2_j.find(ids[1]) != unique_ids2_j.end()) {
+                    unique_ids2_i.insert(ids[0]);
+                    terms.emplace_back(ids);
+                }
+                else if (unique_ids2_i.find(ids[1]) != unique_ids2_i.end()){
                     unique_ids2_j.insert(ids[0]);
                     terms.emplace_back(vector1i{ids[1], ids[0]});
                 }
@@ -72,13 +69,15 @@ void ComputeProdSingleFeature::set_coeff_mats(
             case 3:
                 if (unique_ids3_j.find({ids[0], ids[1]}) != unique_ids3_j.end()){
                     unique_ids3_i.insert(ids[2]);
-                    unique_ids3_j.insert({ids[0], ids[1]});
                     terms.emplace_back(vector1i{ids[2], ids[0], ids[1]});
                 }
                 else if (unique_ids3_j.find({ids[0], ids[2]}) != unique_ids3_j.end()){
                     unique_ids3_i.insert(ids[1]);
-                    unique_ids3_j.insert({ids[0], ids[2]});
                     terms.emplace_back(vector1i{ids[1], ids[0], ids[2]});
+                }
+                else if (unique_ids3_j.find({ids[1], ids[2]}) != unique_ids3_j.end()){
+                    unique_ids3_i.insert(ids[0]);
+                    terms.emplace_back(ids);
                 }
                 else {
                     unique_ids3_i.insert(ids[0]);
@@ -87,18 +86,100 @@ void ComputeProdSingleFeature::set_coeff_mats(
                 }
                 break;
             case 4:
-                tmp1 = {ids[0], ids[1]};
-                tmp2 = {ids[2], ids[3]};
-                unique_ids4_i.insert(tmp1);
-                unique_ids4_j.insert(tmp2);
-                terms.emplace_back(ids);
+                if (unique_ids4_j.find({ids[0], ids[1]}) != unique_ids4_j.end()){
+                    unique_ids4_i.insert({ids[2], ids[3]});
+                    terms.emplace_back(vector1i{ids[2], ids[3], ids[0], ids[1]});
+                }
+                else if (unique_ids4_j.find({ids[0], ids[2]}) != unique_ids4_j.end()){
+                    unique_ids4_i.insert({ids[1], ids[3]});
+                    terms.emplace_back(vector1i{ids[1], ids[3], ids[0], ids[2]});
+                }
+                else if (unique_ids4_j.find({ids[0], ids[3]}) != unique_ids4_j.end()){
+                    unique_ids4_i.insert({ids[1], ids[2]});
+                    terms.emplace_back(vector1i{ids[1], ids[2], ids[0], ids[3]});
+                }
+                else if (unique_ids4_j.find({ids[1], ids[2]}) != unique_ids4_j.end()){
+                    unique_ids4_i.insert({ids[0], ids[3]});
+                    terms.emplace_back(vector1i{ids[0], ids[3], ids[1], ids[2]});
+                }
+                else if (unique_ids4_j.find({ids[1], ids[3]}) != unique_ids4_j.end()){
+                    unique_ids4_i.insert({ids[0], ids[2]});
+                    terms.emplace_back(vector1i{ids[0], ids[2], ids[1], ids[3]});
+                }
+                else if (unique_ids4_j.find({ids[2], ids[3]}) != unique_ids4_j.end()){
+                    unique_ids4_i.insert({ids[0], ids[1]});
+                    terms.emplace_back(vector1i{ids[0], ids[1], ids[2], ids[3]});
+                }
+                else {
+                    tmp1 = {ids[0], ids[1]};
+                    tmp2 = {ids[2], ids[3]};
+                    unique_ids4_i.insert(tmp1);
+                    unique_ids4_j.insert(tmp2);
+                    terms.emplace_back(ids);
+                }
                 break;
             case 5:
-                tmp1 = {ids[0], ids[1]};
-                tmp2 = {ids[2], ids[3], ids[4]};
-                unique_ids5_i.insert(tmp1);
-                unique_ids5_j.insert(tmp2);
-                terms.emplace_back(ids);
+                if (unique_ids5_j.find({ids[0], ids[1], ids[2]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[3], ids[4]});
+                    terms.emplace_back(
+                        vector1i{ids[3], ids[4], ids[0], ids[1], ids[2]});
+                }
+                else if (unique_ids5_j.find({ids[0], ids[1], ids[3]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[2], ids[4]});
+                    terms.emplace_back(
+                        vector1i{ids[2], ids[4], ids[0], ids[1], ids[3]});
+                }
+                else if (unique_ids5_j.find({ids[0], ids[1], ids[4]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[2], ids[3]});
+                    terms.emplace_back(
+                        vector1i{ids[2], ids[3], ids[0], ids[1], ids[4]});
+                }
+                else if (unique_ids5_j.find({ids[0], ids[2], ids[3]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[1], ids[4]});
+                    terms.emplace_back(
+                        vector1i{ids[1], ids[4], ids[0], ids[2], ids[3]});
+                }
+                else if (unique_ids5_j.find({ids[0], ids[2], ids[4]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[1], ids[3]});
+                    terms.emplace_back(
+                        vector1i{ids[1], ids[3], ids[0], ids[2], ids[4]});
+                }
+                else if (unique_ids5_j.find({ids[0], ids[3], ids[4]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[1], ids[2]});
+                    terms.emplace_back(
+                        vector1i{ids[1], ids[2], ids[0], ids[3], ids[4]});
+                }
+                else if (unique_ids5_j.find({ids[1], ids[2], ids[3]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[0], ids[4]});
+                    terms.emplace_back(
+                        vector1i{ids[0], ids[4], ids[1], ids[2], ids[3]});
+                }
+                else if (unique_ids5_j.find({ids[1], ids[2], ids[4]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[0], ids[3]});
+                    terms.emplace_back(
+                        vector1i{ids[0], ids[3], ids[1], ids[2], ids[4]});
+                }
+                else if (unique_ids5_j.find({ids[1], ids[3], ids[4]})
+                    != unique_ids5_j.end()){
+                    unique_ids5_i.insert({ids[0], ids[2]});
+                    terms.emplace_back(
+                        vector1i{ids[0], ids[2], ids[1], ids[3], ids[4]});
+                }
+                else {
+                    tmp1 = {ids[0], ids[1]};
+                    tmp2 = {ids[2], ids[3], ids[4]};
+                    unique_ids5_i.insert(tmp1);
+                    unique_ids5_j.insert(tmp2);
+                    terms.emplace_back(ids);
+                }
                 break;
             case 6:
                 tmp1 = {ids[0], ids[1], ids[2]};
@@ -275,39 +356,10 @@ void ComputeProdSingleFeature::compute0(dc& val_e, dc& val_f){
 }
 
 void ComputeProdSingleFeature::compute1(
-    const Eigen::VectorXcd& prod,
-    dc& val_e,
-    dc& val_f)
-{
-    val_f = dot_product(coeff1, prod);
-    val_e = 0.5 * val_f;
-}
-
-void ComputeProdSingleFeature::compute1(
     const vector1dc& anlmtp, dc& val_e, dc& val_f)
 {
     val_f = dot_product(coeff1, indices.combs1, anlmtp);
     val_e = 0.5 * val_f;
-}
-
-void ComputeProdSingleFeature::compute2(
-    const Eigen::VectorXcd& prod_i,
-    const Eigen::VectorXcd& prod_j,
-    dc& val_e, dc& val_f)
-{
-    constexpr double kInv3 = 1.0 / 3.0;
-    val_f = sandwich(coeff2, prod_i, prod_j);
-    val_e = dc(val_f.real() * kInv3, val_f.imag() * kInv3);
-}
-
-void ComputeProdSingleFeature::compute2(
-    const Eigen::VectorXcd& prod_i,
-    const vector1dc& anlmtp,
-    dc& val_e, dc& val_f)
-{
-    constexpr double kInv3 = 1.0 / 3.0;
-    val_f = sandwich(coeff2, prod_i, indices.combs2_j, anlmtp);
-    val_e = dc(val_f.real() * kInv3, val_f.imag() * kInv3);
 }
 
 void ComputeProdSingleFeature::compute2(
@@ -352,17 +404,6 @@ void ComputeProdSingleFeature::compute3(
         val_e = dc(val_f.real() * 0.25, val_f.imag() * 0.25);
     }
 }
-
-void ComputeProdSingleFeature::compute3(
-    const vector1dc& anlmtp,
-    const vector1i& map3_j,
-    const vector1dc& tmp_prod_j,
-    dc& val_e, dc& val_f)
-{
-    val_f = sandwich(coeff3, indices.combs3_i, map3_j, anlmtp, tmp_prod_j);
-    val_e = dc(val_f.real() * 0.25, val_f.imag() * 0.25);
-}
-
 
 void ComputeProdSingleFeature::compute4(
     const Eigen::VectorXcd& prod_i,
@@ -434,8 +475,14 @@ void ComputeProdSingleFeature::compute6(
     dc& val_e, dc& val_f)
 {
     constexpr double kInv7 = 1.0 / 7.0;
-    val_f = sandwich(coeff6, prod_i, map6_j, tmp_prod_j);
-    val_e = dc(val_f.real() * kInv7, val_f.imag() * kInv7);
+    if (is_m_zero){
+        val_f = sandwich_m_zero(coeff6, prod_i, map6_j, tmp_prod_j);
+        val_e = dc(val_f.real() * kInv7, 0.0);
+    }
+    else {
+        val_f = sandwich(coeff6, prod_i, map6_j, tmp_prod_j);
+        val_e = dc(val_f.real() * kInv7, val_f.imag() * kInv7);
+    }
 }
 
 
@@ -454,8 +501,14 @@ void ComputeProdSingleFeature::compute7(
     const vector1dc& tmp_prod_j,
     dc& val_e, dc& val_f)
 {
-    val_f = sandwich(coeff7, prod_i, map7_j, tmp_prod_j);
-    val_e = dc(val_f.real() * 0.125, val_f.imag() * 0.125);
+    if (is_m_zero){
+        val_f = sandwich_m_zero(coeff7, prod_i, map7_j, tmp_prod_j);
+        val_e = dc(val_f.real() * 0.125, 0.0);
+    }
+    else {
+        val_f = sandwich(coeff7, prod_i, map7_j, tmp_prod_j);
+        val_e = dc(val_f.real() * 0.125, val_f.imag() * 0.125);
+    }
 }
 
 void ComputeProdSingleFeature::compute8(
@@ -475,8 +528,14 @@ void ComputeProdSingleFeature::compute8(
     dc& val_e, dc& val_f)
 {
     constexpr double kInv9 = 1.0 / 9.0;
-    val_f = sandwich(coeff8, prod_i, map8_j, tmp_prod_j);
-    val_e = dc(val_f.real() * kInv9, val_f.imag() * kInv9);
+    if (is_m_zero){
+        val_f = sandwich_m_zero(coeff8, prod_i, map8_j, tmp_prod_j);
+        val_e = dc(val_f.real() * kInv9, 0.0);
+    }
+    else {
+        val_f = sandwich(coeff8, prod_i, map8_j, tmp_prod_j);
+        val_e = dc(val_f.real() * kInv9, val_f.imag() * kInv9);
+    }
 }
 
 
