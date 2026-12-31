@@ -167,16 +167,16 @@ class ComputeProd {
 
     vector2i map_to_each_prod4_i;
     vector2i map_to_each_prod5_i;
-    vector2i map_to_each_prod6_i;
-    vector2i map_to_each_prod7_i;
-    vector2i map_to_each_prod8_i;
+    // vector2i map_to_each_prod6_i;
+    // vector2i map_to_each_prod7_i;
+    // vector2i map_to_each_prod8_i;
 
     vector2i map_to_each_prod3_j;
     vector2i map_to_each_prod4_j;
     vector2i map_to_each_prod5_j;
-    vector2i map_to_each_prod6_j;
-    vector2i map_to_each_prod7_j;
-    vector2i map_to_each_prod8_j;
+    // vector2i map_to_each_prod6_j;
+    // vector2i map_to_each_prod7_j;
+    // vector2i map_to_each_prod8_j;
 
     void set_maps(const MultipleFeatures& feature, MapsType& maps_type);
     void gather_prod(const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
