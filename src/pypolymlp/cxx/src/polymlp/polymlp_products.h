@@ -15,7 +15,6 @@
 
 
 struct Indices {
-    vector1i combs1;
     vector1i combs2_i;
     vector1i combs2_j;
 
@@ -37,7 +36,6 @@ struct Indices {
     // vector2i combs8_i;
     // vector2i combs8_j;
 
-    int size1(){ return combs1.size(); };
     int size2(){ return combs2_i.size(); };
     int size3(){ return combs3_i.size(); };
     int size4(){ return combs4_i.size(); };
@@ -60,8 +58,11 @@ struct Indices {
 class ComputeProdSingleFeature {
 
     Indices indices;
+
     double coeff0;
-    SpVec coeff1;
+    vector1d coeff1;
+    vector1i nlmtp_ids1;
+
     SpMat coeff2, coeff3, coeff4, coeff5;
     // SpMat coeff6, coeff7, coeff8;
     bool is_m_zero;
@@ -81,40 +82,40 @@ class ComputeProdSingleFeature {
 
     Indices& get_indices();
 
-    void compute0(dc& val_e, dc& val_f);
-    void compute1(const vector1dc& anlmtp, dc& val_e, dc& val_f);
-    void compute2(const vector1dc& anlmtp, dc& val_e, dc& val_f);
+    inline void compute0(dc& val_e, dc& val_f);
+    inline void compute1(const vector1dc& anlmtp, dc& val_e, dc& val_f);
+    inline void compute2(const vector1dc& anlmtp, dc& val_e, dc& val_f);
 
-    void compute3(
+    inline void compute3(
         const Eigen::VectorXcd& prod_i,
         const Eigen::VectorXcd& prod_j,
         dc& val_e,
         dc& val_f);
-    void compute3(
+    inline void compute3(
         const Eigen::VectorXcd& prod_i,
         const vector1i& map3_j,
         const vector1dc& tmp_prod_j,
         dc& val_e,
         dc& val_f);
 
-    void compute4(
+    inline void compute4(
         const Eigen::VectorXcd& prod_i,
         const Eigen::VectorXcd& prod_j,
         dc& val_e,
         dc& val_f);
-    void compute4(
+    inline void compute4(
         const Eigen::VectorXcd& prod_i,
         const vector1i& map4_j,
         const vector1dc& tmp_prod_j,
         dc& val_e,
         dc& val_f);
 
-    void compute5(
+    inline void compute5(
         const Eigen::VectorXcd& prod_i,
         const Eigen::VectorXcd& prod_j,
         dc& val_e,
         dc& val_f);
-    void compute5(
+    inline void compute5(
         const Eigen::VectorXcd& prod_i,
         const vector1i& map5_j,
         const vector1dc& tmp_prod_j,
