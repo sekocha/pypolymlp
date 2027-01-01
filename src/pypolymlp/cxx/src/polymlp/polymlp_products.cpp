@@ -12,16 +12,13 @@ ComputeProdSingleFeature::ComputeProdSingleFeature(
     const SingleFeature& feature, MapsType& maps_type){
 
     is_m_zero = maps_type.m_noconj(feature.local_id) == 0;
-    coeff0 = 0.0;
-    if (feature.terms.size() > 0)
-        set_coeff_mats(feature, maps_type);
+    set_coeff_mats(feature);
 }
 
 ComputeProdSingleFeature::~ComputeProdSingleFeature(){}
 
 
-void ComputeProdSingleFeature::set_coeff_mats(
-    const SingleFeature& feature, MapsType& maps_type){
+void ComputeProdSingleFeature::set_coeff_mats(const SingleFeature& feature){
 
     std::set<int> unique_ids2_i, unique_ids2_j, unique_ids3_i;
     std::set<vector1i>
@@ -36,17 +33,16 @@ void ComputeProdSingleFeature::set_coeff_mats(
         auto ids = feat.nlmtp_ids;
         std::sort(ids.begin(), ids.end());
 
-        vector1i tmp1, tmp2;
         switch(ids.size()){
             case 0:
                 coeff0 += feat.coeff;
                 terms.emplace_back(vector1i{});
                 break;
-            case 1:
-                coeff1.emplace_back(feat.coeff);
-                nlmtp_ids1.emplace_back(ids[0]);
+            case 1: {
+                coeff1.emplace_back(ElementCOO{ids[0], feat.coeff});
                 terms.emplace_back(ids);
                 break;
+            }
             case 2:
                 if (unique_ids2_j.find(ids[0]) != unique_ids2_j.end()){
                     unique_ids2_i.insert(ids[1]);
@@ -111,10 +107,8 @@ void ComputeProdSingleFeature::set_coeff_mats(
                     terms.emplace_back(vector1i{ids[0], ids[1], ids[2], ids[3]});
                 }
                 else {
-                    tmp1 = {ids[0], ids[1]};
-                    tmp2 = {ids[2], ids[3]};
-                    unique_ids4_i.insert(tmp1);
-                    unique_ids4_j.insert(tmp2);
+                    unique_ids4_i.insert({ids[0], ids[1]});
+                    unique_ids4_j.insert({ids[2], ids[3]});
                     terms.emplace_back(ids);
                 }
                 break;
@@ -174,10 +168,8 @@ void ComputeProdSingleFeature::set_coeff_mats(
                         vector1i{ids[0], ids[2], ids[1], ids[3], ids[4]});
                 }
                 else {
-                    tmp1 = {ids[0], ids[1]};
-                    tmp2 = {ids[2], ids[3], ids[4]};
-                    unique_ids5_i.insert(tmp1);
-                    unique_ids5_j.insert(tmp2);
+                    unique_ids5_i.insert({ids[0], ids[1]});
+                    unique_ids5_j.insert({ids[2], ids[3], ids[4]});
                     terms.emplace_back(ids);
                 }
                 break;
@@ -204,6 +196,10 @@ void ComputeProdSingleFeature::set_coeff_mats(
             //     break;
         }
     }
+    std::sort(coeff1.begin(), coeff1.end(),
+          [](const auto& a, const auto& b) {
+              return a.id < b.id;
+          });
 
     indices.combs2_i = vector1i(unique_ids2_i.begin(), unique_ids2_i.end());
     indices.combs3_i = vector1i(unique_ids3_i.begin(), unique_ids3_i.end());
@@ -336,7 +332,7 @@ void ComputeProdSingleFeature::set_spmat_from_triplets(
     coeff.resize(size1, size2);
     coeff.setFromTriplets(triplets.begin(), triplets.end());
     coeff.prune([](int, int, double value) {
-        return std::abs(value) > 1e-20;
+        return std::abs(value) > 1e-15;
     });
     coeff.makeCompressed();
 }
@@ -350,9 +346,7 @@ inline void ComputeProdSingleFeature::compute1(
     const vector1dc& anlmtp, dc& val_e, dc& val_f)
 {
     val_f = 0.0;
-    for (int i = 0; i < coeff1.size(); ++i){
-        val_f += coeff1[i] * anlmtp[nlmtp_ids1[i]];
-    }
+    for (const auto& c: coeff1) val_f += c.value * anlmtp[c.id];
     val_e = 0.5 * val_f;
 }
 
@@ -576,15 +570,44 @@ void ComputeProd::set_maps(const MultipleFeatures& features, MapsType& maps_type
     make_index_map_vec1i(uniq3, map3);
     // make_index_map_vec1i(uniq4, map4);
 
+    auto& comp_obj = compute_prod[0];
+    auto& indices = comp_obj.get_indices();
+    der_order = 1;
+    if (indices.size2() > 0) ++der_order;
+    if (indices.size3() > 0) ++der_order;
+    if (indices.size4() > 0) ++der_order;
+    if (indices.size5() > 0) ++der_order;
+    // if (indices.size6() > 0) ++der_order;
+    // if (indices.size7() > 0) ++der_order;
+    // if (indices.size8() > 0) ++der_order;
+
+    vector1i tmp;
     for (auto& comp: compute_prod){
-        const auto& indices = comp.get_indices();
-        vector1i tmp;
+        auto& indices = comp.get_indices();
+        tmp = {};
+        for (const auto& c: indices.combs3_j) tmp.emplace_back(map2[c]);
+        map_to_each_prod3_j.emplace_back(tmp);
+        indices.combs3_j = {};
+
+        tmp = {};
         for (const auto& c: indices.combs4_i) tmp.emplace_back(map2[c]);
         map_to_each_prod4_i.emplace_back(tmp);
+        indices.combs4_i = {};
+
+        tmp = {};
+        for (const auto& c: indices.combs4_j) tmp.emplace_back(map2[c]);
+        map_to_each_prod4_j.emplace_back(tmp);
+        indices.combs4_j = {};
 
         tmp = {};
         for (const auto& c: indices.combs5_i) tmp.emplace_back(map2[c]);
         map_to_each_prod5_i.emplace_back(tmp);
+        indices.combs5_i = {};
+
+        tmp = {};
+        for (const auto& c: indices.combs5_j) tmp.emplace_back(map3[c]);
+        map_to_each_prod5_j.emplace_back(tmp);
+        indices.combs5_j = {};
 
         // tmp = {};
         // for (const auto& c: indices.combs6_i) tmp.emplace_back(map3[c]);
@@ -597,18 +620,6 @@ void ComputeProd::set_maps(const MultipleFeatures& features, MapsType& maps_type
         // tmp = {};
         // for (const auto& c: indices.combs8_i) tmp.emplace_back(map4[c]);
         // map_to_each_prod8_i.emplace_back(tmp);
-
-        tmp = {};
-        for (const auto& c: indices.combs3_j) tmp.emplace_back(map2[c]);
-        map_to_each_prod3_j.emplace_back(tmp);
-
-        tmp = {};
-        for (const auto& c: indices.combs4_j) tmp.emplace_back(map2[c]);
-        map_to_each_prod4_j.emplace_back(tmp);
-
-        tmp = {};
-        for (const auto& c: indices.combs5_j) tmp.emplace_back(map3[c]);
-        map_to_each_prod5_j.emplace_back(tmp);
 
         // tmp = {};
         // for (const auto& c: indices.combs6_j) tmp.emplace_back(map3[c]);
@@ -627,55 +638,6 @@ void ComputeProd::set_maps(const MultipleFeatures& features, MapsType& maps_type
 void ComputeProd::compute(
     const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f)
 {
-    const size_t n_prod = compute_prod.size();
-    res_e.resize(n_prod);
-    res_f.resize(n_prod);
-
-    thread_local vector1dc tmp2, tmp3, tmp4;
-    const dc* __restrict a = anlmtp.data();
-
-    const size_t n2 = comb2.size();
-    tmp2.resize(n2);
-    dc* __restrict t2 = tmp2.data();
-    for (size_t k = 0; k < n2; ++k) {
-        const int* m = comb2[k].data();
-        const dc& a0 = a[m[0]];
-        const dc& a1 = a[m[1]];
-        t2[k] = dc(a0.real() * a1.real() - a0.imag() * a1.imag(),
-                   a0.real() * a1.imag() + a0.imag() * a1.real());
-    }
-
-    const size_t n3 = comb3.size();
-    tmp3.resize(n3);
-    dc* __restrict t3 = tmp3.data();
-    for (size_t k = 0; k < n3; ++k) {
-        const int* m = comb3[k].data();
-        const dc& a0 = a[m[0]];
-        const dc& a1 = a[m[1]];
-        const dc& a2 = a[m[2]];
-        const double r01 = a0.real() * a1.real() - a0.imag() * a1.imag();
-        const double i01 = a0.real() * a1.imag() + a0.imag() * a1.real();
-        t3[k] = dc(r01 * a2.real() - i01 * a2.imag(),
-                   r01 * a2.imag() + i01 * a2.real());
-    }
-
-    const size_t n4 = comb4.size();
-    tmp4.resize(n4);
-    dc* __restrict t4 = tmp4.data();
-    for (size_t k = 0; k < n4; ++k) {
-        const int* m = comb4[k].data();
-        const dc& a0 = a[m[0]];
-        const dc& a1 = a[m[1]];
-        const dc& a2 = a[m[2]];
-        const dc& a3 = a[m[3]];
-        const double r01 = a0.real() * a1.real() - a0.imag() * a1.imag();
-        const double i01 = a0.real() * a1.imag() + a0.imag() * a1.real();
-        const double r23 = a2.real() * a3.real() - a2.imag() * a3.imag();
-        const double i23 = a2.real() * a3.imag() + a2.imag() * a3.real();
-        t4[k] = dc(r01 * r23 - i01 * i23,
-                   r01 * i23 + i01 * r23);
-    }
-
     thread_local std::vector<Eigen::VectorXcd> pool_i, pool_j;
     thread_local Eigen::VectorXcd fallback_i, fallback_j;
     constexpr size_t kMaxPoolLen = 4096;
@@ -692,14 +654,23 @@ void ComputeProd::compute(
         return fallback;
     };
 
-    //using Clock = std::chrono::steady_clock;
-    //std::chrono::duration<double, std::nano> total_time1{0};
-    //std::chrono::duration<double, std::nano> total_time2{0};
-    //std::chrono::duration<double, std::nano> total_time_gather3{0};
-    //std::chrono::duration<double, std::nano> total_time_comp3{0};
-    //std::chrono::duration<double, std::nano> total_time_gather4{0};
-    //std::chrono::duration<double, std::nano> total_time_comp4{0};
-    //std::chrono::duration<double, std::nano> total_time5{0};
+    const size_t n_prod = compute_prod.size();
+    res_e.resize(n_prod);
+    res_f.resize(n_prod);
+
+    thread_local vector1dc tmp2, tmp3, tmp4;
+    compute_comb2(anlmtp, tmp2);
+    compute_comb3(anlmtp, tmp3);
+    // compute_comb4(anlmtp, tmp4);
+
+    // using Clock = std::chrono::steady_clock;
+    // std::chrono::duration<double, std::nano> total_time1{0};
+    // std::chrono::duration<double, std::nano> total_time2{0};
+    // std::chrono::duration<double, std::nano> total_time_gather3{0};
+    // std::chrono::duration<double, std::nano> total_time_comp3{0};
+    // std::chrono::duration<double, std::nano> total_time_gather4{0};
+    // std::chrono::duration<double, std::nano> total_time_comp4{0};
+    // std::chrono::duration<double, std::nano> total_time5{0};
 
     dc val_e, val_f;
     for (size_t i = 0; i < n_prod; ++i) {
@@ -708,70 +679,75 @@ void ComputeProd::compute(
         dc sum_e, sum_f;
         comp_obj.compute0(sum_e, sum_f);
 
-        do {
-            {
-                //auto t1 = Clock::now();
-                comp_obj.compute1(anlmtp, val_e, val_f);
-                sum_e += val_e;
-                sum_f += val_f;
-                //auto t2 = Clock::now();
-                //total_time1 += std::chrono::duration<double, std::nano>(t2 - t1);
-            }
+        //auto t1 = Clock::now();
+        comp_obj.compute1(anlmtp, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
+        //auto t2 = Clock::now();
+        //total_time1 += std::chrono::duration<double, std::nano>(t2 - t1);
 
-            if (indices.size2() == 0) break;
-            {
-                //auto t1 = Clock::now();
-                comp_obj.compute2(anlmtp, val_e, val_f);
-                sum_e += val_e;
-                sum_f += val_f;
-                //auto t2 = Clock::now();
-                //total_time2 += std::chrono::duration<double, std::nano>(t2 - t1);
-            }
+        if (der_order < 2) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
+        }
+        //auto t1 = Clock::now();
+        comp_obj.compute2(anlmtp, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
+        //auto t2 = Clock::now();
+        //total_time2 += std::chrono::duration<double, std::nano>(t2 - t1);
 
-            if (indices.size3() == 0) break;
-            {
-                //auto t1 = Clock::now();
-                const auto& map3_j = map_to_each_prod3_j[i];
-                auto& prod_i = get_buf(pool_i, fallback_i, indices.combs3_i.size());
-                gather_prod(indices.combs3_i, anlmtp, prod_i);
-                //auto t2 = Clock::now();
-                comp_obj.compute3(prod_i, map3_j, tmp2, val_e, val_f);
-                sum_e += val_e;
-                sum_f += val_f;
-                //auto t3 = Clock::now();
-                //total_time_gather3 += std::chrono::duration<double, std::nano>(t2 - t1);
-                //total_time_comp3 += std::chrono::duration<double, std::nano>(t3 - t2);
-            }
+        if (der_order < 3) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
+        }
+        //auto t1 = Clock::now();
+        auto& anlmtp_i = get_buf(pool_i, fallback_i, indices.size3());
+        gather_prod(indices.combs3_i, anlmtp, anlmtp_i);
+        //auto t2 = Clock::now();
+        const auto& map3_j = map_to_each_prod3_j[i];
+        comp_obj.compute3(anlmtp_i, map3_j, tmp2, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
+        //auto t3 = Clock::now();
+        //total_time_gather3 += std::chrono::duration<double, std::nano>(t2 - t1);
+        //total_time_comp3 += std::chrono::duration<double, std::nano>(t3 - t2);
 
-            if (indices.size4() == 0) break;
-            {
-                //auto t1 = Clock::now();
-                const auto& map4_i = map_to_each_prod4_i[i];
-                const auto& map4_j = map_to_each_prod4_j[i];
-                auto& prod_i = get_buf(pool_i, fallback_i, map4_i.size());
-                gather_prod(map4_i, tmp2, prod_i);
-                //auto t2 = Clock::now();
-                comp_obj.compute4(prod_i, map4_j, tmp2, val_e, val_f);
-                sum_e += val_e;
-                sum_f += val_f;
-                //auto t3 = Clock::now();
-                //total_time_gather4 += std::chrono::duration<double, std::nano>(t2 - t1);
-                //total_time_comp4 += std::chrono::duration<double, std::nano>(t3 - t2);
-            }
+        if (der_order < 4) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
+        }
+        //auto t1 = Clock::now();
+        const auto& map4_i = map_to_each_prod4_i[i];
+        auto& prod4_i = get_buf(pool_i, fallback_i, map4_i.size());
+        gather_prod(map4_i, tmp2, prod4_i);
+        //auto t2 = Clock::now();
+        const auto& map4_j = map_to_each_prod4_j[i];
+        comp_obj.compute4(prod4_i, map4_j, tmp2, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
+        //auto t3 = Clock::now();
+        //total_time_gather4 += std::chrono::duration<double, std::nano>(t2 - t1);
+        //total_time_comp4 += std::chrono::duration<double, std::nano>(t3 - t2);
 
-            if (indices.size5() == 0) break;
-            {
-                //auto t1 = Clock::now();
-                const auto& map5_i = map_to_each_prod5_i[i];
-                const auto& map5_j = map_to_each_prod5_j[i];
-                auto& prod_i = get_buf(pool_i, fallback_i, map5_i.size());
-                gather_prod(map5_i, tmp2, prod_i);
-                comp_obj.compute5(prod_i, map5_j, tmp3, val_e, val_f);
-                sum_e += val_e;
-                sum_f += val_f;
-                //auto t2 = Clock::now();
-                //total_time5 += std::chrono::duration<double, std::nano>(t2 - t1);
-            }
+        if (der_order < 5) {
+            res_e[i] = sum_e;
+            res_f[i] = sum_f;
+            continue;
+        }
+        //auto t1 = Clock::now();
+        const auto& map5_i = map_to_each_prod5_i[i];
+        auto& prod5_i = get_buf(pool_i, fallback_i, map5_i.size());
+        gather_prod(map5_i, tmp2, prod5_i);
+        const auto& map5_j = map_to_each_prod5_j[i];
+        comp_obj.compute5(prod5_i, map5_j, tmp3, val_e, val_f);
+        sum_e += val_e;
+        sum_f += val_f;
+        //auto t2 = Clock::now();
+        //total_time5 += std::chrono::duration<double, std::nano>(t2 - t1);
 
             // if (indices.size6() == 0) break;
             // {
@@ -811,18 +787,16 @@ void ComputeProd::compute(
             //     sum_e += val_e;
             //     sum_f += val_f;
             // }
-        } while (false);
-
         res_e[i] = sum_e;
         res_f[i] = sum_f;
     }
-    // std::cout << "Order 1: " << total_time1.count() << " ns" << std::endl;
-    // std::cout << "Order 2: " << total_time2.count() << " ns" << std::endl;
-    // std::cout << "Order 3: " << total_time_gather3.count() << " ns" << std::endl;
-    // std::cout << "Order 3: " << total_time_comp3.count() << " ns" << std::endl;
-    // std::cout << "Order 4: " << total_time_gather4.count() << " ns" << std::endl;
-    // std::cout << "Order 4: " << total_time_comp4.count() << " ns" << std::endl;
-    // std::cout << "Order 5: " << total_time5.count() << " ns" << std::endl;
+    //std::cout << "Order 1: " << total_time1.count() << " ns" << std::endl;
+    //std::cout << "Order 2: " << total_time2.count() << " ns" << std::endl;
+    //std::cout << "Order 3: " << total_time_gather3.count() << " ns" << std::endl;
+    //std::cout << "Order 3: " << total_time_comp3.count() << " ns" << std::endl;
+    //std::cout << "Order 4: " << total_time_gather4.count() << " ns" << std::endl;
+    //std::cout << "Order 4: " << total_time_comp4.count() << " ns" << std::endl;
+    //std::cout << "Order 5: " << total_time5.count() << " ns" << std::endl;
 }
 
 void ComputeProd::gather_prod(
@@ -839,5 +813,61 @@ void ComputeProd::gather_prod(
 
     for (Eigen::Index j = 0; j < n; ++j) {
         p[j] = t[m[j]];
+    }
+}
+
+inline void ComputeProd::compute_comb2(const vector1dc& anlmtp, vector1dc& out) {
+
+    const dc* __restrict a = anlmtp.data();
+    const size_t n2 = comb2.size();
+    out.resize(n2);
+    dc* __restrict t2 = out.data();
+
+    for (size_t k = 0; k < n2; ++k) {
+        const int* m = comb2[k].data();
+        const dc& a0 = a[m[0]];
+        const dc& a1 = a[m[1]];
+        t2[k] = dc(a0.real() * a1.real() - a0.imag() * a1.imag(),
+                   a0.real() * a1.imag() + a0.imag() * a1.real());
+    }
+}
+
+inline void ComputeProd::compute_comb3(const vector1dc& anlmtp, vector1dc& out) {
+
+    const dc* __restrict a = anlmtp.data();
+    const size_t n3 = comb3.size();
+    out.resize(n3);
+    dc* __restrict t3 = out.data();
+
+    for (size_t k = 0; k < n3; ++k) {
+        const int* m = comb3[k].data();
+        const dc& a0 = a[m[0]];
+        const dc& a1 = a[m[1]];
+        const dc& a2 = a[m[2]];
+        const double r01 = a0.real() * a1.real() - a0.imag() * a1.imag();
+        const double i01 = a0.real() * a1.imag() + a0.imag() * a1.real();
+        t3[k] = dc(r01 * a2.real() - i01 * a2.imag(),
+                   r01 * a2.imag() + i01 * a2.real());
+    }
+}
+
+inline void ComputeProd::compute_comb4(const vector1dc& anlmtp, vector1dc& out) {
+
+    const dc* __restrict a = anlmtp.data();
+    const size_t n4 = comb4.size();
+    out.resize(n4);
+    dc* __restrict t4 = out.data();
+
+    for (size_t k = 0; k < n4; ++k) {
+        const int* m = comb4[k].data();
+        const dc& a0 = a[m[0]];
+        const dc& a1 = a[m[1]];
+        const dc& a2 = a[m[2]];
+        const dc& a3 = a[m[3]];
+        const double r01 = a0.real() * a1.real() - a0.imag() * a1.imag();
+        const double i01 = a0.real() * a1.imag() + a0.imag() * a1.real();
+        const double r23 = a2.real() * a3.real() - a2.imag() * a3.imag();
+        const double i23 = a2.real() * a3.imag() + a2.imag() * a3.real();
+        t4[k] = dc(r01 * r23 - i01 * i23, r01 * i23 + i01 * r23);
     }
 }

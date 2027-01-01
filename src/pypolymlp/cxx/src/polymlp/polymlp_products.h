@@ -13,7 +13,6 @@
 #include "polymlp_products_core.h"
 #include "polymlp_eigen.h"
 
-
 struct Indices {
     vector1i combs2_i;
     vector1i combs2_j;
@@ -54,20 +53,22 @@ struct Indices {
 
 };
 
-
 class ComputeProdSingleFeature {
+
+    struct ElementCOO {
+        int id;
+        double value;
+    };
 
     Indices indices;
 
-    double coeff0;
-    vector1d coeff1;
-    vector1i nlmtp_ids1;
-
+    double coeff0 = 0.0;
+    std::vector<ElementCOO> coeff1;
     SpMat coeff2, coeff3, coeff4, coeff5;
     // SpMat coeff6, coeff7, coeff8;
     bool is_m_zero;
 
-    void set_coeff_mats(const SingleFeature& feature, MapsType& maps_type);
+    void set_coeff_mats(const SingleFeature& feature);
     void set_spmat_from_triplets(
         const std::vector<Triplet>& triplets,
         const int size1,
@@ -162,9 +163,8 @@ class ComputeProdSingleFeature {
 class ComputeProd {
 
     std::vector<ComputeProdSingleFeature> compute_prod;
-    int n_size, nlmtp_size;
-
     vector2i comb2, comb3, comb4;
+    int der_order;
 
     vector2i map_to_each_prod4_i;
     vector2i map_to_each_prod5_i;
@@ -181,6 +181,9 @@ class ComputeProd {
 
     void set_maps(const MultipleFeatures& feature, MapsType& maps_type);
     void gather_prod(const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
+    inline void compute_comb2(const vector1dc& anlmtp, vector1dc& out);
+    inline void compute_comb3(const vector1dc& anlmtp, vector1dc& out);
+    inline void compute_comb4(const vector1dc& anlmtp, vector1dc& out);
 
     public:
 
@@ -191,6 +194,5 @@ class ComputeProd {
     void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);
 
 };
-
 
 #endif
