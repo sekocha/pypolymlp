@@ -88,46 +88,26 @@ class ComputeProdSingleFeature {
     inline void compute2(const vector1dc& anlmtp, dc& val_e, dc& val_f);
 
     inline void compute3(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
-    inline void compute3(
-        const Eigen::VectorXcd& prod_i,
+        const Eigen::Ref<const Eigen::VectorXcd>& prod_i,
         const vector1i& map3_j,
         const vector1dc& tmp_prod_j,
         dc& val_e,
         dc& val_f);
 
     inline void compute4(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
-    inline void compute4(
-        const Eigen::VectorXcd& prod_i,
+        const Eigen::Ref<const Eigen::VectorXcd>& prod_i,
         const vector1i& map4_j,
         const vector1dc& tmp_prod_j,
         dc& val_e,
         dc& val_f);
 
     inline void compute5(
-        const Eigen::VectorXcd& prod_i,
-        const Eigen::VectorXcd& prod_j,
-        dc& val_e,
-        dc& val_f);
-    inline void compute5(
-        const Eigen::VectorXcd& prod_i,
+        const Eigen::Ref<const Eigen::VectorXcd>& prod_i,
         const vector1i& map5_j,
         const vector1dc& tmp_prod_j,
         dc& val_e,
         dc& val_f);
 
-    // void compute6(
-    //     const Eigen::VectorXcd& prod_i,
-    //     const Eigen::VectorXcd& prod_j,
-    //     dc& val_e,
-    //     dc& val_f);
     // void compute6(
     //     const Eigen::VectorXcd& prod_i,
     //     const vector1i& map6_j,
@@ -137,21 +117,11 @@ class ComputeProdSingleFeature {
 
     // void compute7(
     //     const Eigen::VectorXcd& prod_i,
-    //     const Eigen::VectorXcd& prod_j,
-    //     dc& val_e,
-    //     dc& val_f);
-    // void compute7(
-    //     const Eigen::VectorXcd& prod_i,
     //     const vector1i& map7_j,
     //     const vector1dc& tmp_prod_j,
     //     dc& val_e,
     //     dc& val_f);
 
-    // void compute8(
-    //     const Eigen::VectorXcd& prod_i,
-    //     const Eigen::VectorXcd& prod_j,
-    //     dc& val_e,
-    //     dc& val_f);
     // void compute8(
     //     const Eigen::VectorXcd& prod_i,
     //     const vector1i& map8_j,
@@ -163,8 +133,8 @@ class ComputeProdSingleFeature {
 class ComputeProd {
 
     std::vector<ComputeProdSingleFeature> compute_prod;
-    vector2i comb2, comb3, comb4;
     int der_order;
+    vector2i comb2, comb3, comb4;
 
     vector2i map_to_each_prod4_i;
     vector2i map_to_each_prod5_i;
@@ -181,9 +151,9 @@ class ComputeProd {
 
     void set_maps(const MultipleFeatures& feature, MapsType& maps_type);
     void gather_prod(const vector1i& map, const vector1dc& tmp, Eigen::VectorXcd& prod);
-    inline void compute_comb2(const vector1dc& anlmtp, vector1dc& out);
-    inline void compute_comb3(const vector1dc& anlmtp, vector1dc& out);
-    inline void compute_comb4(const vector1dc& anlmtp, vector1dc& out);
+    void compute_comb2(const vector1dc& anlmtp, vector1dc& out);
+    void compute_comb3(const vector1dc& anlmtp, vector1dc& out);
+    void compute_comb4(const vector1dc& anlmtp, vector1dc& out);
 
     public:
 

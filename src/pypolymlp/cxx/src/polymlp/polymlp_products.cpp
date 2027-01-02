@@ -196,10 +196,6 @@ void ComputeProdSingleFeature::set_coeff_mats(const SingleFeature& feature){
             //     break;
         }
     }
-    std::sort(coeff1.begin(), coeff1.end(),
-          [](const auto& a, const auto& b) {
-              return a.id < b.id;
-          });
 
     indices.combs2_i = vector1i(unique_ids2_i.begin(), unique_ids2_i.end());
     indices.combs3_i = vector1i(unique_ids3_i.begin(), unique_ids3_i.end());
@@ -366,18 +362,8 @@ inline void ComputeProdSingleFeature::compute2(
         val_e = dc(val_f.real() * kInv3, val_f.imag() * kInv3);
     }
 }
-
 inline void ComputeProdSingleFeature::compute3(
-    const Eigen::VectorXcd& prod_i,
-    const Eigen::VectorXcd& prod_j,
-    dc& val_e, dc& val_f)
-{
-    val_f = sandwich(coeff3, prod_i, prod_j);
-    val_e = dc(val_f.real() * 0.25, val_f.imag() * 0.25);
-}
-
-inline void ComputeProdSingleFeature::compute3(
-    const Eigen::VectorXcd& prod_i,
+    const Eigen::Ref<const Eigen::VectorXcd>& prod_i,
     const vector1i& map3_j,
     const vector1dc& tmp_prod_j,
     dc& val_e, dc& val_f)
@@ -393,16 +379,7 @@ inline void ComputeProdSingleFeature::compute3(
 }
 
 inline void ComputeProdSingleFeature::compute4(
-    const Eigen::VectorXcd& prod_i,
-    const Eigen::VectorXcd& prod_j,
-    dc& val_e, dc& val_f)
-{
-    val_f = sandwich(coeff4, prod_i, prod_j);
-    val_e = dc(val_f.real() * 0.2, val_f.imag() * 0.2);
-}
-
-inline void ComputeProdSingleFeature::compute4(
-    const Eigen::VectorXcd& prod_i,
+    const Eigen::Ref<const Eigen::VectorXcd>& prod_i,
     const vector1i& map4_j,
     const vector1dc& tmp_prod_j,
     dc& val_e, dc& val_f)
@@ -417,19 +394,8 @@ inline void ComputeProdSingleFeature::compute4(
     }
 }
 
-
 inline void ComputeProdSingleFeature::compute5(
-    const Eigen::VectorXcd& prod_i,
-    const Eigen::VectorXcd& prod_j,
-    dc& val_e, dc& val_f)
-{
-    constexpr double kInv6 = 1.0 / 6.0;
-    val_f = sandwich(coeff5, prod_i, prod_j);
-    val_e = dc(val_f.real() * kInv6, val_f.imag() * kInv6);
-}
-
-inline void ComputeProdSingleFeature::compute5(
-    const Eigen::VectorXcd& prod_i,
+    const Eigen::Ref<const Eigen::VectorXcd>& prod_i,
     const vector1i& map5_j,
     const vector1dc& tmp_prod_j,
     dc& val_e, dc& val_f)
@@ -447,16 +413,6 @@ inline void ComputeProdSingleFeature::compute5(
 
 // void ComputeProdSingleFeature::compute6(
 //     const Eigen::VectorXcd& prod_i,
-//     const Eigen::VectorXcd& prod_j,
-//     dc& val_e, dc& val_f)
-// {
-//     constexpr double kInv7 = 1.0 / 7.0;
-//     val_f = sandwich(coeff6, prod_i, prod_j);
-//     val_e = dc(val_f.real() * kInv7, val_f.imag() * kInv7);
-// }
-//
-// void ComputeProdSingleFeature::compute6(
-//     const Eigen::VectorXcd& prod_i,
 //     const vector1i& map6_j,
 //     const vector1dc& tmp_prod_j,
 //     dc& val_e, dc& val_f)
@@ -470,16 +426,6 @@ inline void ComputeProdSingleFeature::compute5(
 //         val_f = sandwich(coeff6, prod_i, map6_j, tmp_prod_j);
 //         val_e = dc(val_f.real() * kInv7, val_f.imag() * kInv7);
 //     }
-// }
-//
-//
-// void ComputeProdSingleFeature::compute7(
-//     const Eigen::VectorXcd& prod_i,
-//     const Eigen::VectorXcd& prod_j,
-//     dc& val_e, dc& val_f)
-// {
-//     val_f = sandwich(coeff7, prod_i, prod_j);
-//     val_e = dc(val_f.real() * 0.125, val_f.imag() * 0.125);
 // }
 //
 // void ComputeProdSingleFeature::compute7(
@@ -496,16 +442,6 @@ inline void ComputeProdSingleFeature::compute5(
 //         val_f = sandwich(coeff7, prod_i, map7_j, tmp_prod_j);
 //         val_e = dc(val_f.real() * 0.125, val_f.imag() * 0.125);
 //     }
-// }
-//
-// void ComputeProdSingleFeature::compute8(
-//     const Eigen::VectorXcd& prod_i,
-//     const Eigen::VectorXcd& prod_j,
-//     dc& val_e, dc& val_f)
-// {
-//     constexpr double kInv9 = 1.0 / 9.0;
-//     val_f = sandwich(coeff8, prod_i, prod_j);
-//     val_e = dc(val_f.real() * kInv9, val_f.imag() * kInv9);
 // }
 //
 // void ComputeProdSingleFeature::compute8(
@@ -685,69 +621,61 @@ void ComputeProd::compute(
         sum_f += val_f;
         //auto t2 = Clock::now();
         //total_time1 += std::chrono::duration<double, std::nano>(t2 - t1);
+        do {
+            if (der_order < 2) break;
+            {
+                //auto t1 = Clock::now();
+                comp_obj.compute2(anlmtp, val_e, val_f);
+                sum_e += val_e;
+                sum_f += val_f;
+                //auto t2 = Clock::now();
+                //total_time2 += std::chrono::duration<double, std::nano>(t2 - t1);
+            }
+            if (der_order < 3) break;
+            {
 
-        if (der_order < 2) {
-            res_e[i] = sum_e;
-            res_f[i] = sum_f;
-            continue;
-        }
-        //auto t1 = Clock::now();
-        comp_obj.compute2(anlmtp, val_e, val_f);
-        sum_e += val_e;
-        sum_f += val_f;
-        //auto t2 = Clock::now();
-        //total_time2 += std::chrono::duration<double, std::nano>(t2 - t1);
+                //auto t1 = Clock::now();
+                auto& prod_i = get_buf(pool_i, fallback_i, indices.size3());
+                gather_prod(indices.combs3_i, anlmtp, prod_i);
+                //auto t2 = Clock::now();
+                const auto& map3_j = map_to_each_prod3_j[i];
+                comp_obj.compute3(prod_i, map3_j, tmp2, val_e, val_f);
+                sum_e += val_e;
+                sum_f += val_f;
+                //auto t3 = Clock::now();
+                //total_time_gather3 += std::chrono::duration<double, std::nano>(t2 - t1);
+                //total_time_comp3 += std::chrono::duration<double, std::nano>(t3 - t2);
+            }
 
-        if (der_order < 3) {
-            res_e[i] = sum_e;
-            res_f[i] = sum_f;
-            continue;
-        }
-        //auto t1 = Clock::now();
-        auto& anlmtp_i = get_buf(pool_i, fallback_i, indices.size3());
-        gather_prod(indices.combs3_i, anlmtp, anlmtp_i);
-        //auto t2 = Clock::now();
-        const auto& map3_j = map_to_each_prod3_j[i];
-        comp_obj.compute3(anlmtp_i, map3_j, tmp2, val_e, val_f);
-        sum_e += val_e;
-        sum_f += val_f;
-        //auto t3 = Clock::now();
-        //total_time_gather3 += std::chrono::duration<double, std::nano>(t2 - t1);
-        //total_time_comp3 += std::chrono::duration<double, std::nano>(t3 - t2);
+            if (der_order < 4) break;
+            {
+                //auto t1 = Clock::now();
+                const auto& map4_i = map_to_each_prod4_i[i];
+                auto& prod_i = get_buf(pool_i, fallback_i, map4_i.size());
+                gather_prod(map4_i, tmp2, prod_i);
+                //auto t2 = Clock::now();
+                const auto& map4_j = map_to_each_prod4_j[i];
+                comp_obj.compute4(prod_i, map4_j, tmp2, val_e, val_f);
+                sum_e += val_e;
+                sum_f += val_f;
+                //auto t3 = Clock::now();
+                //total_time_gather4 += std::chrono::duration<double, std::nano>(t2 - t1);
+                //total_time_comp4 += std::chrono::duration<double, std::nano>(t3 - t2);
+            }
 
-        if (der_order < 4) {
-            res_e[i] = sum_e;
-            res_f[i] = sum_f;
-            continue;
-        }
-        //auto t1 = Clock::now();
-        const auto& map4_i = map_to_each_prod4_i[i];
-        auto& prod4_i = get_buf(pool_i, fallback_i, map4_i.size());
-        gather_prod(map4_i, tmp2, prod4_i);
-        //auto t2 = Clock::now();
-        const auto& map4_j = map_to_each_prod4_j[i];
-        comp_obj.compute4(prod4_i, map4_j, tmp2, val_e, val_f);
-        sum_e += val_e;
-        sum_f += val_f;
-        //auto t3 = Clock::now();
-        //total_time_gather4 += std::chrono::duration<double, std::nano>(t2 - t1);
-        //total_time_comp4 += std::chrono::duration<double, std::nano>(t3 - t2);
-
-        if (der_order < 5) {
-            res_e[i] = sum_e;
-            res_f[i] = sum_f;
-            continue;
-        }
-        //auto t1 = Clock::now();
-        const auto& map5_i = map_to_each_prod5_i[i];
-        auto& prod5_i = get_buf(pool_i, fallback_i, map5_i.size());
-        gather_prod(map5_i, tmp2, prod5_i);
-        const auto& map5_j = map_to_each_prod5_j[i];
-        comp_obj.compute5(prod5_i, map5_j, tmp3, val_e, val_f);
-        sum_e += val_e;
-        sum_f += val_f;
-        //auto t2 = Clock::now();
-        //total_time5 += std::chrono::duration<double, std::nano>(t2 - t1);
+            if (der_order < 5) break;
+            {
+                //auto t1 = Clock::now();
+                const auto& map5_i = map_to_each_prod5_i[i];
+                auto& prod_i = get_buf(pool_i, fallback_i, map5_i.size());
+                gather_prod(map5_i, tmp2, prod_i);
+                const auto& map5_j = map_to_each_prod5_j[i];
+                comp_obj.compute5(prod_i, map5_j, tmp3, val_e, val_f);
+                sum_e += val_e;
+                sum_f += val_f;
+                //auto t2 = Clock::now();
+                //total_time5 += std::chrono::duration<double, std::nano>(t2 - t1);
+            }
 
             // if (indices.size6() == 0) break;
             // {
@@ -787,6 +715,7 @@ void ComputeProd::compute(
             //     sum_e += val_e;
             //     sum_f += val_f;
             // }
+        } while (false);
         res_e[i] = sum_e;
         res_f[i] = sum_f;
     }
@@ -816,7 +745,7 @@ void ComputeProd::gather_prod(
     }
 }
 
-inline void ComputeProd::compute_comb2(const vector1dc& anlmtp, vector1dc& out) {
+void ComputeProd::compute_comb2(const vector1dc& anlmtp, vector1dc& out) {
 
     const dc* __restrict a = anlmtp.data();
     const size_t n2 = comb2.size();
@@ -832,7 +761,7 @@ inline void ComputeProd::compute_comb2(const vector1dc& anlmtp, vector1dc& out) 
     }
 }
 
-inline void ComputeProd::compute_comb3(const vector1dc& anlmtp, vector1dc& out) {
+void ComputeProd::compute_comb3(const vector1dc& anlmtp, vector1dc& out) {
 
     const dc* __restrict a = anlmtp.data();
     const size_t n3 = comb3.size();
@@ -851,7 +780,7 @@ inline void ComputeProd::compute_comb3(const vector1dc& anlmtp, vector1dc& out) 
     }
 }
 
-inline void ComputeProd::compute_comb4(const vector1dc& anlmtp, vector1dc& out) {
+void ComputeProd::compute_comb4(const vector1dc& anlmtp, vector1dc& out) {
 
     const dc* __restrict a = anlmtp.data();
     const size_t n4 = comb4.size();
