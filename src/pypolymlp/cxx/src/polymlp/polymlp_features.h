@@ -64,9 +64,8 @@ class Features {
 
     public:
 
-    Features();
+    Features() = default;
     Features(const feature_params& fp, const bool set_deriv);
-    ~Features();
 
     void compute_features(const vector1dc& anlmtp, const int t1, vector1d& vals);
 

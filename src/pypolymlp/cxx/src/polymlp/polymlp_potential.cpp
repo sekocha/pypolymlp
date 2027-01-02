@@ -1,25 +1,13 @@
 /****************************************************************************
 
-        Copyright (C) 2024 Atsuto Seko
+        Copyright (C) 2026 Atsuto Seko
                 seko@cms.mtl.kyoto-u.ac.jp
 
 *****************************************************************************/
 
-/*****************************************************************************
-
-        PotentialModel: [PotentialTerm1, PotentialTerm2, ...]
-
-        PotentialTerm: anlmtp[head_key] * prod_anlmtp[prod_key]
-                                        * feature[feature_key1]
-                                        * feature[feature_key2]
-                                        * ...
-
-*****************************************************************************/
 
 #include "polymlp_potential.h"
 
-
-Potential::Potential(){}
 
 Potential::Potential(const feature_params& fp, const vector1d& pot){
 
@@ -32,8 +20,6 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
     auto& maps = f_obj.get_maps();
     maps.clear();
 }
-
-Potential::~Potential(){}
 
 int Potential::set_force_terms(const vector1d& pot){
 
@@ -69,7 +55,8 @@ int Potential::set_potential_attrs(const vector1d& pot){
         //    int n_id = nlmtp_attrs_noconj[nlmtp_id].n_id;
         //    accum_target[nlmtp_id].n_id = n_id;
         //}
-        compute_prod[t1] = ComputeProd(accum_target);
+        for (int i = 0; i < n_head_ids; ++i) accum_target[i].local_id = i;
+        compute_prod[t1] = ComputeProd(accum_target, maps_type);
 
         int feature_id = 0;
         std::vector<std::vector<Term2>> fterms_rev2;

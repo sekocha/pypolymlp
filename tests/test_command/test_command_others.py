@@ -34,7 +34,7 @@ def test_kim():
     """Test command lines."""
     cmd = "pypolymlp-kim" + common_pot
     subprocess.run(cmd.split(), check=True)
-    for f in glob.glob("Polymlp_Seko_2026p1_Ag_*"):
+    for f in glob.glob("Polymlp_Seko_*_Ag_*"):
         shutil.rmtree(f)
 
 
