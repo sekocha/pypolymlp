@@ -1,25 +1,13 @@
 /****************************************************************************
 
-        Copyright (C) 2024 Atsuto Seko
+        Copyright (C) 2026 Atsuto Seko
                 seko@cms.mtl.kyoto-u.ac.jp
 
 *****************************************************************************/
 
-/*****************************************************************************
-
-        PotentialModel: [PotentialTerm1, PotentialTerm2, ...]
-
-        PotentialTerm: anlmtp[head_key] * prod_anlmtp[prod_key]
-                                        * feature[feature_key1]
-                                        * feature[feature_key2]
-                                        * ...
-
-*****************************************************************************/
 
 #include "polymlp_potential.h"
 
-
-Potential::Potential(){}
 
 Potential::Potential(const feature_params& fp, const vector1d& pot){
 
@@ -32,8 +20,6 @@ Potential::Potential(const feature_params& fp, const vector1d& pot){
     auto& maps = f_obj.get_maps();
     maps.clear();
 }
-
-Potential::~Potential(){}
 
 int Potential::set_force_terms(const vector1d& pot){
 

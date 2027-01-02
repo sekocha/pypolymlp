@@ -19,8 +19,6 @@
 #include "polymlp_features.h"
 
 
-Features::Features(){}
-
 Features::Features(const feature_params& fp, const bool use_potential_i = false)
     :use_potential(use_potential_i)
 {
@@ -47,8 +45,6 @@ Features::Features(const feature_params& fp, const bool use_potential_i = false)
 
     // if (!use_potential) set_prod_functions();
 }
-
-Features::~Features(){}
 
 int Features::set_linear_features(const feature_params& fp){
     /*

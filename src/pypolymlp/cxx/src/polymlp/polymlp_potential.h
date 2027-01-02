@@ -16,6 +16,7 @@
 #include "polymlp_products.h"
 #include "polymlp_potential_utils.h"
 
+
 class Potential {
 
     int n_type;
@@ -40,9 +41,8 @@ class Potential {
 
     public:
 
-    Potential();
+    Potential() = default;
     Potential(const feature_params& fp, const vector1d& pot);
-    ~Potential();
 
     void compute_sum(
         const vector1dc& anlmtp,

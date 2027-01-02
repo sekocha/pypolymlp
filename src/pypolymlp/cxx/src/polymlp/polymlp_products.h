@@ -51,6 +51,13 @@ struct Indices {
     // int size_j7(){ return combs7_j.size(); };
     // int size_j8(){ return combs8_j.size(); };
 
+    void clear() {
+        vector2i().swap(combs3_j);
+        vector2i().swap(combs4_i);
+        vector2i().swap(combs4_j);
+        vector2i().swap(combs5_i);
+        vector2i().swap(combs5_j);
+    }
 };
 
 class ComputeProdSingleFeature {
@@ -77,9 +84,8 @@ class ComputeProdSingleFeature {
 
     public:
 
-    ComputeProdSingleFeature();
+    ComputeProdSingleFeature() = default;
     ComputeProdSingleFeature(const SingleFeature& feature, MapsType& maps_type);
-    ~ComputeProdSingleFeature();
 
     Indices& get_indices();
 
@@ -93,6 +99,13 @@ class ComputeProdSingleFeature {
         const vector1dc& tmp_prod_j,
         dc& val_e,
         dc& val_f);
+    inline void compute3(
+        const vector1dc& anlmtp,
+        const vector1i& map3_j,
+        const vector1dc& tmp_prod_j,
+        dc& val_e,
+        dc& val_f);
+
 
     inline void compute4(
         const Eigen::Ref<const Eigen::VectorXcd>& prod_i,
@@ -157,9 +170,8 @@ class ComputeProd {
 
     public:
 
-    ComputeProd();
+    ComputeProd() = default;
     ComputeProd(const MultipleFeatures& features, MapsType& maps_type);
-    ~ComputeProd();
 
     void compute(const vector1dc& anlmtp, vector1dc& res_e, vector1dc& res_f);
 
